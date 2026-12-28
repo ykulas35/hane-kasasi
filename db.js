@@ -37,6 +37,10 @@
       await run('readwrite', s => { for (const p in docs) s.add(docs[p], p); });
       for (const c of new Set(Object.keys(docs).map(p => p.split('/')[0]))) after(c + '/');
     },
+    removeAll: async paths => {
+      await run('readwrite', s => { for (const p of paths) s.delete(p); });
+      for (const c of new Set(paths.map(p => p.split('/')[0]))) after(c + '/');
+    },
     collection: c => ({
       onSnapshot(next, fail) {
         let dead = false, n = 0;

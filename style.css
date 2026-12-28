@@ -174,3 +174,10 @@ header h1,.kv,.pg h2,.row b{overflow-wrap:anywhere}
 .planbox details[open]{display:grid;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .planbox .bar{margin-top:7px}.planbox .num,.brief .num{white-space:normal;overflow-wrap:anywhere}
 header .link[data-a=plan]{display:flex;align-items:center;gap:4px}
+
+header .link{color:#a9c0ff}
+.row[data-sw]{position:relative}.row[data-sw]::after{content:attr(data-sw);position:absolute;top:0;bottom:0;width:84px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px}
+.row[data-sw=Düzenle]::after{right:100%;background:#4b49d6}.row[data-sw=Sil]::after{left:100%;background:#cf2440}
+.freq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.freq button{display:flex;align-items:center;gap:8px;min-width:0;min-height:52px;padding:7px 10px;border-radius:15px;background:var(--soft);text-align:left}.freq .bx{width:34px;height:34px}.freq button>span:last-child{min-width:0}.freq b,.freq small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.freq b{font-size:14.5px;font-weight:600}.freq small{font-size:13px;color:var(--mut)}
+textarea{width:100%;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);padding:12px 14px;font:inherit;font-size:16px;resize:vertical}
+.imp{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}.imp .chk{align-items:flex-start}.imp .chk input{flex:none;margin-top:2px}.imp .t{flex:1;min-width:0}.imp .t b{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}.imp small{font-size:13.5px;color:var(--mut)}.imp .r{font-size:15px;white-space:nowrap}.imp select{height:44px;margin-left:36px;width:calc(100% - 36px)}

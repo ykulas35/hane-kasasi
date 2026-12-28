@@ -137,11 +137,11 @@
   }
 
   // Banka hesapları için tarih sıralı nakit planı. Aynı gün gider önce gelir.
-  function forecast(d, today, extra = 0, count = 12) {
-    const first = ym(today), last = addM(first,count - 1), end = dayIn(last,31);
+  function forecast(d, today, extra = 0, count = 12, spend = 0) {
+    const first = ym(today), last = addM(first,count - 1), win = addD(today,30), plan = dayIn(last,31), end = win > plan ? win : plan;
     const banks = d.accs.filter(a => a.type === 'bank'), ids = new Set(banks.map(a => a.id));
     const cards = new Set(d.cards.map(c => c.id)), events = [], projected = [...d.txs];
-    let cash = banks.reduce((sum,a) => sum + balance(a,d.txs,today),0), unknown = 0, estimated = 0;
+    let cash = banks.reduce((sum,a) => sum + balance(a,d.txs,today),0), unknown = 0, near = 0, estimated = 0;
     const add = (date,value) => { if (date <= end && value) events.push({date:date < today ? today : date,value}); };
     add(today,-extra);
     for (const t of d.txs) if (t.date > today) {
@@ -149,35 +149,48 @@
       if (ids.has(t.from) && !cards.has(t.to)) add(t.date,-t.amt);
       if (ids.has(t.to)) add(t.date,t.amt);
     }
-    for (const i of items(d.bills,d.txs,addM(last,1))) {
+    for (const i of items(d.bills,d.txs,addM(ym(end),1))) {
       const b = i.bill;
       if (i.skip || i.paid || i.date > end || (b.k === 'inc' && i.date < today)) continue;
       if (!ids.has(b.acc) && !cards.has(b.acc)) continue;
-      if (!i.amt) { unknown++; continue; }
-      if (i.guess) estimated++;
+      if (!i.amt) { if (i.date <= plan) unknown++; if (i.date <= win) near++; continue; }
+      if (i.guess && i.date <= plan) estimated++;
       if (ids.has(b.acc)) add(i.date,b.k === 'inc' ? i.amt : -i.amt);
       else if (b.k === 'exp') projected.push({ from:b.acc, date:i.date < today ? today : i.date, amt:i.amt });
     }
     for (const c of d.cards) {
       const applicable = projected.filter(t => t.date <= today || t.to !== c.id);
-      for (const x of card(c,applicable,end).schedule) add(x.date,-x.amt);
+      for (const x of card({ ...c, openDate: c.openDate || today },applicable,end).schedule) add(x.date,-x.amt);
     }
     events.sort((a,b) => a.date.localeCompare(b.date) || a.value-b.value);
-    let index = 0, daily = Infinity;
+    // Günlük pay: 30 gün içinde her gelirden hemen önce ve sürenin sonunda para eksiye düşmesin
+    let run = cash, daily = Infinity;
+    const limit = date => { daily = Math.min(daily,Math.floor(run/(daysTo(today,date)+1))); };
+    for (const e of events) { if (e.date > win) break; if (e.value > 0) limit(e.date); run += e.value; }
+    limit(win); daily = Math.max(0,daily);
+    if (spend) { for (let x = addD(today,1); x <= plan; x = addD(x,1)) events.push({date:x,value:-spend}); events.sort((a,b) => a.date.localeCompare(b.date) || a.value-b.value); }
+    let index = 0;
     const months = Array.from({length:count},(_,n) => {
       const m = addM(first,n);
       let min = cash, date = n ? dayIn(m,1) : today, inc = 0, exp = 0;
       while (index < events.length && ym(events[index].date) === m) {
         const e = events[index++];
-        if (!n && e.value > 0) daily = Math.min(daily,Math.floor(cash/(daysTo(today,e.date)+1)));
         cash += e.value;
         if (e.value > 0) inc += e.value; else exp -= e.value;
         if (cash < min) { min = cash; date = e.date; }
       }
-      if (!n) daily = Math.max(0,Math.min(daily,Math.floor(cash/(daysTo(today,dayIn(first,31))+1))));
       return {m,inc,exp,min,date,end:cash};
     });
-    return { months,daily,unknown,estimated };
+    return { months,daily,unknown,near,estimated };
+  }
+  // Son 90 günün düzenli kayıt dışındaki günlük harcama ortalaması; 14 günden az kayıt varsa null
+  function habit(d, today) {
+    const from = addD(today,-89), type = {}; d.accs.forEach(a => type[a.id] = a.type); d.cards.forEach(c => type[c.id] = 'card');
+    const out = t => type[t.from] === 'bank' || type[t.from] === 'card';
+    const l = d.txs.filter(t => t.date >= from && t.date <= today && !t.bill && !(t.n > 1) && out(t) && (t.k === 'exp' || (t.k === 'tr' && type[t.to] === 'cash')));
+    if (!l.length) return null;
+    const days = daysTo(l.reduce((m,t) => t.date < m ? t.date : m,today),today) + 1;
+    return days < 14 ? null : { day: Math.round(l.reduce((s,t) => s + t.amt,0)/days), days };
   }
 
   // ---------- iPhone takvimi için hatırlatma dosyası (tutar yazılmaz) ----------
@@ -260,5 +273,5 @@
   }
   const dec = async (key, d, path) => JSON.parse(td.decode(await C().subtle.decrypt({ name: 'AES-GCM', iv: un64(d.iv), additionalData: te.encode(path) }, key, un64(d.ct))));
 
-  root.Core = { forecast, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, stmtOf, dueOf, card, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, enc, dec };
+  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, stmtOf, dueOf, card, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, enc, dec };
 })(globalThis);
