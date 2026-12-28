@@ -8,6 +8,7 @@ const store = { get(k) { try { return localStorage.getItem('hk-' + k); } catch {
 
 // ---------- sabitler ----------
 const I = {
+  calc: 'M6 3h12v18H6zM9 7h6M9.500 12h.01M14.500 12h.01M9.500 16.500h.01M14.500 16.500h.01',
   cart: 'M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01', bolt: 'M13 2 5 13h6l-1 9 8-11h-6z', home: 'M3 11 12 4l9 7v9H3zM10 20v-6h4v6', car: 'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2', fork: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4', heart: 'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', shirt: 'M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z', sofa: 'M5 12V7h14v5M3 11h3v4h12v-4h3v7H3z', book: 'M4 5h7a1 1 0 0 1 1 1 1 1 0 0 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v13', kid: 'M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 11h14M12 11v5M12 16l-4 6M12 16l4 6', play: 'M4 5h16v12H4zM10 8v6l5-3zM8 21h8', plane: 'M3 12 21 4l-6 17-3-7z', shield: 'M12 3 5 6v6c0 5 7 9 7 9s7-4 7-9V6z', gift: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S7 7 7 4.500s4-2 5 2.500c1-4.5 5-4.5 5-2.500S12 7 12 7z', bank: 'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18', fee: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', dots: 'M5 12h.01M12 12h.01M19 12h.01', wage: 'M3 7h18v12H3zM8 7V4h8v3M3 12h18', plus: 'M12 5v14M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', back: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 8', cash: 'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 12h.01M19 12h.01', card: 'M2 5h20v14H2zM2 10h20M6 15h4', save: 'M12 3a9 4 0 1 0 0 8 9 4 0 1 0 0-8zM3 7v10c0 2 4 4 9 4s9-2 9-4V7M3 12c0 2 4 4 9 4s9-2 9-4', swap: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', cal: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', chart: 'M5 20V11M12 20V4M19 20v-6', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', off: 'M4 4l16 16M9.5 5.300A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.600M6 7.500A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4-.9', x: 'M6 6l12 12M18 6 6 18', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', ok: 'M4 12l5 5L20 6', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', tag: 'M4 4h8l8 8-8 8-8-8zM8 8h.01'
 };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n] || I.tag}"/></svg>`;
@@ -146,7 +147,7 @@ function setupView() {
 }
 function codeView(code) {
   inGate(`<h1>Kurtarma kodun</h1><p>Parolanı unutursan kasayı yalnızca bu kod açar. Bir daha gösterilmez; kâğıda yaz ya da parola yöneticine kaydet.</p><div class="code" id="code">${esc(code)}</div>
-  <form><button type="button" class="btn wide" data-a="copycode">Kodu kopyala</button><label class="chk"><input type="checkbox" id="saved" required><span>Kodu güvenli bir yere kaydettim</span></label><p class="err" role="alert"></p><button class="btn wide">Devam et</button></form>`);
+  <form><button type="button" class="btn wide" data-a="copycode">Kodu kopyala</button><label class="chk tick"><input type="checkbox" id="saved" required><span>Kodu güvenli bir yere kaydettim</span></label><p class="err" role="alert"></p><button class="btn wide">Devam et</button></form>`);
   $('form', app).onsubmit = e => { e.preventDefault(); open(); };
 }
 function lockView(msg) {
@@ -214,6 +215,9 @@ let lastTab = '';
 const fitTop = () => { const h = $('header', app); if (h) app.style.setProperty('--hh', h.offsetHeight + 'px'); };
 addEventListener('resize', fitTop);
 const glassOn = () => store.get('glass') !== '0', setGlass = () => document.documentElement.classList.toggle('noglass', !glassOn()); setGlass();
+// Odak halkası yalnızca klavyeyle gezinirken görünür
+addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('kbd'); }, true);
+addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true);
 const colorPref = matchMedia('(prefers-color-scheme: dark)');
 function paint() {
   const theme = store.get('theme') || 'auto';
@@ -224,8 +228,8 @@ const panels = { tiles:'Bakiyeler', next:'Sıradaki ödemeler', recent:'Son hare
 const enabled = name => store.get('panel-' + name) !== '0';
 function appearance() {
   show('Görünüm', `<form>${F.sel('theme','Tema',[['auto','Sistem'],['light','Açık'],['dark','Koyu']],store.get('theme') || 'auto')}
-    <h2>Özette göster</h2>${Object.entries(panels).map(([k,v]) => `<label class="chk"><input type="checkbox" id="p-${k}" ${enabled(k) ? 'checked' : ''}>${v}</label>`).join('')}
-    <h2>Efekt</h2><label class="chk"><input type="checkbox" id="p-glass" ${glassOn() ? 'checked' : ''}>Cam görünüm</label>
+    <div><h2>Özette göster</h2><div class="card list sws">${Object.entries(panels).map(([k,v]) => `<label class="chk"><input type="checkbox" id="p-${k}" ${enabled(k) ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div></div>
+    <div><h2>Efekt</h2><div class="card list sws"><label class="chk"><input type="checkbox" id="p-glass" ${glassOn() ? 'checked' : ''}><span>Cam görünüm</span></label></div></div>
     ${F.end('Kaydet')}</form>`, f => {
     store.set('theme',f('theme').value); store.set('glass', f('p-glass').checked ? '1' : '0'); setGlass();
     for (const k of Object.keys(panels)) store.set('panel-' + k,f('p-'+k).checked ? '1' : '0');
@@ -277,7 +281,7 @@ function planner() {
   const row = (label,value) => `<div class="head"><span>${label}</span><b>${value}</b></div>`;
   const h = C.habit(d,t), p = C.forecast(d,t,0,12,h ? h.day : 0), first = p.months[0], banks = d.accs.some(a=>a.type === 'bank');
   const max = Math.max(...p.months.map(x=>Math.abs(x.end)),1);
-  const horizon = p.months.map(x=>`<details><summary>${row(monName(x.m),tl(x.end))}<span class="bar"><i style="width:${hide ? 0 : Math.round(100*Math.abs(x.end)/max)}%;background:var(--${x.end<0?'bad':'good'})"></i></span></summary>
+  const horizon = p.months.map(x=>`<details><summary><div class="head"><span>${monName(x.m)}</span><b>${tl(x.end)}</b>${ico('next')}</div><span class="bar"><i style="width:${hide ? 0 : Math.round(100*Math.abs(x.end)/max)}%;background:var(--${x.end<0?'bad':'good'})"></i></span></summary>
     ${row('Giriş',tl(x.inc))}${row('Çıkış',tl(x.exp))}${row('En düşük · '+dayName(x.date),tl(x.min))}</details>`).join('');
   const cards = live(d.cards).map(c=>({c,s:C.card(c,d.txs,t)}));
   const plans = d.txs.filter(x=>x.n>1 && x.date<=t).map(x=>{
@@ -290,8 +294,8 @@ function planner() {
   const bills=recurring.map(b=>{
     const history=d.txs.filter(x=>x.bill===b.id && x.date<=t).sort((a,b)=>b.per.localeCompare(a.per));
     const [a,z]=history, delta=z ? a.amt-z.amt : 0;
-    const change=z ? (delta ? (delta>0?'+':'')+tl(delta) : 'Sabit') : 'İki ödeme gerekli';
-    return `<button class="wide" data-a="bill" data-v="${b.id}">${row(esc(b.name),tl(b.amt || a?.amt || 0))}<small class="mut">${b.subscription?'Abonelik · ':''}${EVERY[b.every]} · Son fark ${change}</small></button>`;
+    const change=z ? (delta ? ', son ödemede '+(delta>0?'+':'')+tl(delta) : ', son iki ödeme aynı') : '';
+    return `<button class="row" data-a="bill" data-v="${b.id}">${bx(cat(b.cat,'exp')[1],TI[b.cat] ?? 0)}<span class="t"><b>${esc(b.name)}</b><small>${b.subscription?'Abonelik, ':''}${b.subscription?EVERY[b.every].toLocaleLowerCase('tr'):EVERY[b.every]}${change}</small></span><b class="r">${b.amt || a?.amt ? tl(b.amt || a.amt) : 'Belli değil'}</b>${ico('next')}</button>`;
   }).join('');
   const subs = recurring.filter(b=>b.subscription);
   const goals=d.accs.filter(a=>a.type==='save' && a.goal && !a.arch).map(a=>{
@@ -305,13 +309,12 @@ function planner() {
     row('En düşük · '+dayName(first.date),tl(first.min))+
     `<p class="sm mut">Günlük pay, önümüzdeki 30 günün bilinen gelir ve ödemelerine göre günde harcayabileceğin tutar. ${nearNote(p)}</p><button class="btn em wide" data-a="simulate">Harcama dene</button>`)}
     ${cardBox('12 aylık banka tahmini',horizon)}` : '<button class="btn" data-a="newacc" data-v="bank">Tahmin için banka hesabı ekle</button>';
-  return `${back('Plan')}<p class="mut sm">Bugünden itibaren banka hareketleri ve kart vadeleri. Nakit ve birikim hariç. ${h ? `Son ${h.days} günün günlük harcama ortalaması tahmine katıldı.` : 'Günlük harcama ortalaman, en az 14 günlük kayıt olunca tahmine katılır.'}</p>
-    ${p.unknown || p.estimated ? `<p class="sm mut">${[p.unknown ? `12 aylık tahminde ${p.unknown} ödeme, tutarı belli olmadığı için yok.` : '', p.estimated ? `${p.estimated} ödemenin tutarı son ödemeden tahmin edildi.` : ''].filter(Boolean).join(' ')}</p>` : ''}
+  return `${back('Plan')}<p class="mut sm">Bankadaki para, bilinen gelir ve ödemelerle nasıl değişecek? Nakit ve birikim hariç. ${h ? `Son ${h.days} günün günlük harcama ortalaması tahmine katıldı.` : 'Günlük harcama ortalaman, en az 14 günlük kayıt olunca katılır.'} ${p.unknown || p.estimated ? `${[p.unknown ? `Tutarı belli olmayan ${p.unknown} ödeme hesaba katılmadı.` : '', p.estimated ? `${p.estimated} ödemenin tutarı son ödemeden tahmin edildi.` : ''].filter(Boolean).join(' ')}` : ''}</p>
     ${bad || stale ? '<p class="note">Kayıtlar eksik. Tahmin kullanılamıyor.</p>' : summary}
     ${cardBox('Kart kullanımı',cards.map(({c,s})=>row(esc(c.name),c.limit ? '%'+Math.round(Math.max(0,s.total)*100/c.limit) : 'Limit girilmedi')).join(''),'Henüz kart yok.')}
     ${cardBox('Son taksit vadeleri',plans.map(({x,date})=>row(esc(txTitle(x))+' · '+dayName(date),tl(C.split(x.amt,x.n).at(-1)))).join(''),'Planlanmış taksit yok.')}
-    ${cardBox('Düzenli giderler',row('Aktif abonelik',subs.length)+bills+'<button class="link" data-a="newbill" data-v="exp">Düzenli gider ekle</button>')}
-    ${cardBox('Hedefe kalan',goals+'<p class="sm mut">Son 90 gündeki net artışa göre yaklaşık süre.</p><button class="link" data-a="tab" data-v="birikim">Birikimleri yönet</button>')}`;
+    ${cardBox('Düzenli giderler',(subs.length ? row('Aktif abonelik',subs.length) : '')+'<div class="rows">'+bills+'</div><button class="btn soft wide" data-a="newbill" data-v="exp">Düzenli gider ekle</button>')}
+    ${cardBox('Hedefe kalan',goals+'<p class="sm mut">Son 90 gündeki net artışa göre yaklaşık süre.</p><button class="btn soft wide" data-a="tab" data-v="birikim">Birikimleri yönet</button>')}`;
 }
 function simulate() {
   show('Bugün harcarsam',`<form>${F.amt('trial','Bankadan tek seferlik gider',0,true)}
@@ -355,7 +358,7 @@ function cardInfo() {
 }
 function kartlar() {
   const cs = live(D.cards); if (ci >= cs.length) ci = 0;
-  return `<div class="navy">${back('Kartlarım', `<button class="ic" data-a="newcard" aria-label="Kart ekle">${ico('plus')}</button>`)}<div class="wal">${cs.map((c, j) => `<div class="cc c${j % 3}"><div class="head"><b>${esc(c.name)}</b><span class="chip"></span></div><div><span class="sm" style="opacity:.85">Toplam borç</span><b class="big">${tl(C.card(c, D.txs, today()).total)}</b></div><div class="head sm"><span>${esc(whoName(c.who))}</span><span>${c.limit ? 'Limit ' + tl(c.limit) : ''}</span></div></div>`).join('') || '<p style="padding:20px 0 40px">Henüz kart yok.</p>'}</div><div class="dots">${cs.map((_, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('')}</div></div><div id="cinfo">${cardInfo()}</div>`;
+  return `<div class="navy">${back('Kartlarım', `<button class="ic" data-a="newcard" aria-label="Kart ekle">${ico('plus')}</button>`)}<div class="wal">${cs.map((c, j) => `<div class="cc c${j % 3}"><div class="head"><b>${esc(c.name)}</b><span class="chip"></span></div><div><span class="sm" style="opacity:.85">Toplam borç</span><b class="big">${tl(C.card(c, D.txs, today()).total)}</b></div><div class="head sm"><span>${esc(whoName(c.who))}</span><span>${c.limit ? 'Limit ' + tl(c.limit) : ''}</span></div></div>`).join('') || '<p style="padding:20px 0 40px">Henüz kart yok.</p>'}</div><div class="dots">${cs.length > 1 ? cs.map((_, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('') : ''}</div></div><div id="cinfo">${cardInfo()}</div>`;
 }
 const evRow = i => `<div class="ev"><span><b>${C.day(i.date)}</b>${MON[+i.date.slice(5, 7) - 1].slice(0, 3)}</span><div class="evb t${late1(i) ? 5 : i.bill && i.bill.k === 'inc' ? 4 : iTint(i) === 5 ? 1 : iTint(i)}"><button class="t" ${openAt(i)}><b>${esc(iName(i))}</b><small>${i.paid ? 'Tamamlandı, ' : i.skip ? 'Atlandı, ' : late1(i) ? `<span class="badc">${rel(i.date)}</span>, ` : ''}${i.amt ? (i.guess && !i.card ? 'yaklaşık ' : '') + tl(i.amt) : 'Tutar belli değil'}</small></button>${ico('next')}${payBtn(i)}</div></div>`;
 let calM = store.get('cal') === 'ay', calF = '';
@@ -441,7 +444,7 @@ function show(title, html, submit) {
     e.preventDefault(); const b = $('button.main', f), er = $('.err', f); if (b.disabled) return; b.disabled = true; er.textContent = '';
     try { const m = await submit(id => $('#' + id, f), f); if (m !== false) { sheet.close(); if (m) toast(m); } else b.disabled = false; } catch (x) { if (!x.show && !x.code) console.error(x); er.textContent = x.show || errText(x); b.disabled = false; er.scrollIntoView({ block: 'nearest' }); }
   };
-  if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
+  if (!sheet.open) { sheet.showModal(); sheet.focus({ preventScroll: true }); } sheet.scrollTop = 0;
 }
 sheet.addEventListener('click', e => { if (e.target === sheet) { const r = sheet.getBoundingClientRect(); if (e.clientY < r.top) sheet.close(); } });
 sheet.addEventListener('close', () => { if (!sheet.open) sheet.innerHTML = ''; });
@@ -482,10 +485,10 @@ function txForm(p = {}) {
       ${s.bill ? '' : F.seg('k', [['exp', 'Gider'], ['inc', 'Gelir'], ['tr', 'Transfer']], s.k)}
       ${freq.length && s.k === 'exp' ? `<div><div class="seg-l">Sık harcamalar</div><div class="freq">${freq.map((t, i) => `<button type="button" data-fq="${i}">${bx(cat(t.cat, 'exp')[1], TI[t.cat] ?? 0)}<span><b>${esc(t.note || cat(t.cat, 'exp')[0])}</b><small>${esc(accName(t.from))}</small></span></button>`).join('')}</div></div>` : ''}
       ${F.amt('tx-amt', 'Tutar (TL)', s.amt, true)}
-      <details class="calc"><summary>Hesap makinesi</summary><div class="two">
-        ${F.sel('op','İşlem',[['+','Topla'],['-','Çıkar'],['*','Çarp'],['/','Böl']])}
-        ${F.amt('operand','Sayı')}</div>
-        <button type="button" class="btn soft wide" data-a="calculate">Sonucu tutara yaz</button><small role="status"></small>
+      <details class="calc"><summary>${ico('calc')}<span>Hesap makinesi</span>${ico('next')}</summary><div class="calcb">
+        ${F.seg('op',[['+','+'],['-','−'],['*','×'],['/','÷']],'+')}
+        ${F.amt('operand','Tutara uygulanacak sayı')}
+        <button type="button" class="btn soft wide" data-a="calculate">Sonucu tutara yaz</button><small role="status"></small></div>
       </details>
       ${s.k === 'tr' ? `<div class="two">${F.sel('tx-from', 'Nereden', opts(true, s.from), src)}${F.sel('tx-to', 'Nereye', opts(true, s.to), dst)}</div>` : s.k === 'inc' ? F.sel('tx-to', 'Yattığı hesap', opts(true, s.to), dst) : `<div class="${isC ? 'two' : ''}">${F.sel('tx-from', 'Nereden ödendi', opts(true, s.from), src)}${isC ? F.sel('tx-n', 'Taksit', [[1, 'Tek çekim'], ...Array.from({ length: 35 }, (_, i) => [i + 2, i + 2 + ' taksit'])], s.n || 1) : ''}</div>`}
       ${s.k === 'tr' ? '' : F.chips('cat', s.k === 'inc' ? INC : expCats(), s.cat, 'Kategori')}
@@ -587,9 +590,9 @@ function impList(acc, rows) {
     moved = false; build(); const vis = list.filter(o => !o.old), old = list.length - vis.length;
     show(acc.name + ' aktarımı', `<form><div class="kvs" id="im-sum"></div>
       ${F.date('im-since', 'Bu tarihten sonrakileri al', since, 'Bu tarihe kadar olanlar, girdiğin açılış tutarına zaten dahildir.')}
-      <label class="chk"><input type="checkbox" id="im-flip" ${flip ? 'checked' : ''}><span>Giderler ve gelirler ters görünüyorsa değiştir</span></label>
+      <label class="chk"><input type="checkbox" id="im-flip" ${flip ? 'checked' : ''}><span>Gider ve geliri ters çevir</span></label>
       ${old ? `<p class="sm mut">${old} satır başlangıç tarihinden önce olduğu için alınmadı.</p>` : ''}
-      <div>${vis.map(o => { const i = list.indexOf(o); return `<div class="imp"><label class="chk"><input type="checkbox" data-i="${i}" ${o.on ? 'checked' : ''}><span class="t"><b>${esc(o.desc || 'Açıklama yok')}</b><small>${dayName(o.date)}${o.why ? ', ' + esc(o.why) : ''}</small></span><b class="r ${o.out ? '' : 'good'}">${o.out ? '−' : '+'}${tl(o.amt)}</b></label>${o.bill ? '' : `<select data-s="${i}" aria-label="Tür">${opts(o)}</select>`}</div>`; }).join('') || '<p class="empty">Alınacak satır yok.</p>'}</div>${F.end('Seçilenleri kaydet')}</form>`, save);
+      <div>${vis.map(o => { const i = list.indexOf(o); return `<div class="imp"><label class="chk tick"><input type="checkbox" data-i="${i}" ${o.on ? 'checked' : ''}><span class="t"><b>${esc(o.desc || 'Açıklama yok')}</b><small>${dayName(o.date)}${o.why ? ', ' + esc(o.why) : ''}</small></span><b class="r ${o.out ? '' : 'good'}">${o.out ? '−' : '+'}${tl(o.amt)}</b></label>${o.bill ? '' : `<select data-s="${i}" aria-label="Tür">${opts(o)}</select>`}</div>`; }).join('') || '<p class="empty">Alınacak satır yok.</p>'}</div>${F.end('Seçilenleri kaydet')}</form>`, save);
     const f = $('form', sheet), sum = () => { const on = list.filter(o => o.on && !o.old), t = b => on.filter(o => o.out === b).reduce((s, o) => s + o.amt, 0); $('#im-sum', f).innerHTML = kv2('Seçilen', on.length + ' / ' + vis.length + ' satır') + kv2('Çıkan', tl(t(true))) + kv2('Giren', tl(t(false))); };
     f.onchange = e => { const x = e.target; if (x.dataset.i) list[+x.dataset.i].on = x.checked; else if (x.dataset.s) { list[+x.dataset.s].to = x.value; } else if (x.id === 'im-flip') { flip = x.checked; return draw(); } else if (x.id === 'im-since') { if (C.validDate(x.value)) { since = x.value; moved = true; } return; } sum(); };
     $('#im-since', f).onblur = () => { if (moved) draw(); };
@@ -664,7 +667,7 @@ function billForm(b) {
     <div class="two">${F.date('b-start', v._p ? 'İlk tarih' : 'Sıradaki tarih', v.start || today())}${F.sel('b-every', 'Ne sıklıkta', Object.entries(EVERY), v.every ?? 1)}</div>
     ${F.sel('b-acc', k === 'inc' ? 'Yattığı hesap' : 'Ödendiği hesap', [...live(D.accs), ...(k === 'exp' ? live(D.cards) : [])].map(a => [a.id, a.name]), v.acc)}
     ${F.chips('cat', k === 'inc' ? INC : expCats(), v.cat || (k === 'inc' ? 'maas' : 'fatura'), 'Kategori')}${F.seg('who', who3(), v.who || '', 'Kimin')}
-    ${k==='exp' ? `<label class="chk"><input type="checkbox" id="sub" ${v.subscription ? 'checked':''}>Abonelik olarak izle</label>` : ''}
+    ${k==='exp' ? `<label class="chk"><input type="checkbox" id="sub" ${v.subscription ? 'checked':''}><span>Abonelik olarak izle</span></label>` : ''}
     <label class="f">Bittiği ay<input id="b-end" type="month" min="2020-01" max="2099-12" value="${v.end || ''}"><small>Kredi ve taksit gibi sonu olanlar için, isteğe bağlı.</small></label>
     ${F.end('Kaydet', b._p ? ['delbill', b._p, 'Çöp kutusuna taşı'] : null)}${b._p && b.every !== 0 ? `<button type="button" class="btn soft wide" data-a="arch" data-v="${b._p}">${b.arch ? 'Yeniden başlat' : 'Durdur, sonra devam ederim'}</button>` : ''}</form>`, async (f, form) => {
       const start = needDate(f('b-start')), end = f('b-end').value; if (end && (!/^20\d\d-\d\d$/.test(end) || end < C.ym(start))) throw { show: 'Bitiş ayı başlangıçtan önce olamaz.' };
@@ -787,12 +790,12 @@ async function sure(b, fn) { // ikinci dokunuş onaydır
 }
 async function safety() {
   const g = gen;
-  let state = 'Bilinmiyor';
-  try { if (navigator.storage?.persisted) state = await navigator.storage.persisted() ? 'Kalıcı' : 'Kalıcı depolama garantisi yok'; } catch {}
+  let state = '';
+  try { if (navigator.storage?.persisted) state = await navigator.storage.persisted() ? '' : 'iPhone yer açmak için uygulama verisini silebilir. '; } catch {}
   if (g !== gen) return;
-  show('Kasa güvenliği', `<form><p class="mut">Depolama · ${state}. Telefon değişimi veya silinme için ayrıca yedek al.</p>
+  show('Kasa güvenliği', `<form><p class="mut">Kayıtların yalnızca bu telefonda. ${state}Ara ara şifreli yedek al.</p>
     ${F.sel('idle','Hareketsiz kalınca kilitle',[1,2,5,10,15].map(n => [n,n+' dakika']),minutes())}
-    <p class="sm mut">Arka planda en fazla 2 dakika. Kaydettiğinde bu telefonda da parola sorulur.</p>${F.end('Otomatik kilidi etkinleştir')}</form>`, async f => {
+    <p class="sm mut">Başka uygulamaya geçince en geç 2 dakikada kilitlenir. Kaydedersen “parola sorma” seçeneği kapanır.</p>${F.end('Kaydet')}</form>`, async f => {
     await idb('readwrite', s => s.delete('key'));
     remembered = false; store.set('idle', f('idle').value); render(); return 'Kilit ayarlandı';
   });
@@ -813,12 +816,12 @@ const A = {
   appearance, history: () => A.tab('hareket'),
   calculate: () => {
     const field = $('#tx-amt',sheet), a = C.parse(field.value), b = C.parse($('#operand',sheet).value);
-    const op = $('#op',sheet).value, msg = $('.calc small',sheet);
+    const op = pick(sheet,'op'), msg = $('.calc small',sheet);
     const v = Math.round({ '+': a+b, '-': a-b, '*': a*b/100, '/': a*100/b }[op]);
     if (a === null || b === null || !Number.isSafeInteger(v) || v < 0 || v > 1e13) {
       msg.textContent = 'Sayıları kontrol et. Sonuç negatif olamaz, sıfıra bölünemez.'; return;
     }
-    msg.textContent = plain(a) + ' ' + op + ' ' + plain(b) + ' = ' + plain(v);
+    msg.textContent = plain(a) + ' ' + { '+': '+', '-': '−', '*': '×', '/': '÷' }[op] + ' ' + plain(b) + ' = ' + plain(v);
     field.value = plain(v); $('#operand',sheet).value = ''; field.dispatchEvent(new Event('input',{ bubbles:true }));
   },
   trashitem: trashItem, trashdel: (v,b) => sure(b, () => purge(D.trash.filter(x => x._p === v).map(x => x._p))), trashempty: (v,b) => sure(b, () => purge(D.trash.map(x => x._p))),

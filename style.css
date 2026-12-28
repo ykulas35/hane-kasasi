@@ -181,3 +181,29 @@ header .link{color:#a9c0ff}
 .freq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.freq button{display:flex;align-items:center;gap:8px;min-width:0;min-height:52px;padding:7px 10px;border-radius:15px;background:var(--soft);text-align:left}.freq .bx{width:34px;height:34px}.freq button>span:last-child{min-width:0}.freq b,.freq small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.freq b{font-size:14.5px;font-weight:600}.freq small{font-size:13px;color:var(--mut)}
 textarea{width:100%;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);padding:12px 14px;font:inherit;font-size:16px;resize:vertical}
 .imp{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}.imp .chk{align-items:flex-start}.imp .chk input{flex:none;margin-top:2px}.imp .t{flex:1;min-width:0}.imp .t b{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}.imp small{font-size:13.5px;color:var(--mut)}.imp .r{font-size:15px;white-space:nowrap}.imp select{height:44px;margin-left:36px;width:calc(100% - 36px)}
+
+/* ---------- saat bölümü: iOS burayı sayfa ve pencere zemin rengiyle gölgeler, ikisi de lacivert ---------- */
+@media(max-width:599px){html,body{background:var(--top)}dialog{background:linear-gradient(var(--bg),var(--bg)) var(--top)}}
+/* ---------- seçili alan: halka yerine yumuşak vurgu ---------- */
+html:not(.kbd) :focus-visible{outline:0}dialog:focus{outline:0}.kbd :focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+html:not(.kbd) .seg label:has(>:focus-visible),html:not(.kbd) .chips label:has(>:focus-visible){outline:0}
+input:not([type=checkbox]):not([type=radio]),select,textarea{transition:border-color .18s,box-shadow .18s,background-color .18s;caret-color:#17976a}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus,.dark input:not([type=checkbox]):not([type=radio]):focus,.dark select:focus,.dark textarea:focus{outline:0;border-color:#41cb96;box-shadow:0 0 0 4px #62e6b42e}
+.srch input:focus{border-color:transparent!important;box-shadow:0 0 0 2px #41cb9680}
+::selection{background:#62e6b466}input::placeholder,textarea::placeholder{color:#9aa5ba;opacity:1}.dark input::placeholder,.dark textarea::placeholder{color:#6f7c9a}
+button:active,.chk:active{opacity:.72}
+/* ---------- anahtar ve yuvarlak seçim ---------- */
+.chk:not(.tick) input{order:2;margin-left:auto;width:51px;height:31px;border:0;border-radius:16px;background:radial-gradient(circle at center,#fff 0 13px,#fff0 13.7px) -10px 0/100% 100% no-repeat #cfd7e5;transition:background-position .2s,background-color .2s}
+.chk:not(.tick) input:checked{background-color:#2fbd86;background-image:radial-gradient(circle at center,#fff 0 13px,#fff0 13.7px);background-position:10px 0}
+.dark .chk:not(.tick) input:not(:checked){background-color:#3a4766}.gate .chk:not(.tick) input:not(:checked){background-color:#ffffff40}
+.chk.tick input{border-radius:50%;border-width:1.5px}
+.sws{margin-top:10px}.sws .chk{min-height:52px;border-bottom:1px solid var(--line)}.sws .chk:last-child{border:0}
+/* ---------- hesap makinesi ---------- */
+.calc summary{list-style:none;display:flex;align-items:center;gap:8px;width:max-content;min-height:40px;padding:0 14px 0 12px;border-radius:20px;background:var(--soft);color:var(--ink);font-size:14.5px}.calc summary::-webkit-details-marker{display:none}
+.calc summary svg{width:18px;height:18px}.calc summary svg:last-child,.planbox summary .head svg{width:15px;height:15px;color:#8e99b0;transition:transform .2s}.calc[open] summary svg:last-child,.planbox details[open] summary .head svg{transform:rotate(90deg)}
+.calcb{display:grid;gap:12px;margin-top:12px;padding:14px;border-radius:18px;background:var(--card);box-shadow:var(--sh)}.calcb .seg label{font-size:20px}.calcb small:empty{display:none}
+/* ---------- plan ---------- */
+.brief .head:not(:first-child)>span:first-child{color:var(--mut)}.brief .head b,.brief .head .num,.planbox .head b .num{color:var(--ink)!important}.brief .head>svg{width:18px;height:18px;color:#8e99b0;margin-right:-6px}.brief small{font-size:13.5px;color:var(--mut)}.brief small.badc,.brief small.badc .num{color:var(--bad)!important}
+.planbox summary .head>span:first-child::before,.planbox details[open] summary .head>span:first-child::before{content:none}.planbox summary .head>span:first-child{flex:1;color:var(--ink)}
+.rows .row{padding:9px 0}.rows .row:last-child{border:0}.rows .r{white-space:nowrap}
+.brief .head .lira,.planbox .head .lira{color:inherit!important}textarea::placeholder{font-weight:400}
