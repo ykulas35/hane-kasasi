@@ -121,7 +121,7 @@ const hideToast = () => { try { toastEl.hidePopover(); } catch {} };
 const gateMsg = m => { app.innerHTML = `<div class="gate"><h1>Bir sorun var</h1><p>${esc(m)}</p><button class="btn" data-a="boot">Yeniden dene</button></div>`; };
 const weak = p => p.length < 10 ? 'Parola en az 10 karakter olmalı.' : new Set(p).size < 5 ? 'Aynı karakterleri tekrar eden bir parola kolay bulunur.' : /^\d+$/.test(p) ? 'Yalnızca rakam yetmez; harf de ekle. Birkaç kelime yan yana iyi olur.' : '';
 const pwF = (id, l, ac) => `<label class="f">${l}<input id="${id}" type="password" autocomplete="${ac}" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>`;
-const rem = '<label class="chk"><input type="checkbox" id="rem"><span>Bu telefonda parola sorma</span></label>';
+const rem = '<label class="chk"><input type="checkbox" id="rem"><span>Bu telefonda parola sorma (otomatik kilit kapanır)</span></label>';
 const inGate = html => { lastTab = ''; app.innerHTML = `<div class="gate"><div class="logo">${ico('save')}<span>Hane kasası</span></div>${html}</div>`; };
 const userF = '<input class="vh" type="text" autocomplete="username" value="Hane kasası" tabindex="-1" aria-hidden="true" readonly>';
 function onGate(fn) {
@@ -236,7 +236,7 @@ function render() {
   const old = $('main', app), top = old && lastTab === tab ? old.scrollTop : 0;
   if (tab === 'hareket' && lastTab === tab && document.activeElement && document.activeElement.id === 'q') { $('#txlist').innerHTML = txList(); return; }
   const fresh = lastTab !== tab; lastTab = tab;
-  app.innerHTML = `<header class="${['kart', 'profil', 'birikim'].includes(tab) ? 'flat' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ ozet, hareket, odeme, rapor, profil, birikim, kart: kartlar }[tab]()}</div></main>${nav()}`;
+  app.innerHTML = `<header class="${['kart', 'profil', 'birikim'].includes(tab) ? 'flat' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ plan:planner, ozet, hareket, odeme, rapor, profil, birikim, kart: kartlar }[tab]()}</div></main>${nav()}`;
   $('header', app).append($('main .head, main h1', app)); // sayfa başlığı, saat bölümüyle tek parça sabit durur
   fitTop(); const mn = $('main', app), hd = $('header', app), tint = () => hd.style.setProperty('--solid', Math.max(0, Math.min(1, 1 - mn.scrollTop / 70)).toFixed(2));
   mn.scrollTop = top; tint(); mn.addEventListener('scroll', tint, { passive: true });
@@ -260,6 +260,70 @@ function setupList() {
   if (l.every(x => x[1]) || store.get('nosetup') === '1') return '';
   return `<div class="sec"><div class="head"><h2>Kasanı kur</h2><button class="link" data-a="nosetup">Gizle</button></div><div class="card list">${l.map(([n, ok, a, v, i]) => `<button class="row" data-a="${a}" data-v="${v}">${bx(ok ? 'ok' : i, ok ? 4 : 0)}<span class="t"><b class="${ok ? 'mut' : ''}">${n}</b></span>${ok ? '' : ico('next')}</button>`).join('')}</div></div>`;
 }
+function dailyCard() {
+  if (!enabled('plan') || !D.accs.some(a => a.type === 'bank') || bad || stale) return '';
+  const p = C.forecast(logical(),today(),0,1), x = p.months[0];
+  return `<button class="card brief" data-a="plan"><span class="head"><b>Günlük plan</b>${ico('next')}</span>
+    <span class="head"><span>Günlük pay</span><b>${p.unknown ? 'Belirsiz' : tl(p.daily)}</b></span>
+    <span class="head"><span>Ay sonu banka tahmini</span><b>${tl(x.end)}</b></span>
+    ${x.min < 0 ? `<small class="badc">${dayName(x.date)} · Beklenen açık ${tl(-x.min)}</small>` : ''}
+    ${p.unknown ? '<small>Tutarı bilinmeyen kayıtlar hariç.</small>' : ''}</button>`;
+}
+function planner() {
+  const t = today(), m = C.ym(t), d = logical();
+  const cardBox = (title,html,empty) => `<section class="card planbox"><h2>${title}</h2>${html || '<p class="mut">'+empty+'</p>'}</section>`;
+  const row = (label,value) => `<div class="head"><span>${label}</span><b>${value}</b></div>`;
+  const p = C.forecast(d,t), first = p.months[0], banks = d.accs.some(a=>a.type === 'bank');
+  const max = Math.max(...p.months.map(x=>Math.abs(x.end)),1);
+  const horizon = p.months.map(x=>`<details><summary>${row(monName(x.m),tl(x.end))}<span class="bar"><i style="width:${hide ? 0 : Math.round(100*Math.abs(x.end)/max)}%;background:var(--${x.end<0?'bad':'good'})"></i></span></summary>
+    ${row('Giriş',tl(x.inc))}${row('Çıkış',tl(x.exp))}${row('En düşük · '+dayName(x.date),tl(x.min))}</details>`).join('');
+  const cards = live(d.cards).map(c=>({c,s:C.card(c,d.txs,t)}));
+  const plans = d.txs.filter(x=>x.n>1 && x.date<=t).map(x=>{
+    const c=d.byId[x.from], start=c?.cut ? C.stmtOf(x.date,c.cut) : C.ym(x.date);
+    const last=C.addM(start,x.n-1);
+    const date=c?.cut ? C.dueOf(last,c) : C.dayIn(last,C.day(x.date));
+    return {x,date};
+  }).filter(r=>r.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
+  const recurring=d.bills.filter(b=>b.k==='exp' && b.every && (!b.end || b.end>=m));
+  const bills=recurring.map(b=>{
+    const history=d.txs.filter(x=>x.bill===b.id && x.date<=t).sort((a,b)=>b.per.localeCompare(a.per));
+    const [a,z]=history, delta=z ? a.amt-z.amt : 0;
+    const change=z ? (delta ? (delta>0?'+':'')+tl(delta) : 'Sabit') : 'İki ödeme gerekli';
+    return `<button class="wide" data-a="bill" data-v="${b.id}">${row(esc(b.name),tl(b.amt || a?.amt || 0))}<small class="mut">${b.subscription?'Abonelik · ':''}${EVERY[b.every]} · Son fark ${change}</small></button>`;
+  }).join('');
+  const subs = recurring.filter(b=>b.subscription);
+  const overdue=dues(m).filter(late1).length;
+  const goals=d.accs.filter(a=>a.type==='save' && a.goal && !a.arch).map(a=>{
+    const left=Math.max(0,a.goal-C.balance(a,d.txs,today()));
+    const recent=d.txs.filter(x=>x.date<=t && x.date>C.addD(t,-90) && x.k!=='adj');
+    const pace=C.balance({...a,open:0},recent,t)/3;
+    const eta=!left?'Hedefe ulaşıldı':pace>0 ? Math.ceil(left/pace)+' ay kaldı':'Düzenli artış yok';
+    return `<div>${row(esc(a.name),tl(left))}<small class="mut">${eta}</small></div>`;
+  }).join('');
+  const risk=cards.some(({c,s})=>c.limit && s.total>c.limit);
+  const score=(first.min>=0?40:0)+(overdue?0:30)+(risk?0:15)+(first.end>0?15:0);
+  const summary=banks ? `${cardBox('Nakit dengesi',row('Günlük pay',p.unknown?'Belirsiz':tl(p.daily))+row('Ay sonu banka',tl(first.end))+
+    row('En düşük · '+dayName(first.date),tl(first.min))+
+    row('Plan puanı',p.unknown || !d.txs.length ? 'Veri eksik' : score+'/100')+
+    '<p class="sm mut">Ay içinde eksiye düşmemek 40, gecikmesiz ödemeler 30, kart limitini aşmamak 15 ve ayı artıda bitirmek 15 puan. Bu gösterge yalnızca kayıtlarını özetler.</p><button class="btn em wide" data-a="simulate">Harcama dene</button>')}
+    ${cardBox('12 aylık banka tahmini',horizon)}` : '<button class="btn" data-a="newacc" data-v="bank">Tahmin için banka hesabı ekle</button>';
+  return `${back('Plan')}<p class="mut sm">Bugünden itibaren banka hareketleri ve kart vadeleri. Nakit, birikim ve kaydedilmemiş harcamalar hariç. Günlük pay, gelir gelmeden önceki giderleri de gözetir.</p>
+    ${p.unknown || p.estimated ? `<p class="note">${p.unknown} tutar bilinmediği için hariç. ${p.estimated} tutar son ödemeden tahmin edildi.</p>` : ''}
+    ${bad || stale ? '<p class="note">Kayıtlar eksik. Tahmin kullanılamıyor.</p>' : summary}
+    ${cardBox('Kart kullanımı',cards.map(({c,s})=>row(esc(c.name),c.limit ? '%'+Math.round(Math.max(0,s.total)*100/c.limit) : 'Limit girilmedi')).join(''),'Henüz kart yok.')}
+    ${cardBox('Son taksit vadeleri',plans.map(({x,date})=>row(esc(txTitle(x))+' · '+dayName(date),tl(C.split(x.amt,x.n).at(-1)))).join(''),'Planlanmış taksit yok.')}
+    ${cardBox('Düzenli giderler',row('Aktif abonelik',subs.length)+bills+'<button class="link" data-a="newbill" data-v="exp">Düzenli gider ekle</button>')}
+    ${cardBox('Hedefe kalan',goals+'<p class="sm mut">Son 90 gündeki net artışa göre yaklaşık süre.</p><button class="link" data-a="tab" data-v="birikim">Birikimleri yönet</button>')}`;
+}
+function simulate() {
+  show('Bugün harcarsam',`<form>${F.amt('trial','Bankadan tek seferlik gider',0,true)}
+    <p class="mut">Bu deneme kayıt oluşturmaz.</p><div id="impact" class="planbox" role="status"></div>${F.end('Etkiyi hesapla')}</form>`, f => {
+    const p=C.forecast(logical(),today(),need(f('trial'))), x=p.months[0], low=p.months.find(a=>a.min<0);
+    f('impact').innerHTML=kv2('Ay sonu',tl(x.end))+kv2('Günlük pay',p.unknown?'Belirsiz':tl(p.daily))+
+      (low ? `<p class="badc">${monName(low.m)} içinde açık · ${tl(-low.min)}</p>` : '<p>Bilinen ödemelerde açık görünmüyor.</p>');
+    return false;
+  });
+}
 function ozet() {
   const t = today(), m = C.ym(t), o = C.outlook(logical(), t), h = new Date().getHours(), hi = h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar';
   const its = C.items(live(D.bills), D.txs, m, m).filter(i => i.bill.k === 'exp' && !i.skip), cs = live(D.cards).map(c => C.card(c, D.txs, t).due), all = its.length + cs.length, done = its.filter(i => i.paid).length + cs.filter(d => !d).length;
@@ -268,7 +332,7 @@ function ozet() {
   <div class="bal"><div class="head"><span>Borçlar ödenince birikime kalan</span><button class="ic" style="margin:-6px -8px -6px 0" data-a="hide" aria-label="${hide ? 'Tutarları göster' : 'Tutarları gizle'}">${ico(hide ? 'off' : 'eye')}</button></div><span class="big">${tl(o.left)}</span><div class="meter"><i style="width:${all ? done / all * 100 : 0}%"></i></div><p>${all ? `Bu ayki ${all} ödemenin ${done} tanesi tamam` : 'Bu ay için henüz ödeme eklenmedi'}</p>
   <div class="acts">${act('tx', 'cart', 'Gider')}${act('qcash', 'cash', 'Nakit çek')}${act('qcard', 'card', 'Kart öde')}${act('tosave', 'save', 'Biriktir')}</div></div>
   ${backupAge() > 13 ? `<button class="tip old" data-a="backup">${bx('shield', 1)}<span class="t"><b>Yedek zamanı geldi</b><p>${backupText()} Dokun, Dosyalar’a kaydet.</p></span>${ico('next')}</button>` : ''}<div class="tiles" ${enabled('tiles') ? '' : 'hidden'}>${tile('bank', 2, 'Bankada', tl(o.bank), ...(live(D.accs).some(a => a.type === 'bank') ? ['acc', live(D.accs).find(a => a.type === 'bank').id] : ['newacc', 'bank']))}${tile('save', 4, 'Birikim', tl(live(D.accs).filter(a => a.type === 'save').reduce((s, a) => s + C.balance(a, D.txs, t), 0)), 'tab', 'birikim')}${tile('card', 0, 'Kart ekstreleri', tl(o.due), 'tab', 'kart')}${tile('wage', 3, 'Beklenen gelir', tl(o.inc), 'tab', 'odeme')}</div>
-  ${o.unknown ? `<div class="tip"><span class="bx t1">${ico('warn')}</span><p>${o.unknown} ödemenin tutarı henüz belli değil, kalan hesabına katılmadı.</p></div>` : ''}${setupList()}
+  ${o.unknown ? `<div class="tip"><span class="bx t1">${ico('warn')}</span><p>${o.unknown} ödemenin tutarı henüz belli değil, kalan hesabına katılmadı.</p></div>` : ''}${dailyCard()}${setupList()}
   <div class="sec" ${enabled('next') ? '' : 'hidden'}><div class="head"><h2>Sıradaki ödemeler</h2><button class="link" data-a="tab" data-v="odeme">Tümü</button></div><div class="card list">${next.slice(0, 4).map(payRow).join('') || '<p class="empty">Bekleyen ödeme yok.</p>'}</div></div>
   <div class="sec" ${enabled('recent') ? '' : 'hidden'}><div class="head"><h2>Son hareketler</h2><button class="link" data-a="tab" data-v="hareket">Tümü</button></div><div class="card list">${D.txs.filter(x => x.date <= t).slice(0, 5).map(txRow).join('') || '<p class="empty">Henüz kayıt yok. Ortadaki + ile ekle.</p>'}</div></div>
   <div class="sec" ${enabled('accounts') ? '' : 'hidden'}><div class="head"><h2>Hesaplar</h2><button class="link" data-a="newacc" data-v="bank">Ekle</button></div><div class="card list">${live(D.accs).map(accRow).join('') || '<p class="empty">Henüz hesap yok.</p>'}</div></div>`;
@@ -334,7 +398,7 @@ function rapor() {
   ${ch ? `<div class="tip"><span class="bx" style="background:#fff;color:${ch > 0 ? '#b95f00' : '#0a7f50'}">${ico('bulb')}</span><div><b>${Math.abs(ch) < 4 ? 'Geçen ayla aynı düzeyde' : ch > 0 ? 'Geçen aydan fazla harcandı' : 'İyi gidiyorsun'}</b><p>Harcama geçen aya göre %${Math.abs(ch)} ${ch > 0 ? 'arttı' : 'azaldı'}.</p></div></div>` : ''}
   <div class="card"><div class="head"><h2>Son altı ay</h2><span class="key"><span><i style="background:#5b59e8"></i>Gider</span><span><i style="background:#17976a"></i>Gelir</span></span></div>${line(six)}</div>`;
   const people = `<div class="each">${Object.entries(r.who).sort((a, b) => b[1] - a[1]).map(([w, v]) => `<div class="row"><span class="av">${esc(whoName(w)[0])}</span><span class="t"><span class="head"><b>${esc(whoName(w))}</b><b>${tl(v)}</b></span><span class="bar"><i style="width:${v / (r.exp || 1) * 100}%"></i></span></span></div>`).join('') || '<p class="empty">Bu ay harcama yok.</p>'}</div>`;
-  return `<h1>Rapor</h1>${pager()}${pills('rep', [['genel', 'Genel'], ['limit', 'Limitler'], ['kim', 'Kim harcadı']], rep)}${rep === 'genel' ? general : rep === 'limit' ? limits(r) : people}`;
+  return `<div class="head"><h1>Rapor</h1><button class="link" data-a="plan">12 aylık plan ${ico('next')}</button></div>${pager()}${pills('rep', [['genel', 'Genel'], ['limit', 'Limitler'], ['kim', 'Kim harcadı']], rep)}${rep === 'genel' ? general : rep === 'limit' ? limits(r) : people}`;
 }
 function birikim() {
   const r = C.month(C.flows(D.txs), C.ym(today()));
@@ -437,7 +501,7 @@ function txForm(p = {}) {
 }
 function payBill(id, per) {
   const b = D.bills.find(x => x.id === id), i = C.items([b], D.txs, per, per)[0]; if (!i || i.paid) return;
-  txForm({ k: b.k, amt: i.amt, cat: b.cat, [b.k === 'inc' ? 'to' : 'from']: b.acc, who: b.who || '', note: b.name, bill: id, per, fixed: 'b_' + id + '_' + per, title: b.name + ', ' + MON[+per.slice(5) - 1], done: b.k === 'inc' ? 'Gelir işlendi' : 'Ödeme işlendi' });
+  txForm({ k: b.k, amt: i.amt, cat: b.cat, [b.k === 'inc' ? 'to' : 'from']: b.acc, who: b.who || '', note: b.name, bill: id, per, fixed: D.trash.some(x=>x.rec.bill===id && x.rec.per===per) ? C.uid() : 'b_' + id + '_' + per, title: b.name + ', ' + MON[+per.slice(5) - 1], done: b.k === 'inc' ? 'Gelir işlendi' : 'Ödeme işlendi' });
 }
 function payCard(id,amount) {
   const cs = live(D.cards).map(c => ({ c, s: C.card(c, D.txs, today()) })), x = id ? cs.find(y => y.c.id === id) : cs.sort((a, b) => b.s.due - a.s.due)[0];
@@ -520,11 +584,12 @@ function billForm(b) {
     <div class="two">${F.date('b-start', v._p ? 'İlk tarih' : 'Sıradaki tarih', v.start || today())}${F.sel('b-every', 'Ne sıklıkta', Object.entries(EVERY), v.every ?? 1)}</div>
     ${F.sel('b-acc', k === 'inc' ? 'Yattığı hesap' : 'Ödendiği hesap', [...live(D.accs), ...(k === 'exp' ? live(D.cards) : [])].map(a => [a.id, a.name]), v.acc)}
     ${F.chips('cat', k === 'inc' ? INC : expCats(), v.cat || (k === 'inc' ? 'maas' : 'fatura'), 'Kategori')}${F.seg('who', who3(), v.who || '', 'Kimin')}
+    ${k==='exp' ? `<label class="chk"><input type="checkbox" id="sub" ${v.subscription ? 'checked':''}>Abonelik olarak izle</label>` : ''}
     <label class="f">Bittiği ay<input id="b-end" type="month" min="2020-01" max="2099-12" value="${v.end || ''}"><small>Kredi ve taksit gibi sonu olanlar için, isteğe bağlı.</small></label>
-    ${F.end('Kaydet', b._p ? ['delbill', b._p, 'Kaydı tamamen sil'] : null)}${b._p && b.every !== 0 ? `<button type="button" class="btn soft wide" data-a="arch" data-v="${b._p}">${b.arch ? 'Yeniden başlat' : 'Durdur, sonra devam ederim'}</button>` : ''}</form>`, async (f, form) => {
+    ${F.end('Kaydet', b._p ? ['delbill', b._p, 'Çöp kutusuna taşı'] : null)}${b._p && b.every !== 0 ? `<button type="button" class="btn soft wide" data-a="arch" data-v="${b._p}">${b.arch ? 'Yeniden başlat' : 'Durdur, sonra devam ederim'}</button>` : ''}</form>`, async (f, form) => {
       const start = needDate(f('b-start')), end = f('b-end').value; if (end && (!/^20\d\d-\d\d$/.test(end) || end < C.ym(start))) throw { show: 'Bitiş ayı başlangıçtan önce olamaz.' };
       if (C.diffM(C.ym(start), C.ym(today())) > 24) throw { show: 'Başlangıç en fazla iki yıl geride olabilir.' };
-      await put(path, { ...b, t: 'bill', k, name: needName(f('b-name')), amt: need(f('b-amt'), true), start, end: +f('b-every').value ? end : '', every: +f('b-every').value, acc: f('b-acc').value, cat: pick(form, 'cat'), who: pick(form, 'who') || '' }); return 'Düzenli kayıt eklendi'.replace('eklendi', b._p ? 'güncellendi' : 'eklendi');
+      await put(path, { ...b, t: 'bill', subscription:!!f('sub')?.checked && !!+f('b-every').value, k, name: needName(f('b-name')), amt: need(f('b-amt'), true), start, end: +f('b-every').value ? end : '', every: +f('b-every').value, acc: f('b-acc').value, cat: pick(form, 'cat'), who: pick(form, 'who') || '' }); return 'Düzenli kayıt eklendi'.replace('eklendi', b._p ? 'güncellendi' : 'eklendi');
     });
     $('form', sheet).onchange = e => { if (e.target.name === 'k') { k = e.target.value; draw({ name: $('#b-name', sheet).value, amt: C.parse($('#b-amt', sheet).value) || 0, start: $('#b-start', sheet).value, every: +$('#b-every', sheet).value }); } };
   };
@@ -658,6 +723,7 @@ function trash() {
 }
 const A = {
   refresh: () => { if (changes() || !store.get('backup') || store.get('pending')) return toast('Önce güncel bir yedek alıp doğrula.'); waitingWorker?.postMessage('apply'); },
+  plan: () => A.tab('plan'), simulate,
   appearance, history: () => A.tab('hareket'),
   calculate: () => {
     const field = $('#tx-amt',sheet), a = C.parse(field.value), b = C.parse($('#operand',sheet).value);
@@ -673,6 +739,7 @@ const A = {
   recoverItem: (v,b) => sure(b, async () => {
     const x = D.trash.find(x => x._p === v);
     if (!x) return;
+    if (x.rec.bill && D.txs.some(t=>t.bill===x.rec.bill && t.per===x.rec.per)) return toast('Bu dönem için zaten bir ödeme var.');
     if ([x.rec.from,x.rec.to,x.rec.acc].some(id => id && !D.byId[id])) return toast('Önce ilgili hesabı geri al.');
     await put(v,x.rec); toast('Geri alındı');
   }),
@@ -697,7 +764,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 app.addEventListener('input', e => { if (e.target.id === 'q') { flt.q = e.target.value; $('#txlist').innerHTML = txList(); } });
 // ---------- iPhone hareketleri ----------
 { // Sayfada: ay/hafta için yana kaydır, alt sayfadan dönmek için sol kenardan çek
-  let g = null; const SUB = ['hareket', 'birikim', 'profil'];
+  let g = null; const SUB = ['plan', 'hareket', 'birikim', 'profil'];
   app.addEventListener('touchstart', e => { const t = e.touches[0]; g = e.touches.length > 1 || !D || e.target.closest('.wal,.pills,input,select') ? null : { x: t.clientX, y: t.clientY, at: Date.now(), row: e.target.closest('[data-a=edittx].row'), week: !!e.target.closest('.weekc') }; }, { passive: true });
   app.addEventListener('touchcancel', () => { g = null; });
   app.addEventListener('touchend', e => {
@@ -749,7 +816,7 @@ if (globalThis.visualViewport) { // Klavye: pencere yerinde kalır, içi kayar; 
 let waitingWorker;
 if ('serviceWorker' in navigator) {
   const active = navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (active) location.reload(); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (active && !sheet.open && D) location.reload(); });
   navigator.serviceWorker.register('sw.js').then(reg => {
     const check = () => { if (reg.waiting && active) { waitingWorker = reg.waiting; render(); toast('Yeni sürüm hazır. Profilde yedek alabilirsin.'); } };
     const watch = () => reg.installing?.addEventListener('statechange',check);

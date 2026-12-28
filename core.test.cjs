@@ -32,3 +32,34 @@ test('Şifreli eski kayıt açılır, farklı yol kabul edilmez', async () => {
   assert.deepEqual(await C.dec(k,enc,path),jan);
   await assert.rejects(C.dec(k,enc,'t2026/y'));
 });
+const bank = {id:'a', type:'bank', open:310000};
+const data = {accs:[bank],cards:[],bills:[],txs:[]};
+test('12 aylık plan, transferler ve deneme harcaması', () => {
+  const d = {...data,txs:[{k:'tr',date:'2026-01-25',from:'a',to:'save',amt:31000}]};
+  const p = C.forecast(d,'2026-01-01',31000);
+  assert.equal(p.months.length,12);
+  assert.equal(p.months[0].end,248000);
+  assert.equal(p.daily,8000);
+  assert.equal(d.txs.length,1);
+});
+test('Gelecek maaştan önce bakiye eksiye düşüyorsa pay sıfır', () => {
+  const bills = [{id:'b',k:'exp',acc:'a',start:'2026-01-20',every:1,amt:320000},
+    {id:'w',k:'inc',acc:'a',start:'2026-01-22',every:1,amt:410000}];
+  const p = C.forecast({...data,bills},'2026-01-01');
+  assert.equal(p.daily,0);
+  assert.equal(p.months[0].min,-10000);
+  assert.equal(p.months[0].end,400000);
+  assert.equal(p.months[1].end,490000);
+});
+test('Gerçekleşmiş ödeme yeniden düşmez, taksit vadesinde düşer', () => {
+  const d={...data,cards:[card],txs:[{...jan,n:2},pay]};
+  const p=C.forecast(d,'2026-02-11');
+  assert.equal(p.months[0].exp,50000);
+  assert.equal(p.months[0].end,210000);
+  assert.equal(p.months[1].exp,0);
+});
+test('Atlanan ve ödenen faturalar tekrarlanmaz', () => {
+  const bill={id:'el',k:'exp',acc:'a',start:'2026-01-31',every:1,amt:3500,skip:['2026-02']};
+  const p=C.forecast({...data,bills:[bill],txs:[{...jan,from:'a',amt:3500,bill:'el',per:'2026-01'}]},'2026-01-31');
+  assert.deepEqual(p.months.slice(0,3).map(a=>a.exp),[0,0,3500]);
+});
