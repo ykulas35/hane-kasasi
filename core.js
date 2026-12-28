@@ -57,7 +57,10 @@
     const last = today >= dayIn(ym(today), c.cut) ? ym(today) : addM(ym(today), -1);
     const stm = {}; let credit = 0;
     const put = (m, a) => { stm[m] = (stm[m] || 0) + a; };
-    if (c.openStmt) put('0000-01', c.openStmt);
+    if (c.openStmt) {
+      const d = c.openDate || today;
+      put(d >= dayIn(ym(d), c.cut) ? ym(d) : addM(ym(d), -1), c.openStmt);
+    }
     if (c.openRest) put(stmtOf(addD(c.openDate, 1), c.cut), c.openRest);
     for (const t of txs) {
       if (t.date > today) continue;
@@ -67,14 +70,20 @@
         split(t.amt, t.n || 1).forEach((a, i) => put(addM(m, i), a));
       }
     }
-    let billed = 0, period = 0, later = 0; const next = addM(last, 1);
-    for (const m in stm) if (m <= last) billed += stm[m]; else if (m === next) period += stm[m]; else later += stm[m];
-    // Ödemeler önce en eski borcu kapatır
-    const due = Math.max(0, billed - credit);
-    let over = Math.max(0, credit - billed);
-    const per = Math.max(0, period - over); over = Math.max(0, over - period);
-    const total = billed + period + later - credit;
-    return { due, period: per, later: Math.max(0, later - over), total, dueDate: dueOf(last, c), cutDate: dayIn(next, c.cut), left: c.limit ? c.limit - total : null };
+    // Ödemeleri ekstre sırasıyla dağıt. Her kalan borç kendi vadesini korur.
+    const next = addM(last, 1), schedule = [];
+    let rest = credit, total = -credit, due = 0, per = 0, later = 0;
+    for (const m of Object.keys(stm).sort()) {
+      total += stm[m];
+      const paid = Math.min(rest, stm[m]), amt = stm[m] - paid;
+      rest -= paid;
+      if (!amt) continue;
+      schedule.push({ m, date: dueOf(m, c), amt, billed: m <= last });
+      if (m <= last) due += amt;
+      else if (m === next) per += amt;
+      else later += amt;
+    }
+    return { due, period: per, later, total, schedule, dueDate: schedule[0]?.date || dueOf(last, c), cutDate: dayIn(next, c.cut), left: c.limit ? c.limit - total : null };
   }
 
   // ---------- düzenli kayıtlar ----------
@@ -116,7 +125,7 @@
   function lowest(d, today, to) {
     const banks = {}; let b = 0; for (const a of d.accs) if (a.type === 'bank') { banks[a.id] = 1; b += balance(a, d.txs, today); }
     const ev = [];
-    for (const c of d.cards) { const s = card(c, d.txs, today); if (s.due > 0) ev.push([s.dueDate < today ? today : s.dueDate, -s.due]); }
+    for (const c of d.cards) { const s = card(c, d.txs, today); for (const x of s.schedule) if (ym(x.date) <= to) ev.push([x.date < today ? today : x.date, -x.amt]); }
     for (const i of items(d.bills, d.txs, to)) {
       if (i.paid || i.skip || !banks[i.bill.acc] || ym(i.date) > to) continue;
       if (i.bill.k === 'exp') ev.push([i.date < today ? today : i.date, -i.amt]); else if (i.date >= today) ev.push([i.date, i.amt]);

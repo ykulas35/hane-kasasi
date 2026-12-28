@@ -27,7 +27,16 @@
       delete: async () => { await run('readwrite', s => s.delete(p)); after(p); }
     }),
     // Hepsi ya da hiçbiri: yeni telefona yedek yüklerken yarım kalmaz
-    putAll: async docs => { await run('readwrite', s => { for (const p in docs) s.put(docs[p], p); }); },
+    snapshot: () => run('readonly', s => {
+      const data = {}, q = s.openCursor();
+      q.onsuccess = () => { const c = q.result; if (c) { data[c.key] = c.value; c.continue(); } };
+      return { result: data };
+    }),
+    putAll: async docs => {
+      // add mevcut veriyi ezmez. Çakışmada işlemin tamamı iptal edilir.
+      await run('readwrite', s => { for (const p in docs) s.add(docs[p], p); });
+      for (const c of new Set(Object.keys(docs).map(p => p.split('/')[0]))) after(c + '/');
+    },
     collection: c => ({
       onSnapshot(next, fail) {
         let dead = false, n = 0;
