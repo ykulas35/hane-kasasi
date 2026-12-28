@@ -8,6 +8,7 @@ const store = { get(k) { try { return localStorage.getItem('hk-' + k); } catch {
 
 // ---------- sabitler ----------
 const I = {
+  safe: 'M4 4h16v15H4zM7 19v2M17 19v2M12 14.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 8.500V7M12 16v-1.500M15 11.500h1.500M7.500 11.500H9', gem: 'M6 4h12l3 5-9 11L3 9zM3 9h18M9 9l3 11 3-11', paper: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3', del: 'M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5',
   pen: 'M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500', bin: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', grip: 'M5 9h14M5 15h14', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   calc: 'M6 3h12v18H6zM9 7h6M9.500 12h.01M14.500 12h.01M9.500 16.500h.01M14.500 16.500h.01',
   cart: 'M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01', bolt: 'M13 2 5 13h6l-1 9 8-11h-6z', home: 'M3 11 12 4l9 7v9H3zM10 20v-6h4v6', car: 'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2', fork: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4', heart: 'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', shirt: 'M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z', sofa: 'M5 12V7h14v5M3 11h3v4h12v-4h3v7H3z', book: 'M4 5h7a1 1 0 0 1 1 1 1 1 0 0 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v13', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500a7.500 7.500 0 0 1 15 0', kid: 'M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 11h14M12 11v5M12 16l-4 6M12 16l4 6', play: 'M4 5h16v12H4zM10 8v6l5-3zM8 21h8', plane: 'M3 12 21 4l-6 17-3-7z', shield: 'M12 3 5 6v6c0 5 7 9 7 9s7-4 7-9V6z', gift: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S7 7 7 4.500s4-2 5 2.500c1-4.5 5-4.5 5-2.500S12 7 12 7z', bank: 'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18', fee: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', dots: 'M5 12h.01M12 12h.01M19 12h.01', wage: 'M3 7h18v12H3zM8 7V4h8v3M3 12h18', plus: 'M12 5v14M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', back: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 8', cash: 'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 12h.01M19 12h.01', card: 'M2 5h20v14H2zM2 10h20M6 15h4', save: 'M12 3a9 4 0 1 0 0 8 9 4 0 1 0 0-8zM3 7v10c0 2 4 4 9 4s9-2 9-4V7M3 12c0 2 4 4 9 4s9-2 9-4', swap: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', cal: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', chart: 'M5 20V11M12 20V4M19 20v-6', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', off: 'M4 4l16 16M9.5 5.300A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.600M6 7.500A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4-.9', x: 'M6 6l12 12M18 6 6 18', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', ok: 'M4 12l5 5L20 6', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', tag: 'M4 4h8l8 8-8 8-8-8zM8 8h.01'
@@ -49,7 +50,7 @@ const late = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => 
 const errText = e => ({
   late: 'Telefon yanıt vermedi. Yeniden dene; aynı kayıt iki kez eklenmez.', storage: 'Telefonun depolamasına yazılamadı. Uygulamayı kapatıp yeniden aç.',
   quota_exceeded: 'Telefonda yer kalmadı. Biraz yer açıp yeniden dene.',
-  revoked: 'Kasa kilitlendi. Yeniden aç.'
+  revoked: 'Uygulama kilitlendi. Yeniden aç.'
 }[e && e.code] || 'Kaydedilemedi. Birazdan yeniden dene.');
 async function retry(fn) {
   try { return await late(fn(), 15000); } catch (e) {
@@ -100,7 +101,7 @@ function derive() {
   const of = t => all.filter(r => r.t === t), byName = (a, b) => a.name.localeCompare(b.name, 'tr');
   const cfg = all.find(r => r.id === 'cfg') || {}, ord = { bank: 0, save: 1, cash: 2 };
   D = { cfg: { p1: cfg.p1 && cfg.p1 !== 'Ben' ? cfg.p1 : '', p2: cfg.p2 || '', photo: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(cfg.photo) ? cfg.photo : '', cats: cfg.cats || {}, bud: cfg.bud || {}, home: cfg.home && typeof cfg.home === 'object' ? cfg.home : null }, accs: of('acc').sort((a, b) => ord[a.type] - ord[b.type] || byName(a, b)), cards: of('card').sort(byName), bills: of('bill').sort(byName), txs: of('tx').sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0)) };
-  D.trash = of('trash'); D.byId = {}; [...D.accs, ...D.cards].forEach(a => D.byId[a.id] = a);
+  D.safe = of('safe')[0] || null; D.trash = of('trash'); D.byId = {}; [...D.accs, ...D.cards].forEach(a => D.byId[a.id] = a);
   D.txBy = {}; D.txs.forEach(t => D.txBy[t._p] = t);
 }
 const cat = (id, k) => (k === 'inc' ? INC : EXP)[id] || (D.cfg.cats[id] ? [D.cfg.cats[id], 'tag'] : ['Diğer', 'dots']);
@@ -135,24 +136,24 @@ function onGate(fn) {
 }
 function setupView() {
   inGate(`<h1>Parolanı belirle</h1><p>Kayıtların bu parolayla şifrelenip yalnızca bu telefonda durur. Parolayı senden başka kimse bilmez ve sıfırlayamaz.</p>
-  <form>${userF}${pwF('pw-a', 'Parola belirle (en az 10 karakter)', 'new-password')}${pwF('pw-b', 'Parola, bir daha', 'new-password')}<p class="err" role="alert"></p><button class="btn wide">Kasayı oluştur</button></form>`);
+  <form>${userF}${pwF('pw-a', 'Parola belirle (en az 10 karakter)', 'new-password')}${pwF('pw-b', 'Parola, bir daha', 'new-password')}<p class="err" role="alert"></p><button class="btn wide">Parolayı kaydet</button></form>`);
   onGate(async f => {
     const p = f('pw-a').value, w = weak(p); if (w) throw { show: w }; if (p !== f('pw-b').value) throw { show: 'İki parola aynı değil.' };
     const v = await C.createVault(p);
     // Başka cihaz bu arada kasa kurduysa üzerine yazma
     const s = await retry(() => db.doc('vault/meta').get());
-    if (s.exists) { meta = s.data(); lockView('Bu telefonda zaten bir kasa var.'); return; }
+    if (s.exists) { meta = s.data(); lockView('Bu telefonda zaten kayıtlar var.'); return; }
     if (s.metadata.fromCache) throw { code: 'late' };
     await retry(() => db.doc('vault/meta').set(v.meta)); store.set('born', String(Date.now())); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); meta = v.meta; key = v.key; codeView(v.code);
   });
 }
 function codeView(code) {
-  inGate(`<h1>Kurtarma kodun</h1><p>Parolanı unutursan kasayı yalnızca bu kod açar. Bir daha gösterilmez; kâğıda yaz ya da parola yöneticine kaydet.</p><div class="code" id="code">${esc(code)}</div>
+  inGate(`<h1>Kurtarma kodun</h1><p>Parolanı unutursan uygulamayı yalnızca bu kod açar. Bir daha gösterilmez; kâğıda yaz ya da parola yöneticine kaydet.</p><div class="code" id="code">${esc(code)}</div>
   <form><button type="button" class="btn wide" data-a="copycode">Kodu kopyala</button><label class="chk tick"><input type="checkbox" id="saved" required><span>Kodu güvenli bir yere kaydettim</span></label><p class="err" role="alert"></p><button class="btn wide">Devam et</button></form>`);
   $('form', app).onsubmit = e => { e.preventDefault(); open(); };
 }
 function lockView(msg) {
-  inGate(`<h1>Tekrar hoş geldin</h1><p>${esc(msg || 'Kasan kilitli.')}</p><form>${userF}${pwF('pw-a', 'Parola', 'current-password')}${rem}<p class="err" role="alert"></p><button class="btn wide">Kasayı aç</button><button type="button" class="link" data-a="recover">Parolamı unuttum</button></form>`);
+  inGate(`<h1>Tekrar hoş geldin</h1><p>${esc(msg || 'Cepçe kilitli.')}</p><form>${userF}${pwF('pw-a', 'Parola', 'current-password')}${rem}<p class="err" role="alert"></p><button class="btn wide">Kilidi aç</button><button type="button" class="link" data-a="recover">Parolamı unuttum</button></form>`);
   onGate(async f => {
     try { key = await C.openVault(meta, f('pw-a').value); } catch { throw { show: 'Parola yanlış.' }; }
     remembered = f('rem').checked && await keySave(); open();
@@ -167,6 +168,7 @@ function recoverView() {
   });
 }
 function lock() {
+  closeSafe();
   gen++; unsubs.forEach(u => u()); unsubs = []; key = null; D = null; cols = {}; seen = {}; remembered = false; tab = 'ozet'; flt.q = ''; keyDrop();
   if (sheet.open) sheet.close(); sheet.innerHTML = ''; hideToast(); lockView();
 }
@@ -180,7 +182,7 @@ function newPhoneView() {
     await validate(j,k);
     const out = { 'vault/meta': j.meta };
     for (const [p, d] of Object.entries(j.docs)) { if (!okPath(p)) continue; try { await C.dec(k, d, p); } catch { throw { show: 'Yedek dosyası bozuk. Başka bir yedek dene.' }; } out[p] = { v: 1, iv: d.iv, ct: d.ct }; }
-    if ((await db.doc('vault/meta').get()).exists) throw { show: 'Bu telefonda zaten bir kasa var.' };
+    if ((await db.doc('vault/meta').get()).exists) throw { show: 'Bu telefonda zaten kayıtlar var.' };
     await db.putAll(out); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); store.set('backup', String(Date.now())); meta = j.meta; key = k; open();
   });
 }
@@ -283,10 +285,11 @@ function appearance() {
 }
 function render() {
   if (!D || !key) return;
+  if (tab !== 'kasa') closeSafe();
   const old = $('main', app), top = old && lastTab === tab ? old.scrollTop : 0;
   if (tab === 'hareket' && lastTab === tab && document.activeElement && document.activeElement.id === 'q') { $('#txlist').innerHTML = txList(); return; }
   const fresh = lastTab !== tab; lastTab = tab;
-  app.innerHTML = `<header class="${['kart', 'hesap', 'profil', 'birikim'].includes(tab) ? 'flat' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ plan:planner, ozet, hareket, odeme, rapor, profil, birikim, hesap: hesaplar, kart: kartlar }[tab]()}</div></main>${nav()}`;
+  app.innerHTML = `<header class="${['kart', 'hesap', 'profil', 'birikim', 'kasa'].includes(tab) ? 'flat' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ plan:planner, ozet, hareket, odeme, rapor, profil, birikim, kasa: kasa, hesap: hesaplar, kart: kartlar }[tab]()}</div></main>${nav()}`;
   $('header', app).append($('main .head, main h1', app)); // sayfa başlığı, saat bölümüyle tek parça sabit durur
   fitTop(); const mn = $('main', app), hd = $('header', app), tint = () => hd.style.setProperty('--solid', Math.max(0, Math.min(1, 1 - mn.scrollTop / 70)).toFixed(2));
   mn.scrollTop = top; tint(); mn.addEventListener('scroll', tint, { passive: true });
@@ -308,7 +311,7 @@ const accRow = a => `<button class="row" data-a="acc" data-v="${a.id}">${bx(TYPE
 function setupList() {
   const h = t => live(D.accs).some(a => a.type === t), l = [['Adın ve profil resmin', D.cfg.p1, 'me', '', 'me'], ['Maaşların yattığı banka hesabı', h('bank'), 'newacc', 'bank', 'bank'], ['Birikim hesabı', h('save'), 'newacc', 'save', 'save'], ['Elindeki nakit', h('cash'), 'newacc', 'cash', 'cash'], ['Kredi kartları', D.cards.length, 'newcard', '', 'card'], ['Maaşlar', D.bills.some(b => b.k === 'inc'), 'newbill', 'inc', 'wage'], ['Faturalar ve düzenli ödemeler', D.bills.some(b => b.k === 'exp'), 'newbill', 'exp', 'bolt']];
   if (l.every(x => x[1]) || store.get('nosetup') === '1') return '';
-  return `<div class="sec"><div class="head"><h2>Kasanı kur</h2><button class="link" data-a="nosetup">Gizle</button></div><div class="card list">${l.map(([n, ok, a, v, i]) => `<button class="row" data-a="${a}" data-v="${v}">${bx(ok ? 'ok' : i, ok ? 4 : 0)}<span class="t"><b class="${ok ? 'mut' : ''}">${n}</b></span>${ok ? '' : ico('next')}</button>`).join('')}</div></div>`;
+  return `<div class="sec"><div class="head"><h2>Cepçe’ni hazırla</h2><button class="link" data-a="nosetup">Gizle</button></div><div class="card list">${l.map(([n, ok, a, v, i]) => `<button class="row" data-a="${a}" data-v="${v}">${bx(ok ? 'ok' : i, ok ? 4 : 0)}<span class="t"><b class="${ok ? 'mut' : ''}">${n}</b></span>${ok ? '' : ico('next')}</button>`).join('')}</div></div>`;
 }
 const nearNote = p => p.near ? `30 gün içindeki ${p.near} ödemenin tutarı belli değil, pay daha düşük olabilir.` : '';
 function dailyCard() {
@@ -475,11 +478,11 @@ function profil() {
   const m = (a, i, l, s = '') => `<button class="row" data-a="${a}">${bx(i, 0)}<span class="t"><b>${l}</b>${s ? `<small>${s}</small>` : ''}</span>${ico('next')}</button>`;
   return `<div class="navy" style="padding-bottom:62px">${back('Profil')}<button class="head mebtn" data-a="me" aria-label="Adını ve profil resmini düzenle"><span class="av">${avIn()}</span><span><b>${esc(D.cfg.p1 || 'Adını ekle')}</b><small>${live(D.accs).length} hesap, ${live(D.cards).length} kart</small></span>${ico('next')}</button></div>
   <button class="tip bkup ${backupAge() > 13 ? 'old' : ''}" data-a="backup">${bx('shield', backupAge() > 13 ? 1 : 4)}<span class="t"><b>${backupAge() > 13 ? 'Yedek zamanı geldi' : store.get('backup') ? 'Şifreli yedek al' : 'İlk yedeğini al'}</b><p>${backupText()}</p></span>${ico('next')}</button>
-  <div class="card list menu">${m('hesaplar','bank','Hesaplarım ve kartlarım','Ekle, düzenle, bakiyeleri gör')}${m('edithome','grid','Ana sayfayı düzenle','Bölümler, kutular ve hızlı düğmeler')}${m('appearance','eye','Görünüm','Tema ve cam görünüm')}${m('history','list','Tüm hareketler')}${m('me', 'me', 'Adım ve profil resmim')}${m('cats', 'tag', 'Kendi kategorilerim')}${m('budgets', 'chart', 'Aylık limitler')}</div>
-  <div class="card list menu">${waitingWorker ? m('refresh','arrow','Güncellemeyi aç','Kayıtların yerinde kalır') : ''}${m('safety','shield','Kasa güvenliği','Otomatik kilit ve depolama')}${m('checkfile','ok','Yedeği doğrula')}${m('trash','back','Çöp kutusu',D.trash.length + ' kayıt')}</div>
+  <div class="card list menu">${m('hesaplar','bank','Hesaplarım ve kartlarım','Ekle, düzenle, bakiyeleri gör')}${m('kasa','safe','Kasa','Altın, döviz, çek ve senet; 6 haneli şifreyle')}${m('edithome','grid','Ana sayfayı düzenle','Bölümler, kutular ve hızlı düğmeler')}${m('appearance','eye','Görünüm','Tema ve cam görünüm')}${m('history','list','Tüm hareketler')}${m('me', 'me', 'Adım ve profil resmim')}${m('cats', 'tag', 'Kendi kategorilerim')}${m('budgets', 'chart', 'Aylık limitler')}</div>
+  <div class="card list menu">${waitingWorker ? m('refresh','arrow','Güncellemeyi aç','Kayıtların yerinde kalır') : ''}${m('safety','shield','Güvenlik ve kilit','Otomatik kilit ve depolama')}${m('checkfile','ok','Yedeği doğrula')}${m('trash','back','Çöp kutusu',D.trash.length + ' kayıt')}</div>
   <div class="card list menu">${m('backup', 'save', 'Şifreli yedek al', 'Yalnızca parolanla açılır')}${m('restore', 'back', 'Yedekten geri yükle')}${m('imp', 'list', 'Ekstreden aktar', 'Banka dosyasından toplu kayıt')}${m('csv', 'fee', 'Excel için dışa aktar', 'Şifresizdir, dikkatli sakla')}${m('chpw', 'lock', 'Parolayı değiştir', 'Yeni kurtarma kodu da verir')}</div>
   ${arch.length ? `<div class="sec"><h2>Arşiv</h2><div class="card list">${arch.map(a => `<button class="row" data-a="${a.cut ? 'card' : 'acc'}" data-v="${a.id}">${bx(a.cut ? 'card' : 'bank', 0)}<span class="t"><b>${esc(a.name)}</b></span></button>`).join('')}</div></div>` : ''}
-  <button class="btn bad" data-a="lock">${ico('lock')}Kasayı kilitle</button><p class="sm mut" style="text-align:center">${remembered ? 'Bu telefonda parola sorulmuyor. Kilitlersen yeniden sorulur.' : minutes() + ' dakika dokunulmazsa kendiliğinden kilitlenir.'} Ana ekrandan uygulamayı silmek kayıtları da siler.</p>`;
+  <button class="btn bad" data-a="lock">${ico('lock')}Uygulamayı kilitle</button><p class="sm mut" style="text-align:center">${remembered ? 'Bu telefonda parola sorulmuyor. Kilitlersen yeniden sorulur.' : minutes() + ' dakika dokunulmazsa kendiliğinden kilitlenir.'} Ana ekrandan uygulamayı silmek kayıtları da siler.</p>`;
 }
 const backupAge = () => { const t = +(store.get('backup') || store.get('born') || Date.now()); return !store.get('backup') && D && D.txs.length > 5 ? 99 : Math.floor((Date.now() - t) / 864e5); };
 const changes = () => Number(store.get('changes')) || 0;
@@ -500,6 +503,105 @@ function welcome() {
   <circle cx="318" cy="62" r="38" fill="#ff8a3d" opacity=".14"/><path d="M276 90l28-26 16 14 34-36-10-10 34-5-5 34-10-10-44 47-16-14-19 18z" fill="url(#mn)"/></svg>
   <div class="ft"><button class="btn mint" data-a="setup">Başla ${ico('arrow')}</button><button class="link" data-a="newphone">Yedeğim var, geri yükle</button></div></div>`;
 }
+// ---------- kasa: 6 haneli şifreyle açılır, hiçbir toplam, rapor, takvim ya da dışa aktarma bu kayıtları okumaz ----------
+const GOLD = { gram: ['Gram altın', 'gr'], ceyrek: ['Çeyrek altın', 'adet'], yarim: ['Yarım altın', 'adet'], tam: ['Tam altın', 'adet'], ata: ['Cumhuriyet (Ata) altını', 'adet'], resat: ['Reşat altını', 'adet'], b22: ['22 ayar bilezik', 'gr'], b18: ['18 ayar takı', 'gr'], b14: ['14 ayar takı', 'gr'], gumus: ['Gümüş', 'gr'] };
+const FX = { USD: 'Amerikan doları', EUR: 'Euro', GBP: 'İngiliz sterlini', CHF: 'İsviçre frangı', JPY: 'Japon yeni', CAD: 'Kanada doları', AUD: 'Avustralya doları', SEK: 'İsveç kronu', NOK: 'Norveç kronu', DKK: 'Danimarka kronu', SAR: 'Suudi riyali', AED: 'BAE dirhemi', KWD: 'Kuveyt dinarı', QAR: 'Katar riyali', CNY: 'Çin yuanı', RUB: 'Rus rublesi', AZN: 'Azerbaycan manatı' };
+const SAFE = { gold: ['Altın ve gümüş', 'gem', 1, 'Altın ekle'], fx: ['Döviz', 'swap', 2, 'Döviz ekle'], doc: ['Çek ve senet', 'paper', 3, 'Çek ya da senet ekle'], other: ['Diğer değerler', 'safe', 4, 'Başka bir şey ekle'] };
+let kk = null, kd = null, kp = null, kbusy = false; // anahtar ve açık içerik yalnızca kasa açıkken bellekte durur
+function closeSafe() { kk = kd = kp = null; if (tab === 'kasa' && sheet.open) sheet.close(); }
+const safeWait = () => Math.max(0, Math.ceil(((+store.get('ktime') || 0) - Date.now()) / 1000));
+const safePw = async pw => { try { await C.openVault(meta, pw); } catch { throw { show: 'Uygulama parolan yanlış.' }; } };
+async function saveSafe(data) { const k = kk, g = gen; if (!k) throw { code: 'revoked' }; const box = await C.enc(k, data, 'kasa/' + meta.vid); if (g !== gen) throw { code: 'revoked' }; await put('vault/safe', { ...D.safe, t: 'safe', box }); if (kk === k) { kd = data; render(); } }
+const padText = { open: ['Kasa şifresi', '6 haneli şifreni gir'], old: ['Şimdiki şifre', 'Önce eski şifreni gir'], new: ['Yeni şifre', '6 haneli bir şifre seç'], again: ['Bir daha gir', 'Aynı şifreyi tekrarla'] };
+const safeHead = (x = '') => back('Kasa', x).replace('data-v="ozet" aria-label="Özete dön"', 'data-v="profil" aria-label="Profile dön"');
+function padPaint(msg, bad) {
+  const d = $('.pdots', app), t = $('#pmsg', app); if (!d) return; [...d.children].forEach((i, n) => i.classList.toggle('on', n < kp.buf.length)); d.setAttribute('aria-label', kp.buf.length + ' hane girildi');
+  if (msg) { t.textContent = msg; t.classList.toggle('badc', !!bad); if (bad) { d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); } }
+}
+async function padKey(v) {
+  if (!kp || kbusy || tab !== 'kasa' || sheet.open) return;
+  if (v === 'del') { kp.buf = kp.buf.slice(0, -1); padPaint(); return; }
+  const w = kp.stage === 'open' || kp.stage === 'old' ? safeWait() : 0; if (w) { padPaint(`Çok fazla yanlış deneme. ${w > 60 ? Math.ceil(w / 60) + ' dakika' : w + ' saniye'} bekle.`, true); return; }
+  if (kp.buf.length > 5) return; kp.buf += v; padPaint(); if (kp.buf.length < 6) return;
+  const p = kp, pin = p.buf, g = gen; kbusy = true; $('.pad', app).classList.add('busy');
+  try {
+    if (p.stage === 'open' || p.stage === 'old') {
+      let k; try { k = await C.openSafe(D.safe, pin, false, meta.vid); } catch {
+        if (g !== gen || kp !== p) return; const n = (+store.get('kfail') || 0) + 1; store.set('kfail', String(n)); if (n > 4) store.set('ktime', String(Date.now() + Math.min(60, 5 ** (n - 5)) * 60000));
+        p.buf = ''; padPaint(n > 4 ? 'Çok fazla yanlış deneme. Biraz bekle.' : `Şifre yanlış. ${5 - n} hakkın kaldı.`, true); return;
+      }
+      if (g !== gen || kp !== p) return; store.set('kfail', '0'); store.set('ktime', '0');
+      if (p.stage === 'old') { kp = { stage: 'new', buf: '', auth: [pin, false] }; render(); return; }
+      const data = await C.dec(k, D.safe.box, 'kasa/' + meta.vid); if (g !== gen || kp !== p) return;
+      kk = k; kd = data; kp = null; touched = Date.now(); render(); if (D.safe.sig !== meta.pw.salt) safeRenew(pin);
+    } else if (p.stage === 'new') {
+      if (new Set(pin).size < 3 || '01234567890'.includes(pin) || '09876543210'.includes(pin)) { p.buf = ''; padPaint('Bu şifre kolay tahmin edilir, başka bir tane seç.', true); return; }
+      kp = { ...p, stage: 'again', buf: '', pin }; render();
+    } else if (pin !== p.pin) { kp = { ...p, stage: 'new', buf: '', pin: '' }; render(); padPaint('İki şifre aynı değil. Baştan gir.', true); }
+    else if (p.auth) {
+      const o = await C.rekeySafe(D.safe, p.auth[0], p.auth[1], meta.vid, { pin }); if (g !== gen || kp !== p) return;
+      await put('vault/safe', o); const k = await C.openSafe(o, pin, false, meta.vid), data = await C.dec(k, o.box, 'kasa/' + meta.vid); if (g !== gen || kp !== p) return;
+      store.set('kfail', '0'); store.set('ktime', '0'); kk = k; kd = data; kp = null; touched = Date.now(); render(); toast('Kasa şifresi değişti');
+    } else safeCreate(pin);
+  } catch (e) { console.error(e); if (kp === p) { p.buf = ''; padPaint(errText(e), true); } } finally { kbusy = false; const e = $('.pad', app); if (e) e.classList.remove('busy'); }
+}
+function safeCreate(pin) {
+  const g = gen;
+  show('Son adım', `<form><p class="mut">6 haneli şifreni unutursan kasanı uygulama parolanla açabilirsin. Bunun için parolanı bir kez gir.</p>${pwF('ks-pw', 'Uygulama parolan', 'current-password')}${F.end('Kasayı kur')}</form>`, async f => {
+    const pw = f('ks-pw').value; await safePw(pw); if (D.safe) throw { show: 'Kasa zaten kurulu.' }; const data = { items: [], px: {}, at: '' }, s = await C.createSafe(pin, pw, meta.vid, data); if (g !== gen || !kp) throw { code: 'revoked' };
+    await put('vault/safe', { ...s.safe, t: 'safe', sig: meta.pw.salt }); kk = s.key; kd = data; kp = null; touched = Date.now(); render(); return 'Kasan hazır';
+  });
+  sheet.addEventListener('close', () => { if (kp && kp.stage === 'again') { kp = null; render(); } }, { once: true });
+}
+function safeForgot() {
+  show('Kasa şifremi unuttum', `<form><p class="mut">Uygulama parolanı gir, sonra yeni bir 6 haneli şifre seç. Kasandakiler silinmez.</p>${pwF('ks-pw', 'Uygulama parolan', 'current-password')}${F.end('Devam et')}</form>`, async f => {
+    const pw = f('ks-pw').value, g = gen; try { await C.openSafe(D.safe, pw, true, meta.vid); } catch { throw { show: D.safe.sig === meta.pw.salt ? 'Uygulama parolan yanlış.' : 'Parola uymadı. Parolanı değiştirdikten sonra kasayı açmadıysan önceki parolanı dene.' }; }
+    if (g !== gen) throw { code: 'revoked' }; kp = { stage: 'new', buf: '', auth: [pw, true] }; render();
+  });
+}
+function safeRenew(pin) { // uygulama parolası değişmişse kasanın yedek anahtarı da yenilenir
+  show('Parolan değişmiş', `<form><p class="mut">Kasa şifreni unutursan yeni parolanla açabilmen için uygulama parolanı bir kez gir.</p>${pwF('ks-pw', 'Uygulama parolan', 'current-password')}${F.end('Kaydet')}</form>`, async f => {
+    const pw = f('ks-pw').value; await safePw(pw); const o = await C.rekeySafe(D.safe, pin, false, meta.vid, { pw }); if (!kk) throw { code: 'revoked' }; await put('vault/safe', { ...o, sig: meta.pw.salt }); return 'Kasa parolana bağlandı';
+  });
+}
+const safeKind = i => i.k === 'cek' || i.k === 'senet' ? 'doc' : i.k, pxKey = i => i.k === 'gold' ? 'g_' + i.s : 'f_' + i.s, qty = v => nf.format(v / 100).replace(/,00$/, '').replace(/(,\d)0$/, '$1');
+const safeVal = i => i.k === 'gold' || i.k === 'fx' ? (kd.px[pxKey(i)] ? Math.round(i.q * kd.px[pxKey(i)] / 100) : null) : i.k === 'other' ? i.amt : i.dir === 'out' ? -i.amt : i.amt;
+const safeName = i => i.k === 'gold' ? GOLD[i.s][0] : i.k === 'fx' ? FX[i.s] : i.name;
+const safeSub = i => i.k === 'gold' ? qty(i.q) + ' ' + GOLD[i.s][1] : i.k === 'fx' ? qty(i.q) + ' ' + i.s : i.k === 'other' ? '' : `${i.k === 'cek' ? 'Çek' : 'Senet'}, ${i.dir === 'out' ? 'ödenecek' : 'alınacak'}, `;
+function kasa() {
+  if (!kk) {
+    if (!D.safe && !kp) return `<div class="navy walh">${safeHead()}</div><div class="kintro"><span class="kico">${ico('safe')}</span><h2>Kendi kasan</h2><p class="mut">Altın, döviz, çek ve senetlerini burada tut. Açmak için her seferinde 6 haneli şifren sorulur.</p><p class="mut">Buradaki hiçbir şey özet, rapor, takvim veya Excel dosyasında görünmez.</p><button class="btn wide" data-a="kstart">Şifre belirle</button></div>`;
+    if (!kp) kp = { stage: 'open', buf: '' };
+    const [h, m] = padText[kp.stage], key = (v, t, l) => `<button data-a="kkey" data-v="${v}" ${l ? `aria-label="${l}"` : ''}>${t}</button>`;
+    return `<div class="navy walh">${safeHead()}</div><div class="pad"><span class="kico">${ico('safe')}</span><h2>${h}</h2><p class="mut" id="pmsg" role="status">${m}</p><div class="pdots" role="img" aria-label="${kp.buf.length} hane girildi">${Array.from({ length: 6 }, (_, i) => `<i class="${i < kp.buf.length ? 'on' : ''}"></i>`).join('')}</div><div class="pkeys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => key(n, n)).join('')}<span></span>${key(0, 0)}${key('del', ico('del'), 'Son haneyi sil')}</div>${kp.stage === 'open' ? '<button class="link" data-a="kforgot">Şifremi unuttum</button>' : ''}</div>`;
+  }
+  const t = today(), tot = l => l.reduce((s, i) => s + (safeVal(i) || 0), 0), all = kd.items, priced = all.some(i => i.k === 'gold' || i.k === 'fx'), miss = all.filter(i => safeVal(i) === null).length;
+  const one = i => { const v = safeVal(i), late = i.due && i.due < t; return `<button class="row" data-a="kedit" data-v="${i.id}">${bx(SAFE[safeKind(i)][1], SAFE[safeKind(i)][2])}<span class="t"><b>${esc(safeName(i))}</b><small>${esc(safeSub(i))}${i.due ? `<span class="${late ? 'badc' : ''}">${dayName(i.due)}</span>` : ''}${i.note ? (safeSub(i) || i.due ? ', ' : '') + esc(i.note) : ''}</small></span><span class="r">${v === null ? '<small>Fiyat girilmedi</small>' : tl(v)}</span></button>`; };
+  const sec = Object.entries(SAFE).map(([k, [n, , , add]]) => { const l = all.filter(i => safeKind(i) === k).sort((a, b) => (a.due || '') < (b.due || '') ? -1 : 1); return `<div class="sec"><div class="head"><h2>${n}</h2>${l.length > 1 ? `<b class="mut">${tl(tot(l))}</b>` : ''}</div><div class="card list">${l.map(one).join('')}<button class="row addr" data-a="kadd" data-v="${k === 'doc' ? 'cek' : k}">${bx('plus', 1)}<span class="t"><b>${add}</b></span></button></div></div>`; }).join('');
+  return `<div class="navy walh">${safeHead(`<button class="ic" data-a="kclose" aria-label="Kasayı kapat">${ico('lock')}</button>`)}<p>Kasadaki toplam değer</p><b class="big">${tl(tot(all))}</b>${miss ? `<p style="margin-top:6px">${miss} kaydın fiyatı girilmedi, toplama katılmadı.</p>` : kd.at && priced ? `<p style="margin-top:6px">Fiyatları ${dayName(kd.at)} günü girdin.</p>` : ''}${priced ? '<button class="kpx" data-a="kprice">Fiyatları güncelle</button>' : ''}</div>${sec}<button class="btn soft wide" data-a="kpin">Kasa şifresini değiştir</button><p class="sm mut" style="text-align:center">Bu sayfadan çıkınca ya da 2 dakika dokunmayınca kasa kendiliğinden kapanır.</p>`;
+}
+function safeItem(i) {
+  const ed = !!i.id, doc = safeKind(i) === 'doc', px = i.k === 'gold' || i.k === 'fx', opts = i.k === 'gold' ? Object.entries(GOLD).map(([k, v]) => [k, v[0]]) : Object.entries(FX).map(([k, v]) => [k, `${v} (${k})`]);
+  const s0 = i.s || (i.k === 'gold' ? 'gram' : 'USD'), unit = s => i.k === 'gold' ? GOLD[s][1] : s, lab = s => i.k === 'gold' ? (GOLD[s][1] === 'gr' ? 'Bir gramı kaç TL' : 'Tanesi kaç TL') : `1 ${s} kaç TL`;
+  show(ed ? 'Kaydı düzenle' : SAFE[safeKind(i)][3], `<form>${px ? F.sel('ks-s', 'Türü', opts, s0) + `<div class="two">${F.amt('ks-q', `<span id="ks-ql">Miktar (${unit(s0)})</span>`, i.q)}${F.amt('ks-p', `<span id="ks-pl">${lab(s0)}</span>`, kd.px[pxKey({ k: i.k, s: s0 })])}</div><p class="sm mut">Fiyatı bilmiyorsan boş bırak. Girdiğin fiyat bu türdeki bütün kayıtlara uygulanır.</p>`
+    : doc ? `${F.seg('ks-k', [['cek', 'Çek'], ['senet', 'Senet']], i.k)}${F.seg('ks-d', [['in', 'Alacağım'], ['out', 'Ödeyeceğim']], i.dir || 'in')}${F.text('ks-n', 'Kiminle', i.name, 'Kişi veya firma', 60)}<div class="two">${F.amt('ks-a', 'Tutar (TL)', i.amt)}${F.date('ks-t', 'Vade tarihi', i.due || today())}</div>`
+      : `${F.text('ks-n', 'Adı', i.name, 'Örneğin hisse, koleksiyon', 60)}${F.amt('ks-a', 'Değeri (TL)', i.amt)}`}${F.text('ks-o', 'Not', i.note, 'İsteğe bağlı', 120)}${F.end('Kaydet', ed ? ['kdel', i.id, 'Kasadan sil'] : null)}</form>`, async (f, form) => {
+    const n = { id: i.id || C.uid(), k: i.k, note: f('ks-o').value.trim() }, prices = { ...kd.px }; let at = kd.at;
+    if (px) { n.s = f('ks-s').value; n.q = need(f('ks-q')); const v = need(f('ks-p'), true), k = pxKey(n); if (v !== (prices[k] || 0)) { if (v) prices[k] = v; else delete prices[k]; at = today(); } }
+    else { n.name = needName(f('ks-n')); n.amt = need(f('ks-a')); if (doc) { n.k = pick(form, 'ks-k'); n.dir = pick(form, 'ks-d'); n.due = needDate(f('ks-t')); } }
+    await saveSafe({ ...kd, items: ed ? kd.items.map(x => x.id === i.id ? n : x) : [...kd.items, n], px: prices, at }); return ed ? 'Kayıt güncellendi' : 'Kasaya eklendi';
+  });
+  if (px) $('#ks-s', sheet).onchange = e => { const s = e.target.value; $('#ks-ql', sheet).textContent = `Miktar (${unit(s)})`; $('#ks-pl', sheet).textContent = lab(s); $('#ks-p', sheet).value = forInput(kd.px[pxKey({ k: i.k, s })]); };
+}
+function safePrices() {
+  const l = [...new Map(kd.items.filter(i => i.k === 'gold' || i.k === 'fx').map(i => [pxKey(i), i])).entries()];
+  show('Fiyatları güncelle', `<form><p class="mut">Uygulama internete bağlanmadığı için güncel fiyatları sen girersin.</p>${l.map(([k, i]) => F.amt('px-' + k, `${safeName(i)}, ${i.k === 'gold' ? (GOLD[i.s][1] === 'gr' ? 'gramı' : 'tanesi') : '1 ' + i.s}`, kd.px[k])).join('')}${F.end('Kaydet')}</form>`, async f => {
+    const px = { ...kd.px }; for (const [k] of l) { const v = need(f('px-' + k), true); if (v) px[k] = v; else delete px[k]; } await saveSafe({ ...kd, px, at: today() }); return 'Fiyatlar güncellendi';
+  });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && tab === 'kasa' && D) { closeSafe(); render(); } });
+setInterval(() => { if (kk && Date.now() - touched > 120000) { closeSafe(); render(); } }, 5000);
+addEventListener('keydown', e => { if (tab !== 'kasa' || !kp || sheet.open) return; if (/^\d$/.test(e.key)) padKey(e.key); else if (e.key === 'Backspace') padKey('del'); });
 // ---------- formlar ----------
 function show(title, html, submit) {
   sheet.innerHTML = `<div class="head"><h2 id="sheet-title">${esc(title)}</h2><button class="ic" data-a="close" aria-label="Kapat">${ico('x')}</button></div>${html}`;
@@ -840,18 +942,18 @@ async function validate(j,k) {
     for (const [p,d] of Object.entries(j.docs)) {
       if (!okPath(p)) throw Error();
       const r = await C.dec(k,d,p);
-      if (!['acc','card','bill','cfg','tx','trash'].includes(r.t)) throw Error();
+      if (!['acc','card','bill','cfg','tx','trash','safe'].includes(r.t)) throw Error();
     }
     return hash;
   } catch { throw { show: 'Yedek doğrulanamadı. Hiçbir kayıt değiştirilmedi.' }; }
 }
 function restoreForm(check = false) {
   const g = gen;
-  show(check ? 'Yedeği doğrula' : 'Yedekten geri yükle', `<form><p class="mut">${check ? 'Dosyalar’dan kaydettiğin yedeği seç. Kasan değişmez.' : 'Yalnızca aynı kasanın eksik kayıtları eklenir. Çöp kutusundakileri ayrıca geri alabilirsin.'}</p>
+  show(check ? 'Yedeği doğrula' : 'Yedekten geri yükle', `<form><p class="mut">${check ? 'Dosyalar’dan kaydettiğin yedeği seç. Kayıtların değişmez.' : 'Yalnızca bu uygulamanın eksik kayıtları eklenir. Çöp kutusundakileri ayrıca geri alabilirsin.'}</p>
     <label class="f">Yedek dosyası<input id="rs-file" type="file" accept=".json,application/json" required></label>
     ${pwF('pw-r','Yedeğin parolası','off')}${F.end(check ? 'Doğrula' : 'Eksikleri ekle')}</form>`, async f => {
     const j = await readBackup(f('rs-file').files[0]);
-    if (j.meta.vid !== meta.vid) throw { show: 'Bu yedek başka bir kasaya ait.' };
+    if (j.meta.vid !== meta.vid) throw { show: 'Bu yedek başka bir kuruluma ait.' };
     let k;
     try { k = await C.openVault(j.meta, f('pw-r').value); } catch { throw { show: 'Yedek parolası yanlış.' }; }
     const hash = await validate(j,k);
@@ -884,7 +986,7 @@ async function safety() {
   let state = '';
   try { if (navigator.storage?.persisted) state = await navigator.storage.persisted() ? '' : 'iPhone yer açmak için uygulama verisini silebilir. '; } catch {}
   if (g !== gen) return;
-  show('Kasa güvenliği', `<form><p class="mut">Kayıtların yalnızca bu telefonda. ${state}Ara ara şifreli yedek al.</p>
+  show('Güvenlik ve kilit', `<form><p class="mut">Kayıtların yalnızca bu telefonda. ${state}Ara ara şifreli yedek al.</p>
     ${F.sel('idle','Hareketsiz kalınca kilitle',[1,2,5,10,15].map(n => [n,n+' dakika']),minutes())}
     <p class="sm mut">Başka uygulamaya geçince en geç 2 dakikada kilitlenir. Kaydedersen “parola sorma” seçeneği kapanır.</p>${F.end('Kaydet')}</form>`, async f => {
     await idb('readwrite', s => s.delete('key'));
@@ -928,6 +1030,8 @@ const A = {
   copycode: async () => { try { await navigator.clipboard.writeText($('#code').textContent); toast('Kod kopyalandı'); } catch { toast('Kopyalanamadı. Koda basılı tutup kopyala.'); } },
   tab: v => { if (tab === v) { $('main', app).scrollTo({ top: 0, behavior: 'smooth' }); return; } tab = v; if (v === 'kart' || v === 'hesap') walT = v; month = C.ym(today()); sel = wk = calF = ''; render(); }, hide: () => { hide = !hide; store.set('hide', hide ? '1' : '0'); render(); }, glass: () => { store.set('glass', glassOn() ? '0' : '1'); setGlass(); render(); }, nosetup: () => { store.set('nosetup', '1'); render(); },
   mon: v => { month = C.addM(month, +v); render(); }, gomon: v => { month = v; render(); },
+  kasa: () => { tab = 'kasa'; render(); }, kkey: v => padKey(v), kstart: () => { kp = { stage: 'new', buf: '' }; render(); }, kforgot: safeForgot, kpin: () => { kk = kd = null; kp = { stage: 'old', buf: '' }; render(); }, kclose: () => { closeSafe(); render(); }, kadd: v => safeItem({ k: v }), kedit: v => { const i = kd && kd.items.find(x => x.id === v); if (i) safeItem(i); }, kprice: safePrices,
+  kdel: (v, b) => sure(b, async () => { await saveSafe({ ...kd, items: kd.items.filter(x => x.id !== v) }); toast('Kasadan silindi'); }),
   edithome: homeForm, hesaplar: () => A.tab('hesap'), txinc: () => txForm({ k: 'inc' }),
   tx: () => txForm(), edittx: v => D.txBy[v] && txForm(D.txBy[v]), paybill: (v, b) => payBill(v, b.dataset.m), paycard: (v,b) => payCard(v,+b.dataset.amt), qcard: () => payCard(), qcash: () => quick('cash', 'Nakit çek'), tosave: () => quick('save', 'Birikime aktar'), qmove: () => quick('bank', 'Transfer'),
   kind: v => { kind = v; render(); }, calf: v => { calF = v; render(); }, calmode: () => { calM = !calM; store.set('cal', calM ? 'ay' : 'hafta'); render(); }, caltoday: () => { wk = sel = ''; render(); },
@@ -946,7 +1050,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 app.addEventListener('input', e => { if (e.target.id === 'q') { flt.q = e.target.value; $('#txlist').innerHTML = txList(); } });
 // ---------- iPhone hareketleri ----------
 { // Sayfada: ay/hafta için yana kaydır, alt sayfadan dönmek için sol kenardan çek
-  let g = null; const SUB = ['plan', 'hareket', 'birikim', 'profil'];
+  let g = null; const SUB = ['plan', 'hareket', 'birikim', 'profil', 'hesap', 'kasa'];
   app.addEventListener('touchstart', e => { const t = e.touches[0]; g = e.touches.length > 1 || !D || e.target.closest('.wal,.pills,input,select') ? null : { x: t.clientX, y: t.clientY, at: Date.now(), row: e.target.closest('[data-a=edittx].row'), week: !!e.target.closest('.weekc') }; const s = g; if (s && tab === 'ozet' && e.target.closest('main')) s.hold = setTimeout(() => { if (g === s && !s.on && !sheet.open) { s.held = true; A.edithome(); } }, 600); }, { passive: true });
   let act = null; // satırın arkasında açılan düğme
   const slide = (row, x) => {

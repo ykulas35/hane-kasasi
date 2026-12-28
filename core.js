@@ -265,6 +265,18 @@
     if (newRec) { code = recCode(); m.rec = await wrap(raw, recNorm(code), meta.vid, 'rec'); }
     raw.fill(0); return { meta: m, code };
   }
+  // Kasa: rastgele anahtarı hem 6 haneli şifre hem uygulama parolası sarar. Kayıt ayrıca ana anahtarla da şifrelenir.
+  async function createSafe(pin, pw, vid, data) {
+    const raw = rnd(32), key = await dataKey(raw), safe = { v: 1, pin: await wrap(raw, pin, vid, 'kasa-pin'), pw: await wrap(raw, pw, vid, 'kasa-pw') };
+    raw.fill(0); safe.box = await enc(key, data, 'kasa/' + vid); return { safe, key };
+  }
+  const safeRaw = (s, secret, byPw, vid) => unwrapRaw(byPw ? s.pw : s.pin, secret, vid, byPw ? 'kasa-pw' : 'kasa-pin');
+  async function openSafe(s, secret, byPw, vid) { const raw = await safeRaw(s, secret, byPw, vid), k = await dataKey(raw); raw.fill(0); return k; }
+  async function rekeySafe(s, secret, byPw, vid, n) {
+    const raw = await safeRaw(s, secret, byPw, vid), o = { ...s };
+    if (n.pin) o.pin = await wrap(raw, n.pin, vid, 'kasa-pin'); if (n.pw) o.pw = await wrap(raw, n.pw, vid, 'kasa-pw');
+    raw.fill(0); return o;
+  }
   // Kaydın yolu doğrulamaya dahildir: şifreli kayıtlar yer değiştirilemez. Boy, 256 bayta yuvarlanır.
   async function enc(key, obj, path) {
     let s = te.encode(JSON.stringify(obj)); const u = new Uint8Array(Math.ceil((s.length + 1) / 256) * 256).fill(32); u.set(s);
@@ -273,5 +285,5 @@
   }
   const dec = async (key, d, path) => JSON.parse(td.decode(await C().subtle.decrypt({ name: 'AES-GCM', iv: un64(d.iv), additionalData: te.encode(path) }, key, un64(d.ct))));
 
-  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, stmtOf, dueOf, card, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, enc, dec };
+  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, stmtOf, dueOf, card, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
 })(globalThis);
