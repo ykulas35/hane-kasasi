@@ -210,7 +210,7 @@ function render() {
   const old = $('main', app), top = old && lastTab === tab ? old.scrollTop : 0;
   if (tab === 'hareket' && lastTab === tab && document.activeElement && document.activeElement.id === 'q') { $('#txlist').innerHTML = txList(); return; }
   const fresh = lastTab !== tab; lastTab = tab;
-  app.innerHTML = `<div class="sb"></div>${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}<main class="${fresh ? 'in' : ''}">${{ ozet, hareket, odeme, rapor, profil, birikim, kart: kartlar }[tab]()}</main>${nav()}`; $('main', app).scrollTop = top;
+  app.innerHTML = `<div class="sb${['kart', 'profil', 'birikim'].includes(tab) ? ' nv' : ''}"></div>${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}<main class="${fresh ? 'in' : ''}">${{ ozet, hareket, odeme, rapor, profil, birikim, kart: kartlar }[tab]()}</main>${nav()}`; $('main', app).scrollTop = top;
   const w = $('.wal', app); if (w) { w.scrollLeft = ci * (w.children[0].offsetWidth + 12); w.onscroll = () => { const n = Math.round(w.scrollLeft / (w.children[0].offsetWidth + 12)); if (n !== ci && live(D.cards)[n]) { ci = n; [...app.querySelectorAll('.dots i')].forEach((d, i) => d.classList.toggle('on', i === n)); $('#cinfo').innerHTML = cardInfo(); } }; }
 }
 const logical = () => ({ ...D, bills: live(D.bills) });
@@ -235,7 +235,7 @@ function ozet() {
   const its = C.items(live(D.bills), D.txs, m, m).filter(i => i.bill.k === 'exp' && !i.skip), cs = live(D.cards).map(c => C.card(c, D.txs, t).due), all = its.length + cs.length, done = its.filter(i => i.paid).length + cs.filter(d => !d).length;
   const next = dues(C.addM(m, 1)).filter(i => !i.bill || i.bill.k === 'exp'), late = next.filter(late1), act = (a, i, l, v = '') => `<button data-a="${a}" data-v="${v}"><span>${ico(i)}</span>${l}</button>`;
   return `<div class="head"><div><p class="mut">${hi},</p><h1>${esc(D.cfg.p1)} ve ${esc(D.cfg.p2)}</h1></div><span style="display:flex;gap:4px"><button class="ic ${late.length ? 'dot' : ''}" data-a="tab" data-v="odeme" aria-label="${late.length} geciken ödeme">${ico('bell')}</button><button class="av" data-a="settings" aria-label="Profil ve ayarlar${backupAge() > 13 ? ', yedek zamanı geldi' : ''}" style="text-align:center">${esc(D.cfg.p1[0])}</button></span></div>
-  <div class="bal"><div class="head"><span>Borçlar ödenince birikime kalan</span><button class="ic" style="margin:-6px -8px -6px 0" data-a="hide" aria-label="${hide ? 'Tutarları göster' : 'Tutarları gizle'}">${ico(hide ? 'off' : 'eye')}</button></div><span class="big">${tl(o.left)}</span><div class="meter"><i style="width:${all ? done / all * 100 : 100}%"></i></div><p>Bu ayki ${all} ödemenin ${done} tanesi tamam</p>
+  <div class="bal"><div class="head"><span>Borçlar ödenince birikime kalan</span><button class="ic" style="margin:-6px -8px -6px 0" data-a="hide" aria-label="${hide ? 'Tutarları göster' : 'Tutarları gizle'}">${ico(hide ? 'off' : 'eye')}</button></div><span class="big">${tl(o.left)}</span><div class="meter"><i style="width:${all ? done / all * 100 : 0}%"></i></div><p>${all ? `Bu ayki ${all} ödemenin ${done} tanesi tamam` : 'Bu ay için henüz ödeme eklenmedi'}</p>
   <div class="acts">${act('tx', 'cart', 'Gider')}${act('qcash', 'cash', 'Nakit çek')}${act('qcard', 'card', 'Kart öde')}${act('tosave', 'save', 'Biriktir')}</div></div>
   ${backupAge() > 13 ? `<button class="tip old" data-a="backup">${bx('shield', 1)}<span class="t"><b>Yedek zamanı geldi</b><p>${backupText()} Dokun, Dosyalar’a kaydet.</p></span>${ico('next')}</button>` : ''}<div class="tiles">${tile('bank', 2, 'Bankada', tl(o.bank), ...(live(D.accs).some(a => a.type === 'bank') ? ['acc', live(D.accs).find(a => a.type === 'bank').id] : ['newacc', 'bank']))}${tile('save', 4, 'Birikim', tl(live(D.accs).filter(a => a.type === 'save').reduce((s, a) => s + C.balance(a, D.txs, t), 0)), 'tab', 'birikim')}${tile('card', 0, 'Kart ekstreleri', tl(o.due), 'tab', 'kart')}${tile('wage', 3, 'Beklenen gelir', tl(o.inc), 'tab', 'odeme')}</div>
   ${o.unknown ? `<div class="tip"><span class="bx t1">${ico('warn')}</span><p>${o.unknown} ödemenin tutarı henüz belli değil, kalan hesabına katılmadı.</p></div>` : ''}${setupList()}
@@ -296,7 +296,7 @@ function profil() {
   const arch = [...D.accs, ...D.cards].filter(a => a.arch);
   const m = (a, i, l, s = '') => `<button class="row" data-a="${a}">${bx(i, 0)}<span class="t"><b>${l}</b>${s ? `<small>${s}</small>` : ''}</span>${ico('next')}</button>`;
   return `<div class="navy" style="padding-bottom:62px">${back('Profil')}<div class="head" style="justify-content:start;gap:14px;margin-top:6px"><span class="av" style="width:66px;height:66px;font-size:26px">${esc(D.cfg.p1[0])}</span><div><h1 style="font-size:22px">${esc(D.cfg.p1)} ve ${esc(D.cfg.p2)}</h1><p class="sm" style="opacity:.85">${live(D.accs).length} hesap, ${live(D.cards).length} kart</p></div></div></div>
-  <button class="tip bkup ${backupAge() > 13 ? 'old' : ''}" data-a="backup">${bx('shield', backupAge() > 13 ? 1 : 4)}<span class="t"><b>${backupAge() > 13 ? 'Yedek zamanı geldi' : 'Yedeğin güncel'}</b><p>${backupText()}</p></span>${ico('next')}</button>
+  <button class="tip bkup ${backupAge() > 13 ? 'old' : ''}" data-a="backup">${bx('shield', backupAge() > 13 ? 1 : 4)}<span class="t"><b>${backupAge() > 13 ? 'Yedek zamanı geldi' : store.get('backup') ? 'Yedeğin güncel' : 'İlk yedeğini al'}</b><p>${backupText()}</p></span>${ico('next')}</button>
   <div class="card list menu">${m('names', 'kid', 'İsimler')}${m('cats', 'tag', 'Kendi kategorilerim')}${m('budgets', 'chart', 'Aylık limitler')}</div>
   <div class="card list menu">${m('backup', 'save', 'Şifreli yedek al', 'Yalnızca parolanla açılır')}${m('restore', 'back', 'Yedekten geri yükle')}${m('csv', 'fee', 'Excel için dışa aktar', 'Şifresizdir, dikkatli sakla')}${m('chpw', 'lock', 'Parolayı değiştir', 'Yeni kurtarma kodu da verir')}</div>
   ${arch.length ? `<div class="sec"><h2>Arşiv</h2><div class="card list">${arch.map(a => `<button class="row" data-a="${a.cut ? 'card' : 'acc'}" data-v="${a.id}">${bx(a.cut ? 'card' : 'bank', 0)}<span class="t"><b>${esc(a.name)}</b></span></button>`).join('')}</div></div>` : ''}
@@ -392,7 +392,7 @@ const used = id => D.txs.some(t => t.from === id || t.to === id) || D.bills.some
 const archBtn = a => a._p ? used(a.id) ? ['arch', a._p, a.arch ? 'Yeniden kullanıma aç' : 'Arşivle'] : ['delacc', a._p, 'Sil'] : null;
 function accForm(a) {
   const path = a._p || newPath('acc');
-  show(a._p ? 'Hesabı düzenle' : TYPES[a.type][0] + ' ekle', `<form>${a._p ? '' : F.seg('type', [['bank', 'Banka'], ['save', 'Birikim'], ['cash', 'Nakit']], a.type)}${F.text('a-name', 'Ad', a.name, 'Örneğin Maaş hesabı', 40)}${a._p ? '' : F.amt('a-open', 'Bugünkü bakiye (TL)', 0, true, 'Bundan sonraki kayıtlar bu bakiyenin üstüne işlenir.') + negBox(false)}${F.amt('a-goal', 'Birikim hedefi (TL)', a.goal, false, 'Birikim hesapları için, isteğe bağlı.')}${F.end('Kaydet', archBtn(a))}</form>`, async (f, form) => {
+  show(a._p ? 'Hesabı düzenle' : TYPES[a.type][0] + ' ekle', `<form>${a._p ? '' : F.seg('type', [['bank', 'Banka'], ['save', 'Birikim'], ['cash', 'Nakit']], a.type)}${F.text('a-name', 'Hesap adı', a.name, 'Örneğin Maaş hesabı', 40)}${a._p ? '' : F.amt('a-open', 'Bugünkü bakiye (TL)', 0, true, 'Bundan sonraki kayıtlar bu bakiyenin üstüne işlenir.') + negBox(false)}${F.amt('a-goal', 'Birikim hedefi (TL)', a.goal, false, 'Birikim hesapları için, isteğe bağlı.')}${F.end('Kaydet', archBtn(a))}</form>`, async (f, form) => {
     const type = a._p ? a.type : pick(form, 'type');
     await put(path, { ...a, t: 'acc', type, name: needName(f('a-name')), open: a._p ? a.open : Math.abs(need(f('a-open'), true, true)) * (f('neg').checked ? -1 : 1), goal: type === 'save' ? need(f('a-goal'), true) : 0 }); return 'Hesap kaydedildi';
   });
@@ -543,9 +543,23 @@ app.addEventListener('input', e => { if (e.target.id === 'q') { flt.q = e.target
   const end = e => { if (!g) return; const s = g; g = null; if (!s.on) return; const dy = e.changedTouches[0].clientY - s.y; if (e.type === 'touchend' && (dy > 130 || (dy > 50 && dy / (Date.now() - s.at) > .6))) { sheet.style.transition = 'transform .18s'; sheet.style.transform = 'translateY(100%)'; setTimeout(() => sheet.close(), 170); } else reset(); };
   sheet.addEventListener('touchend', end); sheet.addEventListener('touchcancel', end);
 }
-if (globalThis.visualViewport) { // klavye açılınca pencerenin altına onun kadar yer bırak
-  const kb = () => document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - visualViewport.height * visualViewport.scale)) + 'px');
-  visualViewport.addEventListener('resize', kb); kb();
+if (globalThis.visualViewport) { // Klavye: pencere yerinde kalır, içi kayar; yazılan kutu klavyenin üstünde görünür
+  const vv = visualViewport, root = document.documentElement.style; let timer;
+  const typing = () => { const e = document.activeElement; return e && e.matches('input:not([type=checkbox]):not([type=radio]):not([type=file])') ? e : null; };
+  const reveal = () => {
+    const e = typing(), box = e && e.closest('#sheet,.gate'); if (!box) return;
+    const r = (e.closest('.f') || e).getBoundingClientRect(), head = $('.head', box), low = vv.offsetTop + vv.height - 14;
+    const high = (box === sheet && head ? head.getBoundingClientRect().bottom : Math.max(0, box.getBoundingClientRect().top) + 60) + 6;
+    if (r.bottom > low) box.scrollTop += Math.min(r.bottom - low, r.top - high); else if (r.top < high) box.scrollTop -= high - r.top;
+  };
+  const fit = () => {
+    const kb = vv.scale > 1.05 ? 0 : Math.round(document.body.clientHeight - vv.height), up = kb > 120;
+    if (up && typing() && (scrollY || vv.offsetTop)) scrollTo(0, 0); // iPhone'un sayfayı yukarı itmesini geri al
+    root.setProperty('--kb', (up ? kb : 0) + 'px'); root.setProperty('--vt', (up && sheet.open ? Math.round(vv.offsetTop) : 0) + 'px');
+    clearTimeout(timer); if (up) timer = setTimeout(reveal, 60); else if (scrollY) scrollTo(0, 0);
+  };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); sheet.addEventListener('close', fit);
+  document.addEventListener('focusin', () => { clearTimeout(timer); timer = setTimeout(reveal, 320); }); fit();
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 boot();
