@@ -205,6 +205,9 @@ function nav() {
   return `<nav aria-label="Ana menü">${b('ozet', 'Özet', 'home')}${b('kart', 'Kartlar', 'card')}<button class="add" data-a="tx" aria-label="Yeni kayıt ekle">${ico('plus')}</button>${b('odeme', 'Takvim', 'cal')}${b('rapor', 'Rapor', 'chart')}</nav>`;
 }
 let lastTab = '';
+const fitTop = () => { const h = $('header', app); if (h) app.style.setProperty('--hh', h.offsetHeight + 'px'); };
+addEventListener('resize', fitTop);
+const glassOn = () => store.get('glass') !== '0', setGlass = () => document.documentElement.classList.toggle('noglass', !glassOn()); setGlass();
 function render() {
   if (!D || !key) return;
   const old = $('main', app), top = old && lastTab === tab ? old.scrollTop : 0;
@@ -212,7 +215,7 @@ function render() {
   const fresh = lastTab !== tab; lastTab = tab;
   app.innerHTML = `<header class="${['kart', 'profil', 'birikim'].includes(tab) ? 'flat' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ ozet, hareket, odeme, rapor, profil, birikim, kart: kartlar }[tab]()}</div></main>${nav()}`;
   $('header', app).append($('main .head, main h1', app)); // sayfa başlığı, saat bölümüyle tek parça sabit durur
-  $('main', app).scrollTop = top;
+  fitTop(); $('main', app).scrollTop = top;
   const w = $('.wal', app); if (w) { w.scrollLeft = ci * (w.children[0].offsetWidth + 12); w.onscroll = () => { const n = Math.round(w.scrollLeft / (w.children[0].offsetWidth + 12)); if (n !== ci && live(D.cards)[n]) { ci = n; [...app.querySelectorAll('.dots i')].forEach((d, i) => d.classList.toggle('on', i === n)); $('#cinfo').innerHTML = cardInfo(); } }; }
 }
 const logical = () => ({ ...D, bills: live(D.bills) });
@@ -301,7 +304,7 @@ function profil() {
   const m = (a, i, l, s = '') => `<button class="row" data-a="${a}">${bx(i, 0)}<span class="t"><b>${l}</b>${s ? `<small>${s}</small>` : ''}</span>${ico('next')}</button>`;
   return `<div class="navy" style="padding-bottom:62px">${back('Profil')}<div class="head" style="justify-content:start;gap:14px;margin-top:6px"><span class="av" style="width:66px;height:66px;font-size:26px">${esc(D.cfg.p1[0])}</span><div><h1 style="font-size:22px">${esc(D.cfg.p1)} ve ${esc(D.cfg.p2)}</h1><p class="sm" style="opacity:.85">${live(D.accs).length} hesap, ${live(D.cards).length} kart</p></div></div></div>
   <button class="tip bkup ${backupAge() > 13 ? 'old' : ''}" data-a="backup">${bx('shield', backupAge() > 13 ? 1 : 4)}<span class="t"><b>${backupAge() > 13 ? 'Yedek zamanı geldi' : store.get('backup') ? 'Yedeğin güncel' : 'İlk yedeğini al'}</b><p>${backupText()}</p></span>${ico('next')}</button>
-  <div class="card list menu">${m('names', 'kid', 'İsimler')}${m('cats', 'tag', 'Kendi kategorilerim')}${m('budgets', 'chart', 'Aylık limitler')}</div>
+  <div class="card list menu">${m('names', 'kid', 'İsimler')}${m('cats', 'tag', 'Kendi kategorilerim')}${m('budgets', 'chart', 'Aylık limitler')}${m('glass', 'eye', 'Cam görünüm', glassOn() ? 'Açık. Kapatmak için dokun' : 'Kapalı. Açmak için dokun')}</div>
   <div class="card list menu">${m('backup', 'save', 'Şifreli yedek al', 'Yalnızca parolanla açılır')}${m('restore', 'back', 'Yedekten geri yükle')}${m('csv', 'fee', 'Excel için dışa aktar', 'Şifresizdir, dikkatli sakla')}${m('chpw', 'lock', 'Parolayı değiştir', 'Yeni kurtarma kodu da verir')}</div>
   ${arch.length ? `<div class="sec"><h2>Arşiv</h2><div class="card list">${arch.map(a => `<button class="row" data-a="${a.cut ? 'card' : 'acc'}" data-v="${a.id}">${bx(a.cut ? 'card' : 'bank', 0)}<span class="t"><b>${esc(a.name)}</b></span></button>`).join('')}</div></div>` : ''}
   <button class="btn bad" data-a="lock">${ico('lock')}Kasayı kilitle</button><p class="sm mut" style="text-align:center">${remembered ? 'Bu telefonda parola sorulmuyor. Kilitlersen yeniden sorulur.' : '5 dakika dokunulmazsa kendiliğinden kilitlenir.'} Ana ekrandan uygulamayı silmek kayıtları da siler.</p>`;
@@ -507,7 +510,7 @@ async function sure(b, fn) { // ikinci dokunuş onaydır
 const A = {
   boot, recover: recoverView, tolock: () => lockView(), lock, close: () => sheet.close(),
   copycode: async () => { try { await navigator.clipboard.writeText($('#code').textContent); toast('Kod kopyalandı'); } catch { toast('Kopyalanamadı. Koda basılı tutup kopyala.'); } },
-  tab: v => { if (tab === v) { $('main', app).scrollTo({ top: 0, behavior: 'smooth' }); return; } tab = v; month = C.ym(today()); sel = wk = ''; render(); }, hide: () => { hide = !hide; store.set('hide', hide ? '1' : '0'); render(); }, nosetup: () => { store.set('nosetup', '1'); render(); },
+  tab: v => { if (tab === v) { $('main', app).scrollTo({ top: 0, behavior: 'smooth' }); return; } tab = v; month = C.ym(today()); sel = wk = ''; render(); }, hide: () => { hide = !hide; store.set('hide', hide ? '1' : '0'); render(); }, glass: () => { store.set('glass', glassOn() ? '0' : '1'); setGlass(); render(); }, nosetup: () => { store.set('nosetup', '1'); render(); },
   mon: v => { month = C.addM(month, +v); render(); }, gomon: v => { month = v; render(); },
   tx: () => txForm(), edittx: v => D.txBy[v] && txForm(D.txBy[v]), paybill: (v, b) => payBill(v, b.dataset.m), paycard: v => payCard(v), qcard: () => payCard(), qcash: () => quick('cash', 'Nakit çek'), tosave: () => quick('save', 'Birikime aktar'), qmove: () => quick('bank', 'Transfer'),
   kind: v => { kind = v; render(); }, rep: v => { rep = v; render(); }, week: v => { wk = v; sel = ''; render(); }, day: v => { sel = sel === v ? '' : v; wk = v; render(); },

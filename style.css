@@ -101,3 +101,22 @@ input::placeholder{color:#6f7d9c}.gate input::placeholder{color:#6b7488}
 .bar,.seg{background:#24304d}.rnd span{background:#223056}.evb small{color:#c3cde2}.evb .badc{color:#ffb3c0!important}.bdg{background:#2a2c60;color:#b3b1ff}.lc text{fill:#a0adc8}.lc path[stroke="#e8edf5"],.ringb circle[stroke="#e8edf5"]{stroke:#24304d}
 .tip{background:#15304a}.tip b{color:#eef3ff}.tip p{color:#c3cde2}.tip.old{background:#3d3115}.btn.bad{background:#3a1826}.btn.soft{background:#24304d}.menu .bx{color:#eef3ff}
 input:not([type=checkbox]):not([type=radio]),select{border-color:#2b3857}.chips svg,.chips label:nth-of-type(n) svg{background:#24304d;color:#a9c0ff}.chips label:nth-of-type(n):has(:checked) svg{background:var(--mint);color:#0b1530}.seg label:has(:checked){background:#dfe8ff}#toast{background:#dfe8ff;color:#0b1530}#toast button{color:#0a6b45}.code{background:#fff;color:#101b38}.chk input{accent-color:var(--mint)}}
+
+/* ---------- cam görünüm: yalnızca içeriğin üstünde duran parçalar ---------- */
+:root{--gl:#ffffffa3;--glh:#0b1530c7;--gls:#f6f9fed9;--gt:#0b1530d1;--lbl:#28324b;--pill:#14234b17;--rim:inset 0 0 0 .5px #ffffffb3,inset 0 1px 0 #fff,inset 0 -1px 1px #ffffff80;--fx:blur(20px) saturate(180%);--bar:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px))}
+header{position:absolute;inset:0 0 auto;background:var(--glh);-webkit-backdrop-filter:var(--fx);backdrop-filter:var(--fx);box-shadow:inset 0 -1px 0 #ffffff24}header.flat{box-shadow:none;border-radius:0 0 24px 24px}
+main,header.flat+main{margin-top:0}
+.pg,header.flat+main .pg{position:relative;padding-top:calc(var(--hh,0px) + 16px);padding-bottom:calc(var(--bar) + 96px)}
+.pg::before{content:"";position:absolute;inset:0 0 auto;height:var(--hh,0px);background:var(--top);border-radius:0 0 24px 24px}header.flat+main .pg::before{border-radius:0}
+.pg>.navy:first-child{position:relative;margin-top:-17px}
+nav{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:var(--bar);height:68px;padding:0 6px;align-items:center;border-radius:34px;grid-template-columns:1fr 1fr 66px 1fr 1fr;background:var(--gl);-webkit-backdrop-filter:var(--fx);backdrop-filter:var(--fx);box-shadow:var(--rim),0 10px 30px #14234b38,0 2px 6px #14234b1f}
+nav button{color:var(--lbl);height:56px;padding:6px 0 0;border-radius:28px;align-content:start;font-size:12.5px}nav button:not(.add){transition:transform .25s cubic-bezier(.3,1.6,.5,1)}nav [aria-current]{background:var(--pill);box-shadow:inset 0 0 0 .5px #ffffff66,inset 0 1px 1px #ffffff80}
+nav .add{width:56px;height:56px;margin:0 auto;padding:0;align-content:center;background:radial-gradient(90% 60% at 50% 0,#ffffff99,#fff0 70%),linear-gradient(140deg,#7df0c4,#41cb96);box-shadow:inset 0 0 0 .5px #ffffff99,inset 0 1px 1px #ffffffd9,inset 0 -3px 6px #0a7f5033,0 6px 16px #17976a52;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+nav button:active{transform:scale(1.08);opacity:1}
+@media(max-height:480px){nav .add{width:52px;height:52px;margin-top:0}}
+dialog>.head{background:var(--gls);-webkit-backdrop-filter:var(--fx);backdrop-filter:var(--fx)}dialog{box-shadow:inset 0 1px 0 #ffffff80}dialog::backdrop{background:#0b153080;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#toast{background:var(--gt);-webkit-backdrop-filter:var(--fx);backdrop-filter:var(--fx);box-shadow:inset 0 0 0 .5px #ffffff40,inset 0 1px 0 #ffffff4d,0 10px 26px #0b153040;border-radius:26px;padding-left:20px;bottom:calc(var(--low) + var(--bar) + 82px)}
+@media(prefers-reduced-motion:no-preference){main.in~nav [aria-current]{animation:pop .32s cubic-bezier(.3,1.5,.5,1)}@keyframes pop{from{transform:scale(.88)}}}
+@media(prefers-color-scheme:dark){:root{--gl:#1c2946b8;--glh:#0a1122c2;--gls:#0a1122d9;--gt:#e4ebffe6;--lbl:#c3cde2;--pill:#ffffff1f;--rim:inset 0 0 0 .5px #ffffff38,inset 0 1px 0 #ffffff4d,inset 0 -1px 1px #ffffff14}nav{box-shadow:var(--rim),0 10px 30px #00000080}nav [aria-current]{box-shadow:inset 0 0 0 .5px #ffffff2e,inset 0 1px 1px #ffffff33}#toast{color:#0b1530}dialog{box-shadow:inset 0 1px 0 #ffffff2e}header:not(.flat){box-shadow:inset 0 -1px 0 #ffffff14}}
+.noglass{--gl:var(--card);--glh:var(--top);--gls:var(--bg);--gt:var(--deep);--fx:none}.noglass dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}@media(prefers-color-scheme:dark){.noglass{--gt:#dfe8ff}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--gl:var(--card);--glh:var(--top);--gls:var(--bg);--fx:none}}
