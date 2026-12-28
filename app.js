@@ -1,0 +1,552 @@
+/* Hane kasası: arayüz ve kayıt katmanı. Hesap ve şifreleme core.js içindedir. */
+{
+const C = globalThis.Core, $ = (s, r = document) => r.querySelector(s);
+const app = $('#app'), sheet = $('#sheet'), toastEl = $('#toast');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const today = () => C.iso(new Date());
+const store = { get(k) { try { return localStorage.getItem('hk-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('hk-' + k, v); } catch {} } };
+
+// ---------- sabitler ----------
+const I = {
+  cart: 'M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01', bolt: 'M13 2 5 13h6l-1 9 8-11h-6z', home: 'M3 11 12 4l9 7v9H3zM10 20v-6h4v6', car: 'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2', fork: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4', heart: 'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', shirt: 'M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z', sofa: 'M5 12V7h14v5M3 11h3v4h12v-4h3v7H3z', book: 'M4 5h7a1 1 0 0 1 1 1 1 1 0 0 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v13', kid: 'M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 11h14M12 11v5M12 16l-4 6M12 16l4 6', play: 'M4 5h16v12H4zM10 8v6l5-3zM8 21h8', plane: 'M3 12 21 4l-6 17-3-7z', shield: 'M12 3 5 6v6c0 5 7 9 7 9s7-4 7-9V6z', gift: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S7 7 7 4.500s4-2 5 2.500c1-4.5 5-4.5 5-2.500S12 7 12 7z', bank: 'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18', fee: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', dots: 'M5 12h.01M12 12h.01M19 12h.01', wage: 'M3 7h18v12H3zM8 7V4h8v3M3 12h18', plus: 'M12 5v14M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', back: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 8', cash: 'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 12h.01M19 12h.01', card: 'M2 5h20v14H2zM2 10h20M6 15h4', save: 'M12 3a9 4 0 1 0 0 8 9 4 0 1 0 0-8zM3 7v10c0 2 4 4 9 4s9-2 9-4V7M3 12c0 2 4 4 9 4s9-2 9-4', swap: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', cal: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', chart: 'M5 20V11M12 20V4M19 20v-6', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', off: 'M4 4l16 16M9.5 5.300A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.600M6 7.500A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4-.9', x: 'M6 6l12 12M18 6 6 18', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', ok: 'M4 12l5 5L20 6', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', tag: 'M4 4h8l8 8-8 8-8-8zM8 8h.01'
+};
+const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n] || I.tag}"/></svg>`;
+const EXP = { market: ['Market', 'cart'], fatura: ['Fatura', 'bolt'], ev: ['Kira, aidat', 'home'], ulasim: ['Ulaşım, yakıt', 'car'], yemek: ['Yeme içme', 'fork'], saglik: ['Sağlık', 'heart'], giyim: ['Giyim', 'shirt'], esya: ['Ev eşyası', 'sofa'], egitim: ['Eğitim', 'book'], cocuk: ['Çocuk', 'kid'], eglence: ['Eğlence, abonelik', 'play'], tatil: ['Tatil', 'plane'], sigorta: ['Sigorta, vergi', 'shield'], hediye: ['Hediye', 'gift'], kredi: ['Kredi taksiti', 'bank'], masraf: ['Banka masrafı', 'fee'], diger: ['Diğer', 'dots'] };
+const INC = { maas: ['Maaş', 'wage'], ek: ['Ek gelir', 'plus'], prim: ['İkramiye, prim', 'up'], kira: ['Kira geliri', 'home'], faiz: ['Faiz, getiri', 'save'], iade: ['İade', 'back'], digergelir: ['Diğer', 'dots'] };
+const TYPES = { bank: ['Banka hesabı', 'bank'], save: ['Birikim hesabı', 'save'], cash: ['Nakit', 'cash'] };
+const EVERY = { 1: 'Her ay', 2: '2 ayda bir', 3: '3 ayda bir', 6: '6 ayda bir', 12: 'Yılda bir' };
+const MON = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const monName = m => MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+const dayName = d => C.day(d) + ' ' + MON[+d.slice(5, 7) - 1] + (d.slice(0, 4) !== today().slice(0, 4) ? ' ' + d.slice(0, 4) : '');
+const rel = d => { const n = C.daysTo(today(), d); return n < 0 ? -n + ' gün gecikti' : n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : n <= 14 ? n + ' gün sonra' : dayName(d); };
+
+// ---------- durum ----------
+let db = globalThis.LocalDB, meta = null, key = null, remembered = false, gen = 0;
+let cols = {}, seen = {}, unsubs = [], bad = 0, stale = false, D = null;
+let tab = 'ozet', month = C.ym(today()), hide = store.get('hide') === '1', flt = { q: '' };
+const nf = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const plain = v => (v < 0 ? '−' : '') + nf.format(Math.abs(v) / 100);
+const tl = v => `<span class="num">${hide ? '•••••' : plain(v) + ' <span class="lira">₺</span>'}</span>`;
+const forInput = v => v ? (v < 0 ? '-' : '') + nf.format(Math.abs(v) / 100) : '';
+
+// ---------- anahtarı cihazda tutma (dışa aktarılamayan anahtar, IndexedDB) ----------
+function idb(mode, fn) {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open('hane-kasasi', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('k');
+    r.onerror = () => no(r.error);
+    r.onsuccess = () => { const t = r.result.transaction('k', mode), q = fn(t.objectStore('k')); t.oncomplete = () => { ok(q.result); r.result.close(); }; t.onerror = t.onabort = () => no(t.error); };
+  });
+}
+const keyLoad = async () => { try { const r = await idb('readonly', s => s.get('key')); return r && meta && r.vid === meta.vid ? r.key : null; } catch { return null; } };
+const keySave = async () => { try { await idb('readwrite', s => s.put({ vid: meta.vid, key }, 'key')); return true; } catch { return false; } };
+const keyDrop = async () => { try { await idb('readwrite', s => s.delete('key')); } catch {} };
+
+// ---------- kayıt katmanı ----------
+const late = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no({ code: 'late' }), ms); })]).finally(() => clearTimeout(t)); };
+const errText = e => ({
+  late: 'Telefon yanıt vermedi. Yeniden dene; aynı kayıt iki kez eklenmez.', storage: 'Telefonun depolamasına yazılamadı. Uygulamayı kapatıp yeniden aç.',
+  quota_exceeded: 'Telefonda yer kalmadı. Biraz yer açıp yeniden dene.',
+  revoked: 'Kasa kilitlendi. Yeniden aç.'
+}[e && e.code] || 'Kaydedilemedi. Birazdan yeniden dene.');
+async function retry(fn) {
+  try { return await late(fn(), 15000); } catch (e) {
+    if (!e || !['unavailable', 'resource_exhausted'].includes(e.code)) throw e;
+    await new Promise(r => setTimeout(r, 900 + Math.random() * 900)); return late(fn(), 15000);
+  }
+}
+const newPath = (t, id) => (t === 'tx' ? 't' + today().slice(0, 4) : 'vault') + '/' + (id || C.uid());
+async function put(path, rec) {
+  if (!key) throw { code: 'revoked' };
+  const { _p, id, ...body } = rec, doc = await C.enc(key, body, path);
+  await retry(() => db.doc(path).set(doc));
+}
+const drop = path => retry(() => db.doc(path).delete());
+
+function open() {
+  const g = ++gen; cols = {}; seen = {}; bad = 0; stale = false; D = null;
+  const names = ['vault']; for (let y = 2026; y <= +today().slice(0, 4) + 1; y++) names.push('t' + y);
+  const waiting = new Set(names), timer = setTimeout(() => { stale = true; D ? render() : gateMsg('Kayıtlar beklenenden uzun sürdü.'); }, 10000);
+  unsubs.push(() => clearTimeout(timer));
+  app.innerHTML = '<div class="gate"><p>Kayıtlar açılıyor…</p></div>';
+  for (const n of names) {
+    let q = Promise.resolve();
+    unsubs.push(db.collection(n).onSnapshot(snap => {
+      q = q.then(async () => {
+        if (g !== gen) return;
+        const k = key, old = seen[n] || new Map(), now = new Map(); let fail = 0;
+        await Promise.all(snap.docs.map(async s => {
+          if (n === 'vault' && s.id === 'meta') return;
+          const was = old.get(s.id), d = s.data();
+          if (was && was.ct === d.ct && was.iv === d.iv) { now.set(s.id, was); return; }
+          try { const path = n + '/' + s.id; now.set(s.id, { ct: d.ct, iv: d.iv, rec: { ...await C.dec(k, d, path), id: s.id, _p: path } }); } catch { fail++; }
+        }));
+        if (g !== gen) return;
+        seen[n] = now; cols[n] = { recs: [...now.values()].map(x => x.rec), fail };
+        if (!snap.metadata.fromCache) { waiting.delete(n); if (!waiting.size) { clearTimeout(timer); stale = false; } }
+        if (names.every(x => cols[x])) { derive(); render(); }
+      });
+    }, e => { clearTimeout(timer); if (g === gen) { stale = true; if (D) render(); else gateMsg(errText(e)); } }));
+  }
+}
+function derive() {
+  const all = Object.values(cols).flatMap(c => c.recs); bad = Object.values(cols).reduce((s, c) => s + c.fail, 0);
+  const of = t => all.filter(r => r.t === t), byName = (a, b) => a.name.localeCompare(b.name, 'tr');
+  const cfg = all.find(r => r.id === 'cfg') || {}, ord = { bank: 0, save: 1, cash: 2 };
+  D = { cfg: { p1: cfg.p1 || 'Ben', p2: cfg.p2 || 'Eşim', cats: cfg.cats || {}, bud: cfg.bud || {} }, accs: of('acc').sort((a, b) => ord[a.type] - ord[b.type] || byName(a, b)), cards: of('card').sort(byName), bills: of('bill').sort(byName), txs: of('tx').sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0)) };
+  D.byId = {}; [...D.accs, ...D.cards].forEach(a => D.byId[a.id] = a);
+  D.txBy = {}; D.txs.forEach(t => D.txBy[t._p] = t);
+}
+const cat = (id, k) => (k === 'inc' ? INC : EXP)[id] || (D.cfg.cats[id] ? [D.cfg.cats[id], 'tag'] : ['Diğer', 'dots']);
+const expCats = () => ({ ...EXP, ...Object.fromEntries(Object.entries(D.cfg.cats).map(([k, v]) => [k, [v, 'tag']])) });
+const accName = id => D.byId[id] ? D.byId[id].name : 'Silinmiş hesap';
+const whoName = w => w === 'p1' ? D.cfg.p1 : w === 'p2' ? D.cfg.p2 : 'Ortak';
+const live = l => l.filter(a => !a.arch);
+
+// ---------- bildirim ----------
+let toastT;
+function toast(msg, undo) {
+  clearTimeout(toastT); toastEl.textContent = msg;
+  if (undo) { const b = document.createElement('button'); b.textContent = 'Geri al'; b.onclick = async () => { hideToast(); try { await undo(); } catch (e) { toast(errText(e)); } }; toastEl.append(b); }
+  try { toastEl.hidePopover(); } catch {} try { toastEl.showPopover(); } catch {}
+  toastT = setTimeout(hideToast, undo ? 7000 : 3500);
+}
+const hideToast = () => { try { toastEl.hidePopover(); } catch {} };
+
+// ---------- giriş ekranları ----------
+const gateMsg = m => { app.innerHTML = `<div class="gate"><h1>Bir sorun var</h1><p>${esc(m)}</p><button class="btn" data-a="boot">Yeniden dene</button></div>`; };
+const weak = p => p.length < 10 ? 'Parola en az 10 karakter olmalı.' : new Set(p).size < 5 ? 'Aynı karakterleri tekrar eden bir parola kolay bulunur.' : /^\d+$/.test(p) ? 'Yalnızca rakam yetmez; harf de ekle. Birkaç kelime yan yana iyi olur.' : '';
+const pwF = (id, l, ac) => `<label class="f">${l}<input id="${id}" type="password" autocomplete="${ac}" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>`;
+const rem = '<label class="chk"><input type="checkbox" id="rem"><span>Bu telefonda parola sorma</span></label>';
+const inGate = html => { lastTab = ''; app.innerHTML = `<div class="gate"><div class="logo">${ico('save')}<span>Hane kasası</span></div>${html}</div>`; };
+const userF = '<input class="vh" type="text" autocomplete="username" value="Hane kasası" tabindex="-1" aria-hidden="true" readonly>';
+function onGate(fn) {
+  const f = $('form', app);
+  f.onsubmit = async e => {
+    e.preventDefault(); const b = $('.btn', f), er = $('.err', f); b.disabled = true; er.textContent = '';
+    try { await fn(id => $('#' + id, f)); } catch (x) { er.textContent = x.show || errText(x); b.disabled = false; }
+  };
+}
+function setupView() {
+  inGate(`<h1>Parolanı belirle</h1><p>Kayıtların bu parolayla şifrelenip yalnızca bu telefonda durur. Parolayı senden başka kimse bilmez ve sıfırlayamaz.</p>
+  <form>${userF}${pwF('pw-a', 'Parola belirle (en az 10 karakter)', 'new-password')}${pwF('pw-b', 'Parola, bir daha', 'new-password')}<p class="err" role="alert"></p><button class="btn wide">Kasayı oluştur</button></form>`);
+  onGate(async f => {
+    const p = f('pw-a').value, w = weak(p); if (w) throw { show: w }; if (p !== f('pw-b').value) throw { show: 'İki parola aynı değil.' };
+    const v = await C.createVault(p);
+    // Başka cihaz bu arada kasa kurduysa üzerine yazma
+    const s = await retry(() => db.doc('vault/meta').get());
+    if (s.exists) { meta = s.data(); lockView('Bu telefonda zaten bir kasa var.'); return; }
+    if (s.metadata.fromCache) throw { code: 'late' };
+    await retry(() => db.doc('vault/meta').set(v.meta)); store.set('born', String(Date.now())); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); meta = v.meta; key = v.key; codeView(v.code);
+  });
+}
+function codeView(code) {
+  inGate(`<h1>Kurtarma kodun</h1><p>Parolanı unutursan kasayı yalnızca bu kod açar. Bir daha gösterilmez; kâğıda yaz ya da parola yöneticine kaydet.</p><div class="code" id="code">${esc(code)}</div>
+  <form><button type="button" class="btn wide" data-a="copycode">Kodu kopyala</button><label class="chk"><input type="checkbox" id="saved" required><span>Kodu güvenli bir yere kaydettim</span></label><p class="err" role="alert"></p><button class="btn wide">Devam et</button></form>`);
+  $('form', app).onsubmit = e => { e.preventDefault(); open(); };
+}
+function lockView(msg) {
+  inGate(`<h1>Tekrar hoş geldin</h1><p>${esc(msg || 'Kasan kilitli.')}</p><form>${userF}${pwF('pw-a', 'Parola', 'current-password')}${rem}<p class="err" role="alert"></p><button class="btn wide">Kasayı aç</button><button type="button" class="link" data-a="recover">Parolamı unuttum</button></form>`);
+  onGate(async f => {
+    try { key = await C.openVault(meta, f('pw-a').value); } catch { throw { show: 'Parola yanlış.' }; }
+    remembered = f('rem').checked && await keySave(); open();
+  });
+}
+function recoverView() {
+  inGate(`<h1>Parolanı yenile</h1><p>Kurtarma kodunu gir ve yeni bir parola belirle.</p><form>${userF}<label class="f">Kurtarma kodu<input id="rec-code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" required></label>${pwF('pw-a', 'Yeni parola (en az 10 karakter)', 'new-password')}${pwF('pw-b', 'Yeni parola, bir daha', 'new-password')}<p class="err" role="alert"></p><button class="btn wide">Parolayı değiştir</button><button type="button" class="link" data-a="tolock">Geri dön</button></form>`);
+  onGate(async f => {
+    const p = f('pw-a').value, w = weak(p); if (w) throw { show: w }; if (p !== f('pw-b').value) throw { show: 'İki parola aynı değil.' };
+    let r; try { r = await C.rekey(meta, f('rec-code').value, true, p, true); } catch { throw { show: 'Kurtarma kodu yanlış.' }; }
+    await retry(() => db.doc('vault/meta').set(r.meta)); meta = r.meta; key = await C.openVault(meta, p); codeView(r.code);
+  });
+}
+function lock() {
+  gen++; unsubs.forEach(u => u()); unsubs = []; key = null; D = null; cols = {}; seen = {}; remembered = false; tab = 'ozet'; flt.q = ''; keyDrop();
+  if (sheet.open) sheet.close(); sheet.innerHTML = ''; hideToast(); lockView();
+}
+function installView() {
+  inGate(`<h1>Önce ana ekrana ekle</h1><p>Kayıtların güvenle saklanması ve tam ekran çalışması için uygulamayı ana ekrandan açman gerekiyor.</p><ol class="steps"><li>Safari’de <b>Paylaş</b> düğmesine dokun ${ico('share')}</li><li><b>Ana Ekrana Ekle</b>’yi seç</li><li>Ana ekrandaki <b>Hane kasası</b> simgesinden aç</li></ol><p class="sm">Bu sayfayı başka bir uygulamanın içinde açtıysan adresi kopyalayıp Safari’ye yapıştır.</p>`);
+}
+function newPhoneView() {
+  inGate(`<h1>Yedekten yükle</h1><p>Eski yedeğini seç. Parolan ve kurtarma kodun aynı kalır.</p><form>${userF}<label class="f">Yedek dosyası<input id="np-file" type="file" accept=".json,application/json" required></label>${pwF('pw-r', 'Yedeği aldığın zamanki parola', 'current-password')}<p class="err" role="alert"></p><button class="btn mint wide">Yedeği yükle</button><button type="button" class="link" data-a="welcome">Geri dön</button></form>`);
+  onGate(async f => {
+    const j = await readBackup(f('np-file').files[0]); let k; try { k = await C.openVault(j.meta, f('pw-r').value); } catch { throw { show: 'Yedeğin parolası yanlış.' }; }
+    const out = { 'vault/meta': j.meta };
+    for (const [p, d] of Object.entries(j.docs)) { if (!okPath(p)) continue; try { await C.dec(k, d, p); } catch { throw { show: 'Yedek dosyası bozuk. Başka bir yedek dene.' }; } out[p] = { v: 1, iv: d.iv, ct: d.ct }; }
+    if ((await db.doc('vault/meta').get()).exists) throw { show: 'Bu telefonda zaten bir kasa var.' };
+    await db.putAll(out); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); store.set('backup', String(Date.now())); meta = j.meta; key = k; open();
+  });
+}
+async function boot() {
+  try {
+    if (!globalThis.crypto || !crypto.subtle || !globalThis.indexedDB) return gateMsg('Bu tarayıcı desteklenmiyor. iPhone’unu güncelleyip Safari ile aç.');
+    // Safari sekmesiyle ana ekran uygulamasının kayıtları ayrıdır; yanlış yerde kasa kurulmasın
+    if (navigator.standalone === false) return installView();
+    const s = await retry(() => db.doc('vault/meta').get());
+    if (!s.exists) return welcome();
+    meta = s.data(); key = await keyLoad(); if (key) { remembered = true; open(); } else lockView();
+  } catch (e) { gateMsg('Kayıtlara ulaşılamadı. Uygulamayı kapatıp yeniden aç.'); }
+}
+// Arka planda 2 dk ya da dokunmadan 5 dk geçince kilitle ("parola sorma" açıksa kilitlenmez)
+let hidAt = 0, touched = Date.now();
+const mayLock = ms => { if (key && !remembered && ms && D) lock(); };
+document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); if (document.hidden) hidAt = Date.now(); else { mayLock(hidAt && Date.now() - hidAt > 12e4); touched = Date.now(); if (D && key) render(); } });
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = Date.now(); }, true);
+setInterval(() => mayLock(Date.now() - touched > 3e5), 15000);
+
+// ---------- ekranlar ----------
+Object.assign(I, { bell: 'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4', warn: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v6M12 16h.01', find: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', goal: 'M5 21V4h12l-2 4 2 4H5', arrow: 'M4 12h15M13 6l6 6-6 6', share: 'M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11V15h7v-1A6 6 0 0 0 12 3z' });
+const TI = { market: 4, fatura: 0, ev: 5, ulasim: 2, yemek: 1, saglik: 5, giyim: 3, esya: 2, egitim: 0, cocuk: 1, eglence: 3, tatil: 2, sigorta: 4, hediye: 5, kredi: 0, masraf: 5, maas: 4, ek: 4, kira: 4 };
+const HEX = ['#17976a', '#5b59e8', '#f2a033', '#8f45d6', '#ef5468', '#a9b4c8'];
+const bx = (i, t, c = '') => `<span class="bx t${t ?? 0} ${c}">${ico(i)}</span>`;
+let sel = '', wk = '', kind = '', rep = 'genel', ci = 0;
+function nav() {
+  const b = (id, l, i) => `<button data-a="tab" data-v="${id}" ${tab === id ? 'aria-current="page"' : ''}>${ico(i)}${l}</button>`;
+  return `<nav aria-label="Ana menü">${b('ozet', 'Özet', 'home')}${b('kart', 'Kartlar', 'card')}<button class="add" data-a="tx" aria-label="Yeni kayıt ekle">${ico('plus')}</button>${b('odeme', 'Takvim', 'cal')}${b('rapor', 'Rapor', 'chart')}</nav>`;
+}
+let lastTab = '';
+function render() {
+  if (!D || !key) return;
+  const old = $('main', app), top = old && lastTab === tab ? old.scrollTop : 0;
+  if (tab === 'hareket' && lastTab === tab && document.activeElement && document.activeElement.id === 'q') { $('#txlist').innerHTML = txList(); return; }
+  const fresh = lastTab !== tab; lastTab = tab;
+  app.innerHTML = `<div class="sb"></div>${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}<main class="${fresh ? 'in' : ''}">${{ ozet, hareket, odeme, rapor, profil, birikim, kart: kartlar }[tab]()}</main>${nav()}`; $('main', app).scrollTop = top;
+  const w = $('.wal', app); if (w) { w.scrollLeft = ci * (w.children[0].offsetWidth + 12); w.onscroll = () => { const n = Math.round(w.scrollLeft / (w.children[0].offsetWidth + 12)); if (n !== ci && live(D.cards)[n]) { ci = n; [...app.querySelectorAll('.dots i')].forEach((d, i) => d.classList.toggle('on', i === n)); $('#cinfo').innerHTML = cardInfo(); } }; }
+}
+const logical = () => ({ ...D, bills: live(D.bills) });
+function dues(to) {
+  const t = today(), cs = live(D.cards).map(c => ({ card: c, s: C.card(c, D.txs, t) })).filter(x => x.s.due > 0).map(x => ({ card: x.card, date: x.s.dueDate, amt: x.s.due }));
+  return [...cs, ...C.items(live(D.bills), D.txs, to).filter(i => !i.paid && !i.skip)].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+const iName = i => i.card ? i.card.name + ' ekstresi' : i.bill.name, iIcon = i => i.card ? 'card' : cat(i.bill.cat, i.bill.k)[1], iTint = i => i.card ? 3 : TI[i.bill.cat] ?? 0;
+const late1 = i => !i.paid && !i.skip && i.date < today();
+const payBtn = i => i.card ? `<button class="pay" data-a="paycard" data-v="${i.card.id}">Öde</button>` : i.paid ? `<button class="ic good" data-a="edittx" data-v="${i.paid._p}" aria-label="Tamamlandı, kaydı aç">${ico('ok')}</button>` : `<button class="pay" data-a="${i.skip ? 'unskip' : 'paybill'}" data-v="${i.bill.id}" data-m="${i.per}">${i.skip ? 'Geri al' : i.bill.k === 'inc' ? 'Yattı' : 'Öde'}</button>`;
+const payRow = i => `<div class="row">${bx(iIcon(i), iTint(i))}<span class="t"><b>${esc(iName(i))}</b><small><span class="${late1(i) ? 'badc' : ''}">${rel(i.date)}</span>, ${tl(i.amt)}</small></span>${payBtn(i)}</div>`;
+const tile = (i, t, l, v, a, d = '') => `<button class="card" data-a="${a}" data-v="${d}">${bx(i, t)}<span><small>${l}</small><b>${v}</b></span></button>`;
+const back = (t, r = '') => `<div class="head"><div class="bk"><button class="ic" data-a="tab" data-v="ozet" aria-label="Özete dön">${ico('prev')}</button><h1 style="font-size:21px">${t}</h1></div>${r}</div>`;
+const accRow = a => `<button class="row" data-a="acc" data-v="${a.id}">${bx(TYPES[a.type][1], { bank: 2, save: 4, cash: 1 }[a.type])}<span class="t"><b>${esc(a.name)}</b><small>${TYPES[a.type][0]}</small></span><span class="r">${tl(C.balance(a, D.txs, today()))}</span></button>`;
+function setupList() {
+  const h = t => live(D.accs).some(a => a.type === t), l = [['İsimleriniz', D.cfg.p1 !== 'Ben', 'names', '', 'kid'], ['Maaşların yattığı banka hesabı', h('bank'), 'newacc', 'bank', 'bank'], ['Birikim hesabı', h('save'), 'newacc', 'save', 'save'], ['Cüzdandaki nakit', h('cash'), 'newacc', 'cash', 'cash'], ['Kredi kartları', D.cards.length, 'newcard', '', 'card'], ['Maaşlar', D.bills.some(b => b.k === 'inc'), 'newbill', 'inc', 'wage'], ['Faturalar ve düzenli ödemeler', D.bills.some(b => b.k === 'exp'), 'newbill', 'exp', 'bolt']];
+  if (l.every(x => x[1]) || store.get('nosetup') === '1') return '';
+  return `<div class="sec"><div class="head"><h2>Kasanı kur</h2><button class="link" data-a="nosetup">Gizle</button></div><div class="card list">${l.map(([n, ok, a, v, i]) => `<button class="row" data-a="${a}" data-v="${v}">${bx(ok ? 'ok' : i, ok ? 4 : 0)}<span class="t"><b class="${ok ? 'mut' : ''}">${n}</b></span>${ok ? '' : ico('next')}</button>`).join('')}</div></div>`;
+}
+function ozet() {
+  const t = today(), m = C.ym(t), o = C.outlook(logical(), t), h = new Date().getHours(), hi = h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar';
+  const its = C.items(live(D.bills), D.txs, m, m).filter(i => i.bill.k === 'exp' && !i.skip), cs = live(D.cards).map(c => C.card(c, D.txs, t).due), all = its.length + cs.length, done = its.filter(i => i.paid).length + cs.filter(d => !d).length;
+  const next = dues(C.addM(m, 1)).filter(i => !i.bill || i.bill.k === 'exp'), late = next.filter(late1), act = (a, i, l, v = '') => `<button data-a="${a}" data-v="${v}"><span>${ico(i)}</span>${l}</button>`;
+  return `<div class="head"><div><p class="mut">${hi},</p><h1>${esc(D.cfg.p1)} ve ${esc(D.cfg.p2)}</h1></div><span style="display:flex;gap:4px"><button class="ic ${late.length ? 'dot' : ''}" data-a="tab" data-v="odeme" aria-label="${late.length} geciken ödeme">${ico('bell')}</button><button class="av" data-a="settings" aria-label="Profil ve ayarlar${backupAge() > 13 ? ', yedek zamanı geldi' : ''}" style="text-align:center">${esc(D.cfg.p1[0])}</button></span></div>
+  <div class="bal"><div class="head"><span>Borçlar ödenince birikime kalan</span><button class="ic" style="margin:-6px -8px -6px 0" data-a="hide" aria-label="${hide ? 'Tutarları göster' : 'Tutarları gizle'}">${ico(hide ? 'off' : 'eye')}</button></div><span class="big">${tl(o.left)}</span><div class="meter"><i style="width:${all ? done / all * 100 : 100}%"></i></div><p>Bu ayki ${all} ödemenin ${done} tanesi tamam</p>
+  <div class="acts">${act('tx', 'cart', 'Gider')}${act('qcash', 'cash', 'Nakit çek')}${act('qcard', 'card', 'Kart öde')}${act('tosave', 'save', 'Biriktir')}</div></div>
+  ${backupAge() > 13 ? `<button class="tip old" data-a="backup">${bx('shield', 1)}<span class="t"><b>Yedek zamanı geldi</b><p>${backupText()} Dokun, Dosyalar’a kaydet.</p></span>${ico('next')}</button>` : ''}<div class="tiles">${tile('bank', 2, 'Bankada', tl(o.bank), ...(live(D.accs).some(a => a.type === 'bank') ? ['acc', live(D.accs).find(a => a.type === 'bank').id] : ['newacc', 'bank']))}${tile('save', 4, 'Birikim', tl(live(D.accs).filter(a => a.type === 'save').reduce((s, a) => s + C.balance(a, D.txs, t), 0)), 'tab', 'birikim')}${tile('card', 0, 'Kart ekstreleri', tl(o.due), 'tab', 'kart')}${tile('wage', 3, 'Beklenen gelir', tl(o.inc), 'tab', 'odeme')}</div>
+  ${o.unknown ? `<div class="tip"><span class="bx t1">${ico('warn')}</span><p>${o.unknown} ödemenin tutarı henüz belli değil, kalan hesabına katılmadı.</p></div>` : ''}${setupList()}
+  <div class="sec"><div class="head"><h2>Sıradaki ödemeler</h2><button class="link" data-a="tab" data-v="odeme">Tümü</button></div><div class="card list">${next.slice(0, 4).map(payRow).join('') || '<p class="empty">Bekleyen ödeme yok.</p>'}</div></div>
+  <div class="sec"><div class="head"><h2>Son hareketler</h2><button class="link" data-a="tab" data-v="hareket">Tümü</button></div><div class="card list">${D.txs.filter(x => x.date <= t).slice(0, 5).map(txRow).join('') || '<p class="empty">Henüz kayıt yok. Ortadaki + ile ekle.</p>'}</div></div>
+  <div class="sec"><div class="head"><h2>Hesaplar</h2><button class="link" data-a="newacc" data-v="bank">Ekle</button></div><div class="card list">${live(D.accs).map(accRow).join('') || '<p class="empty">Henüz hesap yok.</p>'}</div></div>`;
+}
+const pager = () => `<div class="head"><button class="ic" data-a="mon" data-v="-1" aria-label="Önceki ay">${ico('prev')}</button><b>${monName(month)}</b><button class="ic" data-a="mon" data-v="1" aria-label="Sonraki ay">${ico('next')}</button></div>`;
+const pills = (a, l, cur) => `<div class="pills">${l.map(([k, t]) => `<button data-a="${a}" data-v="${k}" aria-pressed="${k === cur}">${t}</button>`).join('')}</div>`;
+const txTitle = t => t.note || (t.k === 'tr' ? (D.byId[t.to] && D.byId[t.to].cut ? 'Kart ödemesi' : 'Transfer') : t.k === 'adj' ? 'Bakiye düzeltme' : cat(t.cat, t.k)[0]);
+const txSub = t => t.k === 'tr' ? accName(t.from) + ' → ' + accName(t.to) : accName(t.from || t.to) + (t.n > 1 ? `, ${t.n} taksit` : '');
+const txRow = t => `<button class="row" data-a="edittx" data-v="${t._p}">${bx(t.cat ? cat(t.cat, t.k)[1] : t.k === 'tr' ? 'swap' : 'gear', t.k === 'tr' ? 2 : TI[t.cat] ?? 0)}<span class="t"><b>${esc(txTitle(t))}</b><small>${esc(txSub(t))}</small></span><span class="r ${t.k === 'inc' ? 'good' : ''}">${t.k === 'inc' ? '+' : t.k === 'exp' ? '−' : ''}${tl(t.amt)}<small>${t.date === today() ? 'Bugün' : dayName(t.date)}</small></span></button>`;
+function txList() {
+  const q = flt.q.trim().toLocaleLowerCase('tr'), l = D.txs.filter(t => (q || C.ym(t.date) === month) && (!kind || t.k === kind) && (!q || [txTitle(t), txSub(t), t.cat ? cat(t.cat, t.k)[0] : '', plain(t.amt)].join(' ').toLocaleLowerCase('tr').includes(q)));
+  let d = '', h = ''; l.slice(0, 200).forEach(t => { if (t.date !== d) { d = t.date; h += `<div class="dayh">${d === today() ? 'Bugün' : dayName(d)}</div>`; } h += txRow(t); });
+  return h || '<p class="empty">Uyan kayıt yok.</p>';
+}
+const hareket = () => `${back('Hareketler')}<div class="srch">${ico('find')}<input id="q" type="search" placeholder="Tüm aylarda ara" aria-label="Ara" value="${esc(flt.q)}"></div>${pills('kind', [['', 'Tümü'], ['exp', 'Gider'], ['inc', 'Gelir'], ['tr', 'Transfer']], kind)}${pager()}<div id="txlist">${txList()}</div>`;
+function cardInfo() {
+  const c = live(D.cards)[ci]; if (!c) return ''; const s = C.card(c, D.txs, today()), kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`, l = D.txs.filter(t => t.from === c.id || t.to === c.id).slice(0, 5), a = (x, i, n) => `<button data-a="${x}" data-v="${c.id}"><span>${ico(i)}</span>${n}</button>`;
+  return `<div class="rnd">${a('paycard', 'up', 'Ödeme yap')}${a('card', 'list', 'Hareketler')}${a('fix', 'swap', 'Borcu düzelt')}${a('editcard', 'gear', 'Düzenle')}</div>
+  <div class="card" style="margin-top:20px"><h2 style="margin-bottom:6px">Kart durumu</h2>${kv('Ödenecek ekstre', tl(s.due))}${s.due ? kv('Son ödeme', `<span class="${s.dueDate < today() ? 'badc' : ''}">${dayName(s.dueDate)}, ${rel(s.dueDate).toLocaleLowerCase('tr')}</span>`) : ''}${kv('Dönem içi harcama', tl(s.period))}${kv('Gelecek taksitler', tl(s.later))}${kv('Sonraki kesim', dayName(s.cutDate))}${s.left === null ? '' : kv('Kalan limit', tl(s.left)) + `<span class="bar"><i style="width:${Math.max(0, Math.min(100, s.total / c.limit * 100))}%"></i></span><p class="sm mut" style="margin-top:6px">Limitin %${Math.max(0, Math.round(s.total / c.limit * 100))} kadarı dolu</p>`}</div>
+  <div class="sec" style="margin-top:20px"><h2>Son harcamalar</h2><div class="card list">${l.map(txRow).join('') || '<p class="empty">Henüz hareket yok.</p>'}</div></div>`;
+}
+function kartlar() {
+  const cs = live(D.cards); if (ci >= cs.length) ci = 0;
+  return `<div class="navy">${back('Kartlarım', `<button class="ic" data-a="newcard" aria-label="Kart ekle">${ico('plus')}</button>`)}<div class="wal">${cs.map((c, j) => `<div class="cc c${j % 3}"><div class="head"><b>${esc(c.name)}</b><span class="chip"></span></div><div><span class="sm" style="opacity:.85">Toplam borç</span><b class="big">${tl(C.card(c, D.txs, today()).total)}</b></div><div class="head sm"><span>${esc(whoName(c.who))}</span><span>${c.limit ? 'Limit ' + tl(c.limit) : ''}</span></div></div>`).join('') || '<p style="padding:20px 0 40px">Henüz kart yok.</p>'}</div><div class="dots">${cs.map((_, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('')}</div></div><div id="cinfo">${cardInfo()}</div>`;
+}
+const evRow = i => `<div class="ev"><span><b>${C.day(i.date)}</b>${MON[+i.date.slice(5, 7) - 1].slice(0, 3)}</span><div class="evb t${late1(i) ? 5 : i.bill && i.bill.k === 'inc' ? 4 : iTint(i) === 5 ? 1 : iTint(i)}"><span class="t"><b>${esc(iName(i))}</b><small>${i.paid ? 'Tamamlandı, ' : i.skip ? 'Atlandı, ' : late1(i) ? `<span class="badc">${rel(i.date)}</span>, ` : ''}${tl(i.amt)}</small></span>${payBtn(i)}</div></div>`;
+function odeme() {
+  const t = today(), base = wk || t, dow = (new Date(base + 'T12:00:00').getDay() + 6) % 7, days = Array.from({ length: 7 }, (_, i) => C.addD(base, i - dow)), m = C.ym(t), nx = C.addM(m, 1), far = C.ym(days[6]) > nx ? C.ym(days[6]) : nx;
+  const all = [...dues(m).filter(i => i.card), ...C.items(live(D.bills), D.txs, far)].sort((a, b) => a.date < b.date ? -1 : 1), open = all.filter(i => !i.paid && !i.skip), sec = (h, l) => l.length ? `<div class="sec"><h2>${h}</h2>${l.map(evRow).join('')}</div>` : '';
+  return `<h1>Ödeme takvimi</h1><div class="card weekc" style="padding:8px 8px 12px"><div class="head"><button class="ic" data-a="week" data-v="${C.addD(base, -7)}" aria-label="Önceki hafta">${ico('prev')}</button><b>${monName(C.ym(days[3]))}</b><button class="ic" data-a="week" data-v="${C.addD(base, 7)}" aria-label="Sonraki hafta">${ico('next')}</button></div>
+  <div class="week">${days.map((d, i) => `<button data-a="day" data-v="${d}" aria-pressed="${d === sel}" class="${all.some(x => x.date === d) ? 'has' : ''} ${d === t ? 'now' : ''}" aria-label="${dayName(d)}">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][i]}<b>${C.day(d)}</b><i></i></button>`).join('')}</div></div>
+  ${sel ? `<div class="head"><h2>${dayName(sel)}</h2><button class="link" data-a="day" data-v="${sel}">Tümünü göster</button></div><div class="sec">${all.filter(i => i.date === sel).map(evRow).join('') || '<p class="empty">Bu gün ödeme yok.</p>'}</div>` : sec('Gecikenler', open.filter(late1)) + sec('Bu ay', open.filter(i => i.date >= t && C.ym(i.date) === m)) + sec('Gelecek ay', open.filter(i => C.ym(i.date) === nx)) + sec('Bu ay tamamlananlar', all.filter(i => (i.paid || i.skip) && i.per === m))}
+  <button class="btn" data-a="newbill" data-v="exp">${ico('plus')}Düzenli kayıt ekle</button>`;
+}
+function line(six) {
+  const mx = Math.max(1, ...six.flatMap(x => [x.inc, x.exp])) * 1.08, X = i => 56 + i * 51, Y = v => 128 - v / mx * 112, path = k => six.map((x, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(x[k]).toFixed(1)).join('');
+  return `<svg class="lc" viewBox="0 0 330 152" role="img" aria-label="Son altı ayın gelir ve gideri"><defs><linearGradient id="ar" x2="0" y2="1"><stop stop-color="#5b59e8" stop-opacity=".28"/><stop offset="1" stop-color="#5b59e8" stop-opacity="0"/></linearGradient></defs>${[0, .5, 1].map(f => `<path d="M50 ${128 - f * 104}H326" stroke="#e8edf5"/><text x="0" y="${132 - f * 104}">${hide ? '•••' : Math.round(mx * f * 104 / 112 / 1e5) + ' bin'}</text>`).join('')}<path d="${path('exp')}L${X(5)} 128L56 128z" fill="url(#ar)"/><path d="${path('inc')}" fill="none" stroke="#17976a" stroke-width="2" stroke-dasharray="5 4"/><path d="${path('exp')}" fill="none" stroke="#5b59e8" stroke-width="2.5"/>${six.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.exp)}" r="3.5" fill="#5b59e8"/><text x="${X(i)}" y="148" text-anchor="middle">${MON[+x.m.slice(5) - 1].slice(0, 3)}</text>`).join('')}</svg>`;
+}
+const limits = r => { const l = Object.entries(D.cfg.bud); return `<div class="sec"><div class="head"><h2>Aylık limitler</h2><button class="link" data-a="budgets">Düzenle</button></div><div class="each">${l.map(([c, b]) => { const v = r.cat[c] || 0; return `<div class="row">${bx(cat(c, 'exp')[1], TI[c])}<span class="t"><b>${esc(cat(c, 'exp')[0])}</b><small>${tl(v)} / ${tl(b)}</small><span class="bar"><i style="width:${Math.min(100, v / b * 100)}%;${v > b ? 'background:#cf2440' : ''}"></i></span></span><b class="${v > b ? 'badc' : ''}">%${Math.round(v / b * 100)}</b></div>`; }).join('') || '<p class="empty">Henüz limit yok.</p>'}</div></div>`; };
+function rapor() {
+  const fl = C.flows(D.txs), r = C.month(fl, month), six = Array.from({ length: 6 }, (_, i) => { const m = C.addM(month, i - 5); return { m, ...C.month(fl, m) }; }), prev = six[4].exp, ch = prev ? Math.round((r.exp - prev) / prev * 100) : 0;
+  const cs = Object.entries(r.cat).sort((a, b) => b[1] - a[1]), top = cs.slice(0, cs.length > 6 ? 5 : 6).map(([c, v]) => [cat(c, 'exp')[0], v]); if (cs.length > 6) top.push(['Diğerleri', cs.slice(5).reduce((s, x) => s + x[1], 0)]);
+  let off = 0; const arcs = top.map(([, v], i) => { const w = v / (r.exp || 1) * 100, s = `<circle cx="50" cy="50" r="42" fill="none" stroke="${HEX[i]}" stroke-width="10" pathLength="100" stroke-dasharray="${Math.max(0, w - 1)} 100" stroke-dashoffset="${-off}"/>`; off += w; return s; }).join('');
+  const general = `<div class="card"><div class="ringb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#e8edf5" stroke-width="10"/>${arcs}</svg><div><span class="sm mut">Harcanan</span><b>${tl(r.exp)}</b><span class="sm mut">${r.inc ? `gelirin %${Math.round(r.exp / r.inc * 100)} kadarı` : 'gelir yok'}</span></div></div>${top.map(([n, v], i) => `<div class="leg"><i style="background:${HEX[i]}"></i><span>${esc(n)}</span><b>${tl(v)}</b><em>%${Math.round(v / r.exp * 100)}</em></div>`).join('') || '<p class="empty">Bu ay harcama yok.</p>'}</div>
+  ${ch ? `<div class="tip"><span class="bx" style="background:#fff;color:${ch > 0 ? '#b95f00' : '#0a7f50'}">${ico('bulb')}</span><div><b>${Math.abs(ch) < 4 ? 'Geçen ayla aynı düzeyde' : ch > 0 ? 'Geçen aydan fazla harcandı' : 'İyi gidiyorsun'}</b><p>Harcama geçen aya göre %${Math.abs(ch)} ${ch > 0 ? 'arttı' : 'azaldı'}.</p></div></div>` : ''}
+  <div class="card"><div class="head"><h2>Son altı ay</h2><span class="key"><span><i style="background:#5b59e8"></i>Gider</span><span><i style="background:#17976a"></i>Gelir</span></span></div>${line(six)}</div>`;
+  const people = `<div class="each">${Object.entries(r.who).sort((a, b) => b[1] - a[1]).map(([w, v]) => `<div class="row"><span class="av">${esc(whoName(w)[0])}</span><span class="t"><span class="head"><b>${esc(whoName(w))}</b><b>${tl(v)}</b></span><span class="bar"><i style="width:${v / (r.exp || 1) * 100}%"></i></span></span></div>`).join('') || '<p class="empty">Bu ay harcama yok.</p>'}</div>`;
+  return `<h1>Rapor</h1>${pager()}${pills('rep', [['genel', 'Genel'], ['limit', 'Limitler'], ['kim', 'Kim harcadı']], rep)}${rep === 'genel' ? general : rep === 'limit' ? limits(r) : people}`;
+}
+function birikim() {
+  const r = C.month(C.flows(D.txs), C.ym(today()));
+  return `<div class="navy" style="padding-bottom:70px">${back('Birikim')}</div><div style="margin-top:-76px;display:grid;gap:12px">${live(D.accs).some(a => a.type === 'save') ? '' : '<button class="card" data-a="newacc" data-v="save"><b>Birikim hesabı ekle</b><p class="mut">Birikimini ve hedefini burada izle.</p></button>'}${live(D.accs).filter(a => a.type === 'save').map(a => { const b = C.balance(a, D.txs, today()), p = a.goal ? Math.min(100, b / a.goal * 100) : 0; return `<button class="card" data-a="acc" data-v="${a.id}"><span class="head" style="justify-content:start">${bx('save', 4)}<span><span class="mut">${esc(a.name)}</span><b style="display:block;font-size:26px;letter-spacing:-.02em">${tl(b)}</b></span></span>${a.goal ? `<span class="bar"><i style="width:${p}%"></i></span><span class="kv" style="padding-bottom:0"><span>Hedef ${tl(a.goal)}</span><b>%${Math.floor(p)}</b></span>` : ''}</button>`; }).join('')}<button class="btn" data-a="tosave">${ico('plus')}Birikime aktar</button></div>${limits(r)}`;
+}
+function profil() {
+  const arch = [...D.accs, ...D.cards].filter(a => a.arch);
+  const m = (a, i, l, s = '') => `<button class="row" data-a="${a}">${bx(i, 0)}<span class="t"><b>${l}</b>${s ? `<small>${s}</small>` : ''}</span>${ico('next')}</button>`;
+  return `<div class="navy" style="padding-bottom:62px">${back('Profil')}<div class="head" style="justify-content:start;gap:14px;margin-top:6px"><span class="av" style="width:66px;height:66px;font-size:26px">${esc(D.cfg.p1[0])}</span><div><h1 style="font-size:22px">${esc(D.cfg.p1)} ve ${esc(D.cfg.p2)}</h1><p class="sm" style="opacity:.85">${live(D.accs).length} hesap, ${live(D.cards).length} kart</p></div></div></div>
+  <button class="tip bkup ${backupAge() > 13 ? 'old' : ''}" data-a="backup">${bx('shield', backupAge() > 13 ? 1 : 4)}<span class="t"><b>${backupAge() > 13 ? 'Yedek zamanı geldi' : 'Yedeğin güncel'}</b><p>${backupText()}</p></span>${ico('next')}</button>
+  <div class="card list menu">${m('names', 'kid', 'İsimler')}${m('cats', 'tag', 'Kendi kategorilerim')}${m('budgets', 'chart', 'Aylık limitler')}</div>
+  <div class="card list menu">${m('backup', 'save', 'Şifreli yedek al', 'Yalnızca parolanla açılır')}${m('restore', 'back', 'Yedekten geri yükle')}${m('csv', 'fee', 'Excel için dışa aktar', 'Şifresizdir, dikkatli sakla')}${m('chpw', 'lock', 'Parolayı değiştir', 'Yeni kurtarma kodu da verir')}</div>
+  ${arch.length ? `<div class="sec"><h2>Arşiv</h2><div class="card list">${arch.map(a => `<button class="row" data-a="${a.cut ? 'card' : 'acc'}" data-v="${a.id}">${bx(a.cut ? 'card' : 'bank', 0)}<span class="t"><b>${esc(a.name)}</b></span></button>`).join('')}</div></div>` : ''}
+  <button class="btn bad" data-a="lock">${ico('lock')}Kasayı kilitle</button><p class="sm mut" style="text-align:center">${remembered ? 'Bu telefonda parola sorulmuyor. Kilitlersen yeniden sorulur.' : '5 dakika dokunulmazsa kendiliğinden kilitlenir.'} Ana ekrandan uygulamayı silmek kayıtları da siler.</p>`;
+}
+const backupAge = () => { const t = +(store.get('backup') || store.get('born') || Date.now()); return !store.get('backup') && D && D.txs.length > 5 ? 99 : Math.floor((Date.now() - t) / 864e5); };
+const backupText = () => { const t = +store.get('backup'); if (!t) return 'Henüz yedek alınmadı.'; const n = Math.floor((Date.now() - t) / 864e5); return n ? `Son yedek ${n} gün önce alındı.` : 'Son yedek bugün alındı.'; };
+function welcome() {
+  lastTab = ''; app.innerHTML = `<div class="wel"><div class="tx"><div class="logo">${ico('save')}<span>Hane kasası</span></div><h1>Evin bütçesi<br><span>senin elinde</span></h1><p>Maaşlar, faturalar, kartlar ve birikim. Hepsi telefonunda, parolanla şifreli.</p></div>
+  <svg class="pic" viewBox="0 0 400 330" aria-hidden="true"><defs><linearGradient id="ph" x1="0" x2="1" y2="1"><stop stop-color="#b9b4ff"/><stop offset="1" stop-color="#6a5be0"/></linearGradient><linearGradient id="cr" x1="0" x2="1" y2="1"><stop stop-color="#34489c"/><stop offset="1" stop-color="#111c44"/></linearGradient><linearGradient id="mn" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#1fae7c"/><stop offset="1" stop-color="#8ff5cf"/></linearGradient><linearGradient id="gd" x1="0" x2="1" y2="1"><stop stop-color="#ffe7b0"/><stop offset="1" stop-color="#dba53f"/></linearGradient></defs>
+  <ellipse cx="205" cy="306" rx="150" ry="18" fill="#060c1f" opacity=".55"/>
+  <g transform="rotate(-13 190 170)"><rect x="118" y="26" width="152" height="272" rx="27" fill="#4a3fb0"/><rect x="110" y="22" width="152" height="272" rx="27" fill="url(#ph)"/><rect x="119" y="31" width="134" height="254" rx="20" fill="#8a80f0"/><rect x="164" y="39" width="44" height="11" rx="5.500" fill="#33298a"/><rect x="133" y="222" width="106" height="44" rx="12" fill="#fff" opacity=".22"/><path d="M147 238h44M147 250h26" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="222" cy="244" r="10" fill="#8ff5cf"/></g>
+  <g transform="rotate(-10 60 190)"><rect x="22" y="158" width="86" height="68" rx="13" fill="#a9b8ff" opacity=".3" stroke="#fff" stroke-opacity=".45"/><circle cx="65" cy="192" r="16" fill="url(#mn)"/><path d="M65 184v16M57 192h16" stroke="#0b1530" stroke-width="3.500" stroke-linecap="round"/></g>
+  <g transform="rotate(-11 240 165)"><rect x="124" y="112" width="232" height="144" rx="18" fill="#060c1f" opacity=".45"/><rect x="118" y="100" width="232" height="144" rx="18" fill="url(#cr)" stroke="#8ea2ee" stroke-opacity=".6"/><path d="M270 100h62a18 18 0 0 1 18 18v108z" fill="#fff" opacity=".06"/><rect x="138" y="152" width="38" height="30" rx="7" fill="url(#gd)"/><path d="M138 162h38M138 172h38M157 152v30" stroke="#9a6d1d" stroke-width="1.500" opacity=".6"/><path d="M138 126h62" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M138 210h22M170 210h22M202 210h22M234 210h22" stroke="#c5d0ea" stroke-width="6" stroke-linecap="round"/><circle cx="300" cy="212" r="15" fill="#62e6b4"/><circle cx="319" cy="212" r="15" fill="#7f8cff" opacity=".85"/></g>
+  <g transform="rotate(-6 176 48)"><rect x="126" y="26" width="98" height="44" rx="13" fill="#fff"/><path d="M140 42h36M140 54h22" stroke="#24356f" stroke-width="5" stroke-linecap="round"/><circle cx="204" cy="48" r="11" fill="#dcf6e8"/><path d="M199 48l4 4 7-8" fill="none" stroke="#0a7f50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <circle cx="318" cy="62" r="38" fill="#62e6b4" opacity=".14"/><path d="M276 90l28-26 16 14 34-36-10-10 34-5-5 34-10-10-44 47-16-14-19 18z" fill="url(#mn)"/></svg>
+  <div class="ft"><button class="btn mint" data-a="setup">Başla ${ico('arrow')}</button><button class="link" data-a="newphone">Yedeğim var, geri yükle</button></div></div>`;
+}
+// ---------- formlar ----------
+function show(title, html, submit) {
+  sheet.innerHTML = `<div class="head"><h2 id="sheet-title">${esc(title)}</h2><button class="ic" data-a="close" aria-label="Kapat">${ico('x')}</button></div>${html}`;
+  const f = $('form', sheet);
+  if (f && submit) f.onsubmit = async e => {
+    e.preventDefault(); const b = $('button.main', f), er = $('.err', f); if (b.disabled) return; b.disabled = true; er.textContent = '';
+    try { const m = await submit(id => $('#' + id, f), f); if (m !== false) { sheet.close(); if (m) toast(m); } } catch (x) { if (!x.show && !x.code) console.error(x); er.textContent = x.show || errText(x); b.disabled = false; er.scrollIntoView({ block: 'nearest' }); }
+  };
+  if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
+}
+sheet.addEventListener('click', e => { if (e.target === sheet) { const r = sheet.getBoundingClientRect(); if (e.clientY < r.top) sheet.close(); } });
+sheet.addEventListener('close', () => { if (!sheet.open) sheet.innerHTML = ''; });
+const F = {
+  amt: (id, l, v, big, hint = '') => `<label class="f">${l}<input id="${id}" class="${big ? 'amt' : ''}" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${forInput(v)}">${hint ? `<small>${hint}</small>` : ''}</label>`,
+  text: (id, l, v, ph = '', max = 60) => `<label class="f">${l}<input id="${id}" autocomplete="off" maxlength="${max}" placeholder="${esc(ph)}" value="${esc(v || '')}"></label>`,
+  date: (id, l, v, hint = '') => `<label class="f">${l}<input id="${id}" type="date" min="2020-01-01" max="2099-12-31" value="${v || ''}" required>${hint ? `<small>${hint}</small>` : ''}</label>`,
+  sel: (id, l, o, v) => `<label class="f">${l}<select id="${id}">${o.map(([k, t]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`,
+  seg: (n, o, v, l) => `<div>${l ? `<div class="seg-l">${l}</div>` : ''}<div class="seg" role="radiogroup" ${l ? `aria-label="${l}"` : ''}>${o.map(([k, t]) => `<label><input type="radio" name="${n}" value="${k}" ${k === v ? 'checked' : ''}>${esc(t)}</label>`).join('')}</div></div>`,
+  chips: (n, o, v, l) => `<fieldset class="chips"><legend>${l}</legend>${Object.entries(o).map(([k, [t, i]]) => `<label><input type="radio" name="${n}" value="${k}" ${k === v ? 'checked' : ''}>${ico(i)}${esc(t)}</label>`).join('')}</fieldset>`,
+  end: (l, del) => `<p class="err" role="alert"></p><button class="btn em wide main">${l}</button>${del ? `<button type="button" class="btn bad wide" data-a="${del[0]}" data-v="${del[1]}">${del[2]}</button>` : ''}`
+};
+const negBox = v => `<label class="chk"><input type="checkbox" id="neg" ${v ? 'checked' : ''}><span>Hesap ekside (ek hesap kullanımda)</span></label>`;
+const who3 = () => [['', 'Ortak'], ['p1', D.cfg.p1], ['p2', D.cfg.p2]];
+const pick = (f, n) => (f.querySelector(`[name=${n}]:checked`) || {}).value;
+const need = (el, zero, neg) => { const s = el.value.trim(); if (!s && zero) return 0; const v = C.parse(s); if (v === null || (!neg && v < 0) || (!zero && v === 0)) throw { show: 'Tutarı kontrol et. Örnek: 1.250,50' }; return v; };
+const needDate = el => { if (!C.validDate(el.value)) throw { show: 'Tarihi kontrol et.' }; return el.value; };
+const needName = el => { const v = el.value.trim(); if (!v) throw { show: 'Bir ad yaz.' }; return v; };
+
+function txForm(p = {}) {
+  if (!live(D.accs).length && !live(D.cards).length) { accForm({ type: 'bank' }); return toast('Önce bir hesap ekle.'); }
+  const edit = !!p._p, path = p._p || newPath('tx', p.fixed), last = D.txs.find(t => t.k === 'exp' && !t.bill && D.byId[t.from] && !D.byId[t.from].arch), bank = live(D.accs).find(a => a.type === 'bank') || live(D.accs)[0];
+  let s = { k: 'exp', cat: '', from: '', to: '', who: '', n: 1, note: '', date: today(), ...p };
+  const opts = (cards, cur) => [...D.accs, ...(cards ? D.cards : [])].filter(a => !a.arch || a.id === cur).map(a => [a.id, a.name]);
+  const draw = () => {
+    const src = s.from || (s.k === 'exp' && last ? last.from : bank ? bank.id : (live(D.cards)[0] || {}).id), dst = s.to || (s.k === 'inc' ? (bank || {}).id : (D.accs.find(a => a.type === 'cash' && !a.arch) || {}).id);
+    const isC = s.k === 'exp' && D.byId[src] && D.byId[src].cut;
+    show(edit ? 'Kaydı düzenle' : s.title || 'Yeni kayıt', `<form autocomplete="off">
+      ${s.bill ? '' : F.seg('k', [['exp', 'Gider'], ['inc', 'Gelir'], ['tr', 'Transfer']], s.k)}
+      ${F.amt('tx-amt', 'Tutar (TL)', s.amt, true)}
+      ${s.k === 'tr' ? `<div class="two">${F.sel('tx-from', 'Nereden', opts(true, s.from), src)}${F.sel('tx-to', 'Nereye', opts(true, s.to), dst)}</div>` : s.k === 'inc' ? F.sel('tx-to', 'Yattığı hesap', opts(true, s.to), dst) : `<div class="${isC ? 'two' : ''}">${F.sel('tx-from', 'Nereden ödendi', opts(true, s.from), src)}${isC ? F.sel('tx-n', 'Taksit', [[1, 'Tek çekim'], ...Array.from({ length: 35 }, (_, i) => [i + 2, i + 2 + ' taksit'])], s.n || 1) : ''}</div>`}
+      ${s.k === 'tr' ? '' : F.chips('cat', s.k === 'inc' ? INC : expCats(), s.cat, 'Kategori')}
+      <div class="two">${F.date('tx-date', 'Tarih', s.date)}${F.text('tx-note', 'Not', s.note, 'İsteğe bağlı', 80)}</div>
+      ${s.k === 'tr' ? '' : F.seg('who', who3(), s.who || '', 'Kimin')}
+      ${F.end('Kaydet', edit ? ['deltx', path, 'Kaydı sil'] : s.bill ? ['skip', s.bill + '|' + s.per, 'Bu ay atla'] : null)}</form>`, async (f, form) => {
+      const r = { t: 'tx', k: s.k, amt: need(f('tx-amt')), date: needDate(f('tx-date')), note: f('tx-note').value.trim(), at: s.at || Date.now() };
+      if (s.k !== 'inc') r.from = f('tx-from').value; if (s.k !== 'exp') r.to = f('tx-to').value;
+      if (s.k === 'tr') { if (r.from === r.to) throw { show: 'Aynı hesaba transfer olmaz. Hesaplardan birini değiştir.' }; }
+      else { r.cat = pick(form, 'cat'); if (!r.cat) throw { show: 'Bir kategori seç.' }; r.who = pick(form, 'who') || ''; }
+      if (f('tx-n') && +f('tx-n').value > 1) r.n = +f('tx-n').value;
+      if (s.bill) { r.bill = s.bill; r.per = s.per; }
+      await put(path, r); if (!s.bill) month = C.ym(r.date); return edit ? 'Değişiklik kaydedildi' : s.done || 'Kaydedildi';
+    });
+    const f = $('form', sheet), keep = () => { const v = id => $('#' + id, f), a = C.parse(v('tx-amt').value); s = { ...s, amt: a === null ? 0 : a, date: v('tx-date').value, note: v('tx-note').value, who: pick(f, 'who') ?? s.who, cat: pick(f, 'cat') || s.cat, from: v('tx-from') ? v('tx-from').value : s.from, to: v('tx-to') ? v('tx-to').value : s.to, n: v('tx-n') ? +v('tx-n').value : 1 }; };
+    f.onchange = e => { const id = e.target.name || e.target.id; if (id === 'k') { keep(); s.k = e.target.value; s.cat = ''; s.from = ''; s.to = ''; draw(); $('[name=k]:checked', sheet).focus(); } else if (id === 'tx-from' && s.k === 'exp') { keep(); draw(); $('#tx-from', sheet).focus(); } };
+  };
+  if (p.k === 'adj') return show('Bakiye düzeltme', `<div class="body"><p>${dayName(p.date)} tarihinde ${esc(accName(p.from || p.to))} bakiyesi ${p.to ? '+' : '−'}${tl(p.amt)} düzeltildi.</p><button class="btn bad wide" data-a="deltx" data-v="${path}">Düzeltmeyi sil</button></div>`);
+  draw(); if (!edit && !s.amt) $('#tx-amt', sheet).focus();
+}
+function payBill(id, per) {
+  const b = D.bills.find(x => x.id === id), i = C.items([b], D.txs, per, per)[0]; if (!i || i.paid) return;
+  txForm({ k: b.k, amt: i.amt, cat: b.cat, [b.k === 'inc' ? 'to' : 'from']: b.acc, who: b.who || '', note: b.name, bill: id, per, fixed: 'b_' + id + '_' + per, title: b.name + ', ' + MON[+per.slice(5) - 1], done: b.k === 'inc' ? 'Gelir işlendi' : 'Ödeme işlendi' });
+}
+function payCard(id) {
+  const cs = live(D.cards).map(c => ({ c, s: C.card(c, D.txs, today()) })), x = id ? cs.find(y => y.c.id === id) : cs.sort((a, b) => b.s.due - a.s.due)[0];
+  if (!x) return cardForm();
+  const b = live(D.accs).find(a => a.type === 'bank');
+  txForm({ k: 'tr', amt: x.s.due || Math.max(0, x.s.total), from: b ? b.id : '', to: x.c.id, title: 'Kart ödemesi', done: 'Kart ödemesi işlendi' });
+}
+function quick(type, title) {
+  const o = C.outlook(logical(), today()), a = live(D.accs).find(x => x.type === type), b = live(D.accs).find(x => x.type === 'bank');
+  if (type !== 'bank' && !a) { accForm({ type }); return toast(TYPES[type][0] + ' ekle, sonra aktar.'); }
+  txForm({ k: 'tr', from: b ? b.id : '', to: type === 'bank' ? '' : a.id, title, amt: type === 'save' && b ? Math.max(0, Math.min(o.bank - o.exp - o.due, C.balance(b, D.txs, today()))) : 0 }); // henüz yatmayan gelir önerilmez
+}
+const used = id => D.txs.some(t => t.from === id || t.to === id) || D.bills.some(b => b.acc === id);
+const archBtn = a => a._p ? used(a.id) ? ['arch', a._p, a.arch ? 'Yeniden kullanıma aç' : 'Arşivle'] : ['delacc', a._p, 'Sil'] : null;
+function accForm(a) {
+  const path = a._p || newPath('acc');
+  show(a._p ? 'Hesabı düzenle' : TYPES[a.type][0] + ' ekle', `<form>${a._p ? '' : F.seg('type', [['bank', 'Banka'], ['save', 'Birikim'], ['cash', 'Nakit']], a.type)}${F.text('a-name', 'Ad', a.name, 'Örneğin Maaş hesabı', 40)}${a._p ? '' : F.amt('a-open', 'Bugünkü bakiye (TL)', 0, true, 'Bundan sonraki kayıtlar bu bakiyenin üstüne işlenir.') + negBox(false)}${F.amt('a-goal', 'Birikim hedefi (TL)', a.goal, false, 'Birikim hesapları için, isteğe bağlı.')}${F.end('Kaydet', archBtn(a))}</form>`, async (f, form) => {
+    const type = a._p ? a.type : pick(form, 'type');
+    await put(path, { ...a, t: 'acc', type, name: needName(f('a-name')), open: a._p ? a.open : Math.abs(need(f('a-open'), true, true)) * (f('neg').checked ? -1 : 1), goal: type === 'save' ? need(f('a-goal'), true) : 0 }); return 'Hesap kaydedildi';
+  });
+  const g = $('#a-goal', sheet).closest('label'), sync = () => { g.hidden = (a._p ? a.type : pick(sheet, 'type')) !== 'save'; g.style.display = g.hidden ? 'none' : ''; }; $('form', sheet).onchange = sync; sync();
+}
+function cardForm(c = {}) {
+  const path = c._p || newPath('card'), days = Array.from({ length: 31 }, (_, i) => [i + 1, i + 1]);
+  show(c._p ? 'Kartı düzenle' : 'Kredi kartı ekle', `<form>${F.text('c-name', 'Kartın adı', c.name, 'Banka ve kart adı, numara yazma', 40)}${F.seg('who', who3().slice(1).concat([['', 'Ortak']]), c.who ?? 'p1', 'Kimin')}
+  <div class="two">${F.sel('c-cut', 'Hesap kesim günü', days, c.cut || 15)}${F.sel('c-due', 'Son ödeme günü', days, c.due || 25)}</div>${F.amt('c-limit', 'Kart limiti (TL)', c.limit)}
+  ${c._p ? '' : F.amt('c-stmt', 'Son ekstrenin ödenmemiş kısmı (TL)', 0, false, 'Kesilmiş ama henüz ödemediğin tutar.') + F.amt('c-rest', 'Dönem içi harcamalar (TL)', 0, false, 'Bir sonraki ekstrede ödeyeceğin tutar. İleriki aylara kalan taksitlerini, bitiş ayı olan ve bu karta bağlı bir düzenli kayıt olarak ekle.')}${F.end('Kaydet', archBtn(c))}</form>`, async (f, form) => {
+    const cut = +f('c-cut').value, due = +f('c-due').value; if (cut === due) throw { show: 'Kesim günü ile son ödeme günü aynı olamaz.' };
+    await put(path, { ...c, t: 'card', name: needName(f('c-name')), who: pick(form, 'who') || '', cut, due, limit: need(f('c-limit'), true), ...(c._p ? {} : { openStmt: need(f('c-stmt'), true), openRest: need(f('c-rest'), true), openDate: today() }) }); return 'Kart kaydedildi';
+  });
+}
+function detail(a) {
+  const isC = !!a.cut, t = today(), l = D.txs.filter(x => x.from === a.id || x.to === a.id), s = isC && C.card(a, D.txs, t);
+  const kv = (k, v) => `<div class="head"><span>${k}</span><b>${v}</b></div>`;
+  show(a.name, `<div class="body">${isC ? `<div>${kv('Ödenecek ekstre', tl(s.due))}${s.due ? kv('Son ödeme', dayName(s.dueDate)) : ''}${kv('Dönem içi harcama', tl(s.period))}${kv('Sonraki kesim', dayName(s.cutDate))}${kv('Gelecek taksitler', tl(s.later))}${kv('Toplam borç', tl(s.total))}${s.left === null ? '' : kv('Kullanılabilir limit', tl(s.left))}</div>` : `<div style="font-size:36px;font-weight:800;letter-spacing:-.02em">${tl(C.balance(a, D.txs, t))}</div>`}
+  <div class="two">${isC ? `<button class="btn em" data-a="paycard" data-v="${a.id}">Ödeme yap</button>` : `<button class="btn em" data-a="fix" data-v="${a.id}">Bakiyeyi düzelt</button>`}<button class="btn soft" data-a="${isC ? 'editcard' : 'editacc'}" data-v="${a.id}">Düzenle</button></div>${isC ? `<button class="link" data-a="fix" data-v="${a.id}">Bankadaki borçla uyuşmuyor mu? Düzelt</button>` : ''}
+  <div><h2>Son hareketler</h2>${l.slice(0, 30).map(txRow).join('') || '<p class="empty">Henüz hareket yok.</p>'}</div></div>`);
+}
+function fixForm(a) {
+  const isC = !!a.cut, now = () => isC ? C.card(a, D.txs, today()).total : C.balance(a, D.txs, today()), path = newPath('tx');
+  show(isC ? 'Kart borcunu düzelt' : 'Bakiyeyi düzelt', `<form>${F.amt('fx', isC ? 'Bankada görünen toplam borç (TL)' : 'Gerçek bakiye (TL)', isC ? now() : Math.abs(now()), true, 'Aradaki fark düzeltme olarak işlenir, gelir ya da gider sayılmaz.')}${isC ? '' : negBox(now() < 0)}${F.end('Düzelt')}</form>`, async f => {
+    const v = need(f('fx'), true, true), d = isC ? now() - v : Math.abs(v) * (f('neg').checked ? -1 : 1) - now(); if (!d) return 'Bakiye zaten doğru';
+    await put(path, { t: 'tx', k: 'adj', amt: Math.abs(d), [d > 0 ? 'to' : 'from']: a.id, date: today(), at: Date.now(), note: '' }); return 'Düzeltildi';
+  });
+}
+function billForm(b) {
+  const path = b._p || newPath('bill'); let k = b.k;
+  const draw = v => {
+    show(b._p ? 'Düzenli kaydı düzenle' : 'Düzenli kayıt ekle', `<form>${b._p ? '' : F.seg('k', [['exp', 'Ödeme'], ['inc', 'Gelir']], k)}${F.text('b-name', 'Ad', v.name, k === 'inc' ? 'Örneğin Maaşım' : 'Örneğin Elektrik', 40)}
+    ${F.amt('b-amt', 'Tutar (TL)', v.amt, false, 'Her ay değişiyorsa boş bırak; son ödenen tutar tahmin olarak kullanılır.')}
+    <div class="two">${F.date('b-start', v._p ? 'İlk tarih' : 'Sıradaki tarih', v.start || today())}${F.sel('b-every', 'Ne sıklıkta', Object.entries(EVERY), v.every || 1)}</div>
+    ${F.sel('b-acc', k === 'inc' ? 'Yattığı hesap' : 'Ödendiği hesap', [...live(D.accs), ...(k === 'exp' ? live(D.cards) : [])].map(a => [a.id, a.name]), v.acc)}
+    ${F.chips('cat', k === 'inc' ? INC : expCats(), v.cat || (k === 'inc' ? 'maas' : 'fatura'), 'Kategori')}${F.seg('who', who3(), v.who || '', 'Kimin')}
+    <label class="f">Bittiği ay<input id="b-end" type="month" min="2020-01" max="2099-12" value="${v.end || ''}"><small>Kredi ve taksit gibi sonu olanlar için, isteğe bağlı.</small></label>
+    ${F.end('Kaydet', b._p ? D.txs.some(t => t.bill === b.id) ? ['arch', b._p, b.arch ? 'Yeniden başlat' : 'Durdur'] : ['delacc', b._p, 'Sil'] : null)}</form>`, async (f, form) => {
+      const start = needDate(f('b-start')), end = f('b-end').value; if (end && (!/^20\d\d-\d\d$/.test(end) || end < C.ym(start))) throw { show: 'Bitiş ayı başlangıçtan önce olamaz.' };
+      if (C.diffM(C.ym(start), C.ym(today())) > 24) throw { show: 'Başlangıç en fazla iki yıl geride olabilir.' };
+      await put(path, { ...b, t: 'bill', k, name: needName(f('b-name')), amt: need(f('b-amt'), true), start, end, every: +f('b-every').value, acc: f('b-acc').value, cat: pick(form, 'cat'), who: pick(form, 'who') || '' }); return 'Düzenli kayıt eklendi'.replace('eklendi', b._p ? 'güncellendi' : 'eklendi');
+    });
+    $('form', sheet).onchange = e => { if (e.target.name === 'k') { k = e.target.value; draw({ name: $('#b-name', sheet).value, amt: C.parse($('#b-amt', sheet).value) || 0, start: $('#b-start', sheet).value }); } };
+  };
+  if (!live(D.accs).length) { accForm({ type: 'bank' }); return toast('Önce ödemelerin yapıldığı hesabı ekle.'); }
+  draw(b);
+}
+const saveCfg = c => put('vault/cfg', { t: 'cfg', ...D.cfg, ...c });
+function budgetForm() {
+  const cs = Object.entries(expCats());
+  show('Aylık limitler', `<form><p class="mut">Boş bıraktığın kategoride limit olmaz.</p>${cs.map(([k, [n]]) => F.amt('bud-' + k, esc(n), D.cfg.bud[k])).join('')}${F.end('Limitleri kaydet')}</form>`, async f => {
+    const bud = {}; for (const [k] of cs) { const v = need(f('bud-' + k), true); if (v) bud[k] = v; } await saveCfg({ bud }); return 'Limitler kaydedildi';
+  });
+}
+const namesForm = () => show('İsimler', `<form>${F.text('p1', 'Sen', D.cfg.p1, '', 20)}${F.text('p2', 'Eşin', D.cfg.p2, '', 20)}${F.end('Kaydet')}</form>`, async f => { await saveCfg({ p1: needName(f('p1')), p2: needName(f('p2')) }); return 'İsimler kaydedildi'; });
+function catsForm() {
+  const c = D.cfg.cats, l = Object.entries(c);
+  show('Kendi kategorilerim', `<form>${l.map(([k, n]) => F.text('cat-' + k, 'Kategori', n, '', 24)).join('')}${F.text('cat-new', 'Yeni kategori', '', 'Örneğin Evcil hayvan', 24)}${F.end('Kaydet')}</form>`, async f => {
+    const o = {}; for (const [k] of l) o[k] = needName(f('cat-' + k)); const n = f('cat-new').value.trim(); if (n) o['c' + C.uid().slice(0, 8)] = n; await saveCfg({ cats: o }); return 'Kategoriler kaydedildi';
+  });
+}
+function pwForm() {
+  show('Parolayı değiştir', `<form>${pwF('pw-o', 'Şimdiki parola', 'current-password')}${pwF('pw-a', 'Yeni parola (en az 10 karakter)', 'new-password')}${pwF('pw-b', 'Yeni parola, bir daha', 'new-password')}${F.end('Parolayı değiştir')}</form>`, async f => {
+    const p = f('pw-a').value, w = weak(p); if (w) throw { show: w }; if (p !== f('pw-b').value) throw { show: 'İki yeni parola aynı değil.' };
+    const s = await retry(() => db.doc('vault/meta').get()); if (!s.exists || s.metadata.fromCache) throw { code: 'late' };
+    let r; try { r = await C.rekey(s.data(), f('pw-o').value, false, p, true); } catch { throw { show: 'Şimdiki parola yanlış.' }; }
+    await retry(() => db.doc('vault/meta').set(r.meta)); meta = r.meta;
+    show('Yeni kurtarma kodun', `<div class="body"><p>Eski kod artık çalışmaz. Bunu güvenli bir yere kaydet, bir daha gösterilmez.</p><div class="code" id="code">${esc(r.code)}</div><button class="btn soft wide" data-a="copycode">Kodu kopyala</button><button class="btn em wide" data-a="close">Kaydettim</button></div>`); return false;
+  });
+}
+async function saveFile(name, data, type) {
+  const file = new File([data], name, { type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
+  const u = URL.createObjectURL(file), l = document.createElement('a'); l.href = u; l.download = name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); return true;
+}
+async function backup() {
+  const docs = {}; for (const n in seen) for (const [id, x] of seen[n]) docs[n + '/' + id] = { v: 1, iv: x.iv, ct: x.ct };
+  if (await saveFile(`hane-kasasi-yedek-${today()}.json`, JSON.stringify({ app: 'hane-kasasi', v: 1, meta, docs }), 'application/json')) { store.set('backup', String(Date.now())); render(); toast('Yedek hazırlandı'); }
+}
+function csv() {
+  // Excel'in formül sanacağı metinler tırnakla etkisizleştirilir
+  const q = s => '"' + String(s ?? '').replace(/^(?=[\s]*[=+\-@\t\r])/, "'").replace(/"/g, '""') + '"', K = { exp: 'Gider', inc: 'Gelir', tr: 'Transfer', adj: 'Düzeltme' };
+  saveFile(`hane-kasasi-${today()}.csv`, '\ufeff' + ['Tarih;Tür;Tutar;Kategori;Nereden;Nereye;Taksit;Kimin;Not', ...D.txs.map(t => [t.date, K[t.k], (t.amt / 100).toFixed(2).replace('.', ','), q(t.cat ? cat(t.cat, t.k)[0] : ''), q(t.from ? accName(t.from) : ''), q(t.to ? accName(t.to) : ''), t.n || 1, q(whoName(t.who)), q(t.note)].join(';'))].join('\r\n'), 'text/csv');
+}
+const okPath = p => /^(vault|t20\d\d)\/[A-Za-z0-9_-]{1,80}$/.test(p) && p !== 'vault/meta';
+async function readBackup(file) {
+  if (!file || file.size > 6e7) throw { show: 'Yedek dosyasını seç.' };
+  try { const j = JSON.parse(await file.text()); if (j.app !== 'hane-kasasi' || !j.meta || !j.docs || typeof j.docs !== 'object') throw 0; return j; } catch { throw { show: 'Bu dosya bir Hane kasası yedeği değil.' }; }
+}
+function restoreForm() {
+  show('Yedekten geri yükle', `<form><p class="mut">Yalnızca kasada olmayan kayıtlar eklenir, var olanlar değişmez. Yedekten sonra sildiklerin geri gelir.</p><label class="f">Yedek dosyası<input id="rs-file" type="file" accept=".json,application/json" style="padding-top:11px" required></label>${pwF('pw-r', 'Yedeği aldığın zamanki parola', 'off')}${F.end('Geri yükle')}</form>`, async (f, form) => {
+    let k; const j = await readBackup(f('rs-file').files[0]);
+    try { k = await C.openVault(j.meta, f('pw-r').value); } catch { throw { show: 'Yedeğin parolası yanlış.' }; }
+    const todo = Object.entries(j.docs).filter(([p]) => okPath(p) && !(seen[p.split('/')[0]] || new Map()).has(p.split('/')[1]));
+    let n = 0; const b = $('button.main', form);
+    for (const [p, d] of todo) { let r; try { r = await C.dec(k, d, p); } catch { throw { show: `Yedekte bozuk bir kayıt var. ${n} kayıt eklendi, kalanı eklenmedi.` }; } await put(p, r); b.textContent = `${++n} / ${todo.length}`; }
+    return n ? n + ' kayıt geri yüklendi' : 'Eksik kayıt yok';
+  });
+}
+
+// ---------- dokunuşlar ----------
+const all = () => [...D.accs, ...D.cards, ...D.bills];
+const byP = p => all().find(a => a._p === p);
+async function sure(b, fn) { // ikinci dokunuş onaydır
+  if (!b.dataset.ok) { b.dataset.ok = 1; b.dataset.l = b.textContent; b.textContent = 'Emin misin? Onaylamak için dokun'; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.ok; b.textContent = b.dataset.l; } }, 4000); return; }
+  b.disabled = true; try { await fn(); sheet.close(); } catch (e) { b.disabled = false; toast(errText(e)); }
+}
+const A = {
+  boot, recover: recoverView, tolock: () => lockView(), lock, close: () => sheet.close(),
+  copycode: async () => { try { await navigator.clipboard.writeText($('#code').textContent); toast('Kod kopyalandı'); } catch { toast('Kopyalanamadı. Koda basılı tutup kopyala.'); } },
+  tab: v => { if (tab === v) { $('main', app).scrollTo({ top: 0, behavior: 'smooth' }); return; } tab = v; month = C.ym(today()); sel = wk = ''; render(); }, hide: () => { hide = !hide; store.set('hide', hide ? '1' : '0'); render(); }, nosetup: () => { store.set('nosetup', '1'); render(); },
+  mon: v => { month = C.addM(month, +v); render(); }, gomon: v => { month = v; render(); },
+  tx: () => txForm(), edittx: v => D.txBy[v] && txForm(D.txBy[v]), paybill: (v, b) => payBill(v, b.dataset.m), paycard: v => payCard(v), qcard: () => payCard(), qcash: () => quick('cash', 'Nakit çek'), tosave: () => quick('save', 'Birikime aktar'), qmove: () => quick('bank', 'Transfer'),
+  kind: v => { kind = v; render(); }, rep: v => { rep = v; render(); }, week: v => { wk = v; sel = ''; render(); }, day: v => { sel = sel === v ? '' : v; wk = v; render(); },
+  newacc: v => accForm({ type: v || 'bank' }), newcard: () => cardForm(), newbill: v => billForm({ k: v }), acc: v => detail(D.byId[v]), card: v => detail(D.byId[v]), editacc: v => accForm(D.byId[v]), editcard: v => cardForm(D.byId[v]), fix: v => fixForm(D.byId[v]), bill: v => billForm(D.bills.find(b => b.id === v)),
+  settings: () => { tab = 'profil'; render(); }, welcome, setup: setupView, newphone: newPhoneView, names: namesForm, cats: catsForm, budgets: budgetForm, chpw: pwForm, backup, csv, restore: restoreForm,
+  deltx: (v, b) => sure(b, async () => { const t = D.txBy[v]; await drop(v); toast('Kayıt silindi', () => put(v, t)); }),
+  delacc: (v, b) => sure(b, async () => { const a = byP(v); await drop(v); toast('Silindi', () => put(v, a)); }),
+  arch: (v, b) => { const a = byP(v); if (!a.arch && a.t !== 'bill' && (a.cut ? C.card(a, D.txs, today()).total : C.balance(a, D.txs, today()))) return toast('Önce bakiyeyi ya da borcu sıfırla.'); if (!a.arch && a.t !== 'bill' && live(D.bills).some(x => x.acc === a.id)) return toast('Bu hesaba bağlı düzenli kayıtlar var. Önce onları taşı.'); return sure(b, async () => { await put(v, { ...a, arch: !a.arch }); toast('Kaydedildi'); }); },
+  skip: (v, b) => sure(b, async () => { const [id, m] = v.split('|'), x = D.bills.find(y => y.id === id); await put(x._p, { ...x, skip: [...(x.skip || []), m] }); toast('Bu dönem atlandı'); }),
+  unskip: async (v, b) => { const x = D.bills.find(y => y.id === v); b.disabled = true; try { await put(x._p, { ...x, skip: x.skip.filter(m => m !== b.dataset.m) }); } catch (e) { b.disabled = false; toast(errText(e)); } }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && Object.hasOwn(A, b.dataset.a)) A[b.dataset.a](b.dataset.v, b); });
+app.addEventListener('input', e => { if (e.target.id === 'q') { flt.q = e.target.value; $('#txlist').innerHTML = txList(); } });
+// ---------- iPhone hareketleri ----------
+{ // Sayfada: ay/hafta için yana kaydır, alt sayfadan dönmek için sol kenardan çek
+  let g = null; const SUB = ['hareket', 'birikim', 'profil'];
+  app.addEventListener('touchstart', e => { const t = e.touches[0]; g = e.touches.length > 1 || !D || e.target.closest('.wal,.pills,input,select') ? null : { x: t.clientX, y: t.clientY, at: Date.now(), week: !!e.target.closest('.weekc') }; }, { passive: true });
+  app.addEventListener('touchcancel', () => { g = null; });
+  app.addEventListener('touchend', e => {
+    if (!g) return; const s = g, t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y; g = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy) || Date.now() - s.at > 700) return;
+    const next = dx < 0 ? 1 : -1;
+    if (dx > 0 && s.x < 30) { if (SUB.includes(tab)) A.tab('ozet'); return; }
+    if (tab === 'odeme' && s.week) A.week(C.addD(wk || today(), 7 * next)); else if ((tab === 'rapor' || tab === 'hareket') && !flt.q) A.mon(next);
+  }, { passive: true });
+}
+{ // Açılan pencereyi aşağı çekerek kapat; içine yazıldıysa yalnızca başlıktan
+  let g = null, dirty = false;
+  const reset = () => { sheet.style.transition = 'transform .2s'; sheet.style.transform = ''; };
+  sheet.addEventListener('input', () => { dirty = true; }); sheet.addEventListener('close', () => { dirty = false; sheet.style.transform = sheet.style.transition = ''; });
+  sheet.addEventListener('touchstart', e => { const t = e.touches[0], head = e.target.closest('#sheet>.head'); g = e.touches.length > 1 || (!head && (dirty || sheet.scrollTop > 0 || e.target.closest('input,select'))) ? null : { x: t.clientX, y: t.clientY, at: Date.now(), on: false }; }, { passive: true });
+  sheet.addEventListener('touchmove', e => {
+    if (!g) return; const t = e.touches[0], dy = t.clientY - g.y;
+    if (!g.on) { if (Math.abs(dy) < 8 && Math.abs(t.clientX - g.x) < 8) return; if (dy <= 0 || Math.abs(t.clientX - g.x) > dy) { g = null; return; } g.on = true; }
+    if (e.cancelable) e.preventDefault(); sheet.style.transition = 'none'; sheet.style.transform = `translateY(${Math.max(0, dy)}px)`;
+  }, { passive: false });
+  const end = e => { if (!g) return; const s = g; g = null; if (!s.on) return; const dy = e.changedTouches[0].clientY - s.y; if (e.type === 'touchend' && (dy > 130 || (dy > 50 && dy / (Date.now() - s.at) > .6))) { sheet.style.transition = 'transform .18s'; sheet.style.transform = 'translateY(100%)'; setTimeout(() => sheet.close(), 170); } else reset(); };
+  sheet.addEventListener('touchend', end); sheet.addEventListener('touchcancel', end);
+}
+if (globalThis.visualViewport) { // klavye açılınca pencerenin altına onun kadar yer bırak
+  const kb = () => document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - visualViewport.height * visualViewport.scale)) + 'px');
+  visualViewport.addEventListener('resize', kb); kb();
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+boot();
+}
