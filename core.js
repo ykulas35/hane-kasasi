@@ -1,4 +1,4 @@
-/* Hane kasası: para hesapları ve şifreleme. Tutarlar her yerde tam sayı kuruştur. */
+/* Cepçe: para hesapları ve şifreleme. Tutarlar her yerde tam sayı kuruştur. */
 (function (root) {
   // ---------- tarih: 'YYYY-AA-GG' ve 'YYYY-AA' metinleri ----------
   const p2 = n => String(n).padStart(2, '0');
@@ -212,14 +212,14 @@
   function flows(txs) {
     const out = [];
     for (const t of txs) if (t.k === 'exp' || t.k === 'inc')
-      split(t.amt, t.n || 1).forEach((a, i) => out.push({ ym: addM(ym(t.date), i), k: t.k, amt: a, cat: t.cat, who: t.who || '' }));
+      split(t.amt, t.n || 1).forEach((a, i) => out.push({ ym: addM(ym(t.date), i), k: t.k, amt: a, cat: t.cat, who: t.who || '', from: t.from || '' }));
     return out;
   }
   function month(fl, m) {
-    const r = { inc: 0, exp: 0, cat: {}, who: {} };
+    const r = { inc: 0, exp: 0, cat: {}, who: {}, src: {} };
     for (const f of fl) if (f.ym === m) {
       r[f.k] += f.amt;
-      if (f.k === 'exp') { r.cat[f.cat] = (r.cat[f.cat] || 0) + f.amt; r.who[f.who] = (r.who[f.who] || 0) + f.amt; }
+      if (f.k === 'exp') { r.cat[f.cat] = (r.cat[f.cat] || 0) + f.amt; r.who[f.who] = (r.who[f.who] || 0) + f.amt; r.src[f.from] = (r.src[f.from] || 0) + f.amt; }
     }
     return r;
   }

@@ -1,4 +1,4 @@
-/* Hane kasası: arayüz ve kayıt katmanı. Hesap ve şifreleme core.js içindedir. */
+/* Cepçe: arayüz ve kayıt katmanı. Hesap ve şifreleme core.js içindedir. */
 {
 const C = globalThis.Core, $ = (s, r = document) => r.querySelector(s);
 const app = $('#app'), sheet = $('#sheet'), toastEl = $('#toast');
@@ -9,7 +9,7 @@ const store = { get(k) { try { return localStorage.getItem('hk-' + k); } catch {
 // ---------- sabitler ----------
 const I = {
   calc: 'M6 3h12v18H6zM9 7h6M9.500 12h.01M14.500 12h.01M9.500 16.500h.01M14.500 16.500h.01',
-  cart: 'M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01', bolt: 'M13 2 5 13h6l-1 9 8-11h-6z', home: 'M3 11 12 4l9 7v9H3zM10 20v-6h4v6', car: 'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2', fork: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4', heart: 'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', shirt: 'M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z', sofa: 'M5 12V7h14v5M3 11h3v4h12v-4h3v7H3z', book: 'M4 5h7a1 1 0 0 1 1 1 1 1 0 0 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v13', kid: 'M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 11h14M12 11v5M12 16l-4 6M12 16l4 6', play: 'M4 5h16v12H4zM10 8v6l5-3zM8 21h8', plane: 'M3 12 21 4l-6 17-3-7z', shield: 'M12 3 5 6v6c0 5 7 9 7 9s7-4 7-9V6z', gift: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S7 7 7 4.500s4-2 5 2.500c1-4.5 5-4.5 5-2.500S12 7 12 7z', bank: 'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18', fee: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', dots: 'M5 12h.01M12 12h.01M19 12h.01', wage: 'M3 7h18v12H3zM8 7V4h8v3M3 12h18', plus: 'M12 5v14M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', back: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 8', cash: 'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 12h.01M19 12h.01', card: 'M2 5h20v14H2zM2 10h20M6 15h4', save: 'M12 3a9 4 0 1 0 0 8 9 4 0 1 0 0-8zM3 7v10c0 2 4 4 9 4s9-2 9-4V7M3 12c0 2 4 4 9 4s9-2 9-4', swap: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', cal: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', chart: 'M5 20V11M12 20V4M19 20v-6', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', off: 'M4 4l16 16M9.5 5.300A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.600M6 7.500A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4-.9', x: 'M6 6l12 12M18 6 6 18', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', ok: 'M4 12l5 5L20 6', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', tag: 'M4 4h8l8 8-8 8-8-8zM8 8h.01'
+  cart: 'M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01', bolt: 'M13 2 5 13h6l-1 9 8-11h-6z', home: 'M3 11 12 4l9 7v9H3zM10 20v-6h4v6', car: 'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2', fork: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4', heart: 'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', shirt: 'M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z', sofa: 'M5 12V7h14v5M3 11h3v4h12v-4h3v7H3z', book: 'M4 5h7a1 1 0 0 1 1 1 1 1 0 0 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v13', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500a7.500 7.500 0 0 1 15 0', kid: 'M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 11h14M12 11v5M12 16l-4 6M12 16l4 6', play: 'M4 5h16v12H4zM10 8v6l5-3zM8 21h8', plane: 'M3 12 21 4l-6 17-3-7z', shield: 'M12 3 5 6v6c0 5 7 9 7 9s7-4 7-9V6z', gift: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S7 7 7 4.500s4-2 5 2.500c1-4.5 5-4.5 5-2.500S12 7 12 7z', bank: 'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18', fee: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', dots: 'M5 12h.01M12 12h.01M19 12h.01', wage: 'M3 7h18v12H3zM8 7V4h8v3M3 12h18', plus: 'M12 5v14M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', back: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 8', cash: 'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 12h.01M19 12h.01', card: 'M2 5h20v14H2zM2 10h20M6 15h4', save: 'M12 3a9 4 0 1 0 0 8 9 4 0 1 0 0-8zM3 7v10c0 2 4 4 9 4s9-2 9-4V7M3 12c0 2 4 4 9 4s9-2 9-4', swap: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', cal: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', chart: 'M5 20V11M12 20V4M19 20v-6', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', off: 'M4 4l16 16M9.5 5.300A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.600M6 7.500A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4-.9', x: 'M6 6l12 12M18 6 6 18', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', ok: 'M4 12l5 5L20 6', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', tag: 'M4 4h8l8 8-8 8-8-8zM8 8h.01'
 };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n] || I.tag}"/></svg>`;
 const EXP = { market: ['Market', 'cart'], fatura: ['Fatura', 'bolt'], ev: ['Kira, aidat', 'home'], ulasim: ['Ulaşım, yakıt', 'car'], yemek: ['Yeme içme', 'fork'], saglik: ['Sağlık', 'heart'], giyim: ['Giyim', 'shirt'], esya: ['Ev eşyası', 'sofa'], egitim: ['Eğitim', 'book'], cocuk: ['Çocuk', 'kid'], eglence: ['Eğlence, abonelik', 'play'], tatil: ['Tatil', 'plane'], sigorta: ['Sigorta, vergi', 'shield'], hediye: ['Hediye', 'gift'], kredi: ['Kredi taksiti', 'bank'], masraf: ['Banka masrafı', 'fee'], diger: ['Diğer', 'dots'] };
@@ -98,14 +98,14 @@ function derive() {
   const all = Object.values(cols).flatMap(c => c.recs); bad = Object.values(cols).reduce((s, c) => s + c.fail, 0);
   const of = t => all.filter(r => r.t === t), byName = (a, b) => a.name.localeCompare(b.name, 'tr');
   const cfg = all.find(r => r.id === 'cfg') || {}, ord = { bank: 0, save: 1, cash: 2 };
-  D = { cfg: { p1: cfg.p1 || 'Ben', p2: cfg.p2 || 'Eşim', cats: cfg.cats || {}, bud: cfg.bud || {} }, accs: of('acc').sort((a, b) => ord[a.type] - ord[b.type] || byName(a, b)), cards: of('card').sort(byName), bills: of('bill').sort(byName), txs: of('tx').sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0)) };
+  D = { cfg: { p1: cfg.p1 && cfg.p1 !== 'Ben' ? cfg.p1 : '', p2: cfg.p2 || '', photo: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(cfg.photo) ? cfg.photo : '', cats: cfg.cats || {}, bud: cfg.bud || {} }, accs: of('acc').sort((a, b) => ord[a.type] - ord[b.type] || byName(a, b)), cards: of('card').sort(byName), bills: of('bill').sort(byName), txs: of('tx').sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0)) };
   D.trash = of('trash'); D.byId = {}; [...D.accs, ...D.cards].forEach(a => D.byId[a.id] = a);
   D.txBy = {}; D.txs.forEach(t => D.txBy[t._p] = t);
 }
 const cat = (id, k) => (k === 'inc' ? INC : EXP)[id] || (D.cfg.cats[id] ? [D.cfg.cats[id], 'tag'] : ['Diğer', 'dots']);
 const expCats = () => ({ ...EXP, ...Object.fromEntries(Object.entries(D.cfg.cats).map(([k, v]) => [k, [v, 'tag']])) });
 const accName = id => D.byId[id] ? D.byId[id].name : 'Silinmiş hesap';
-const whoName = w => w === 'p1' ? D.cfg.p1 : w === 'p2' ? D.cfg.p2 : 'Ortak';
+const avIn = () => D.cfg.photo ? `<img src="${D.cfg.photo}" alt="">` : D.cfg.p1 ? esc([...D.cfg.p1][0].toLocaleUpperCase('tr')) : ico('me');
 const live = l => l.filter(a => !a.arch);
 
 // ---------- bildirim ----------
@@ -123,7 +123,7 @@ const gateMsg = m => { app.innerHTML = `<div class="gate"><h1>Bir sorun var</h1>
 const weak = p => p.length < 10 ? 'Parola en az 10 karakter olmalı.' : new Set(p).size < 5 ? 'Aynı karakterleri tekrar eden bir parola kolay bulunur.' : /^\d+$/.test(p) ? 'Yalnızca rakam yetmez; harf de ekle. Birkaç kelime yan yana iyi olur.' : '';
 const pwF = (id, l, ac) => `<label class="f">${l}<input id="${id}" type="password" autocomplete="${ac}" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>`;
 const rem = '<label class="chk"><input type="checkbox" id="rem"><span>Bu telefonda parola sorma (otomatik kilit kapanır)</span></label>';
-const inGate = html => { lastTab = ''; app.innerHTML = `<div class="gate"><div class="logo">${ico('save')}<span>Hane kasası</span></div>${html}</div>`; };
+const inGate = html => { lastTab = ''; app.innerHTML = `<div class="gate"><div class="logo"><img src="cepce-192.png" alt=""><span>Cepçe</span></div>${html}</div>`; };
 const userF = '<input class="vh" type="text" autocomplete="username" value="Hane kasası" tabindex="-1" aria-hidden="true" readonly>';
 function onGate(fn) {
   const f = $('form', app);
@@ -170,7 +170,7 @@ function lock() {
   if (sheet.open) sheet.close(); sheet.innerHTML = ''; hideToast(); lockView();
 }
 function installView() {
-  inGate(`<h1>Önce ana ekrana ekle</h1><p>Kayıtların güvenle saklanması ve tam ekran çalışması için uygulamayı ana ekrandan açman gerekiyor.</p><ol class="steps"><li>Safari’de <b>Paylaş</b> düğmesine dokun ${ico('share')}</li><li><b>Ana Ekrana Ekle</b>’yi seç</li><li>Ana ekrandaki <b>Hane kasası</b> simgesinden aç</li></ol><p class="sm">Bu sayfayı başka bir uygulamanın içinde açtıysan adresi kopyalayıp Safari’ye yapıştır.</p>`);
+  inGate(`<h1>Önce ana ekrana ekle</h1><p>Kayıtların güvenle saklanması ve tam ekran çalışması için uygulamayı ana ekrandan açman gerekiyor.</p><ol class="steps"><li>Safari’de <b>Paylaş</b> düğmesine dokun ${ico('share')}</li><li><b>Ana Ekrana Ekle</b>’yi seç</li><li>Ana ekrandaki <b>Cepçe</b> simgesinden aç</li></ol><p class="sm">Bu sayfayı başka bir uygulamanın içinde açtıysan adresi kopyalayıp Safari’ye yapıştır.</p>`);
 }
 function newPhoneView() {
   inGate(`<h1>Yedekten yükle</h1><p>Eski yedeğini seç. Parolan ve kurtarma kodun aynı kalır.</p><form>${userF}<label class="f">Yedek dosyası<input id="np-file" type="file" accept=".json,application/json" required></label>${pwF('pw-r', 'Yedeği aldığın zamanki parola', 'current-password')}<p class="err" role="alert"></p><button class="btn mint wide">Yedeği yükle</button><button type="button" class="link" data-a="welcome">Geri dön</button></form>`);
@@ -204,7 +204,7 @@ setInterval(() => mayLock(Date.now() - touched >= minutes() * 60000), 5000);
 // ---------- ekranlar ----------
 Object.assign(I, { bell: 'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4', warn: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v6M12 16h.01', find: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', goal: 'M5 21V4h12l-2 4 2 4H5', arrow: 'M4 12h15M13 6l6 6-6 6', share: 'M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11V15h7v-1A6 6 0 0 0 12 3z' });
 const TI = { market: 4, fatura: 0, ev: 5, ulasim: 2, yemek: 1, saglik: 5, giyim: 3, esya: 2, egitim: 0, cocuk: 1, eglence: 3, tatil: 2, sigorta: 4, hediye: 5, kredi: 0, masraf: 5, maas: 4, ek: 4, kira: 4 };
-const HEX = ['#17976a', '#5b59e8', '#f2a033', '#8f45d6', '#ef5468', '#a9b4c8'];
+const HEX = ['#17976a', '#5b59e8', '#f2a033', '#8f45d6', '#ef5468', '#bfaab2'];
 const bx = (i, t, c = '') => `<span class="bx t${t ?? 0} ${c}">${ico(i)}</span>`;
 let sel = '', wk = '', kind = '', rep = 'genel', ci = 0;
 function nav() {
@@ -261,7 +261,7 @@ const tile = (i, t, l, v, a, d = '') => `<button class="card" data-a="${a}" data
 const back = (t, r = '') => `<div class="head"><div class="bk"><button class="ic" data-a="tab" data-v="ozet" aria-label="Özete dön">${ico('prev')}</button><h1 style="font-size:21px">${t}</h1></div>${r}</div>`;
 const accRow = a => `<button class="row" data-a="acc" data-v="${a.id}">${bx(TYPES[a.type][1], { bank: 2, save: 4, cash: 1 }[a.type])}<span class="t"><b>${esc(a.name)}</b><small>${TYPES[a.type][0]}</small></span><span class="r">${tl(C.balance(a, D.txs, today()))}</span></button>`;
 function setupList() {
-  const h = t => live(D.accs).some(a => a.type === t), l = [['İsimleriniz', D.cfg.p1 !== 'Ben', 'names', '', 'kid'], ['Maaşların yattığı banka hesabı', h('bank'), 'newacc', 'bank', 'bank'], ['Birikim hesabı', h('save'), 'newacc', 'save', 'save'], ['Cüzdandaki nakit', h('cash'), 'newacc', 'cash', 'cash'], ['Kredi kartları', D.cards.length, 'newcard', '', 'card'], ['Maaşlar', D.bills.some(b => b.k === 'inc'), 'newbill', 'inc', 'wage'], ['Faturalar ve düzenli ödemeler', D.bills.some(b => b.k === 'exp'), 'newbill', 'exp', 'bolt']];
+  const h = t => live(D.accs).some(a => a.type === t), l = [['Adın ve profil resmin', D.cfg.p1, 'me', '', 'me'], ['Maaşların yattığı banka hesabı', h('bank'), 'newacc', 'bank', 'bank'], ['Birikim hesabı', h('save'), 'newacc', 'save', 'save'], ['Cüzdandaki nakit', h('cash'), 'newacc', 'cash', 'cash'], ['Kredi kartları', D.cards.length, 'newcard', '', 'card'], ['Maaşlar', D.bills.some(b => b.k === 'inc'), 'newbill', 'inc', 'wage'], ['Faturalar ve düzenli ödemeler', D.bills.some(b => b.k === 'exp'), 'newbill', 'exp', 'bolt']];
   if (l.every(x => x[1]) || store.get('nosetup') === '1') return '';
   return `<div class="sec"><div class="head"><h2>Kasanı kur</h2><button class="link" data-a="nosetup">Gizle</button></div><div class="card list">${l.map(([n, ok, a, v, i]) => `<button class="row" data-a="${a}" data-v="${v}">${bx(ok ? 'ok' : i, ok ? 4 : 0)}<span class="t"><b class="${ok ? 'mut' : ''}">${n}</b></span>${ok ? '' : ico('next')}</button>`).join('')}</div></div>`;
 }
@@ -329,7 +329,7 @@ function ozet() {
   const t = today(), m = C.ym(t), o = C.outlook(logical(), t), h = new Date().getHours(), hi = h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar';
   const its = C.items(live(D.bills), D.txs, m, m).filter(i => i.bill.k === 'exp' && !i.skip), cs = live(D.cards).map(c => C.card(c, D.txs, t).due), all = its.length + cs.length, done = its.filter(i => i.paid).length + cs.filter(d => !d).length;
   const next = dues(C.addM(m, 1)).filter(i => !i.bill || i.bill.k === 'exp'), late = next.filter(late1), act = (a, i, l, v = '') => `<button data-a="${a}" data-v="${v}"><span>${ico(i)}</span>${l}</button>`;
-  return `<div class="head"><div><p class="mut">${hi},</p><h1>${esc(D.cfg.p1)} ve ${esc(D.cfg.p2)}</h1></div><span style="display:flex;gap:4px"><button class="ic ${late.length ? 'dot' : ''}" data-a="tab" data-v="odeme" aria-label="${late.length} geciken ödeme">${ico('bell')}</button><button class="av" data-a="settings" aria-label="Profil ve ayarlar${backupAge() > 13 ? ', yedek zamanı geldi' : ''}" style="text-align:center">${esc(D.cfg.p1[0])}</button></span></div>
+  return `<div class="head"><div><p class="mut">${hi},</p><h1>${esc(D.cfg.p1 || 'Hoş geldin')}</h1></div><span style="display:flex;gap:4px"><button class="ic ${late.length ? 'dot' : ''}" data-a="tab" data-v="odeme" aria-label="${late.length} geciken ödeme">${ico('bell')}</button><button class="av" data-a="settings" aria-label="Profil ve ayarlar${backupAge() > 13 ? ', yedek zamanı geldi' : ''}" style="text-align:center">${avIn()}</button></span></div>
   <div class="bal"><div class="head"><span>Borçlar ödenince birikime kalan</span><button class="ic" style="margin:-6px -8px -6px 0" data-a="hide" aria-label="${hide ? 'Tutarları göster' : 'Tutarları gizle'}">${ico(hide ? 'off' : 'eye')}</button></div><span class="big">${tl(o.left)}</span><div class="meter"><i style="width:${all ? done / all * 100 : 0}%"></i></div><p>${all ? `Bu ayki ${all} ödemenin ${done} tanesi tamam` : 'Bu ay için henüz ödeme eklenmedi'}</p>
   <div class="acts">${act('tx', 'cart', 'Gider')}${act('qcash', 'cash', 'Nakit çek')}${act('qcard', 'card', 'Kart öde')}${act('tosave', 'save', 'Biriktir')}</div></div>
   ${backupAge() > 13 ? `<button class="tip old" data-a="backup">${bx('shield', 1)}<span class="t"><b>Yedek zamanı geldi</b><p>${backupText()} Dokun, Dosyalar’a kaydet.</p></span>${ico('next')}</button>` : ''}<div class="tiles" ${enabled('tiles') ? '' : 'hidden'}>${tile('bank', 2, 'Bankada', tl(o.bank), ...(live(D.accs).some(a => a.type === 'bank') ? ['acc', live(D.accs).find(a => a.type === 'bank').id] : ['newacc', 'bank']))}${tile('save', 4, 'Birikim', tl(live(D.accs).filter(a => a.type === 'save').reduce((s, a) => s + C.balance(a, D.txs, t), 0)), 'tab', 'birikim')}${tile('card', 0, 'Kart ekstreleri', tl(o.due), 'tab', 'kart')}${tile('wage', 3, 'Beklenen gelir', tl(o.inc), 'tab', 'odeme')}</div>
@@ -358,7 +358,7 @@ function cardInfo() {
 }
 function kartlar() {
   const cs = live(D.cards); if (ci >= cs.length) ci = 0;
-  return `<div class="navy">${back('Kartlarım', `<button class="ic" data-a="newcard" aria-label="Kart ekle">${ico('plus')}</button>`)}<div class="wal">${cs.map((c, j) => `<div class="cc c${j % 3}"><div class="head"><b>${esc(c.name)}</b><span class="chip"></span></div><div><span class="sm" style="opacity:.85">Toplam borç</span><b class="big">${tl(C.card(c, D.txs, today()).total)}</b></div><div class="head sm"><span>${esc(whoName(c.who))}</span><span>${c.limit ? 'Limit ' + tl(c.limit) : ''}</span></div></div>`).join('') || '<p style="padding:20px 0 40px">Henüz kart yok.</p>'}</div><div class="dots">${cs.length > 1 ? cs.map((_, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('') : ''}</div></div><div id="cinfo">${cardInfo()}</div>`;
+  return `<div class="navy">${back('Kartlarım', `<button class="ic" data-a="newcard" aria-label="Kart ekle">${ico('plus')}</button>`)}<div class="wal">${cs.map((c, j) => `<div class="cc c${j % 3}"><div class="head"><b>${esc(c.name)}</b><span class="chip"></span></div><div><span class="sm" style="opacity:.85">Toplam borç</span><b class="big">${tl(C.card(c, D.txs, today()).total)}</b></div><div class="head sm"><span>Kesim ayın ${c.cut}. günü</span><span>${c.limit ? 'Limit ' + tl(c.limit) : ''}</span></div></div>`).join('') || '<p style="padding:20px 0 40px">Henüz kart yok.</p>'}</div><div class="dots">${cs.length > 1 ? cs.map((_, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('') : ''}</div></div><div id="cinfo">${cardInfo()}</div>`;
 }
 const evRow = i => `<div class="ev"><span><b>${C.day(i.date)}</b>${MON[+i.date.slice(5, 7) - 1].slice(0, 3)}</span><div class="evb t${late1(i) ? 5 : i.bill && i.bill.k === 'inc' ? 4 : iTint(i) === 5 ? 1 : iTint(i)}"><button class="t" ${openAt(i)}><b>${esc(iName(i))}</b><small>${i.paid ? 'Tamamlandı, ' : i.skip ? 'Atlandı, ' : late1(i) ? `<span class="badc">${rel(i.date)}</span>, ` : ''}${i.amt ? (i.guess && !i.card ? 'yaklaşık ' : '') + tl(i.amt) : 'Tutar belli değil'}</small></button>${ico('next')}${payBtn(i)}</div></div>`;
 let calM = store.get('cal') === 'ay', calF = '';
@@ -389,18 +389,18 @@ const axis = v => v < 1e6 ? NF0.format(Math.round(v / 100)) : (v < 1e7 ? (v / 1e
 function line(six) {
   if (!six.some(x => x.inc || x.exp)) return '<p class="empty">Kayıt ekledikçe grafik burada oluşur.</p>';
   const mx = Math.max(1, ...six.flatMap(x => [x.inc, x.exp])) * 1.08, X = i => 56 + i * 51, Y = v => 128 - v / mx * 112, path = k => six.map((x, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(x[k]).toFixed(1)).join('');
-  return `<svg class="lc" viewBox="0 0 330 152" role="img" aria-label="Son altı ayın gelir ve gideri"><defs><linearGradient id="ar" x2="0" y2="1"><stop stop-color="#5b59e8" stop-opacity=".28"/><stop offset="1" stop-color="#5b59e8" stop-opacity="0"/></linearGradient></defs>${[0, .5, 1].map(f => `<path d="M50 ${128 - f * 104}H326" stroke="#e8edf5"/><text x="0" y="${132 - f * 104}">${hide ? '•••' : axis(mx * f * 104 / 112)}</text>`).join('')}<path d="${path('exp')}L${X(5)} 128L56 128z" fill="url(#ar)"/><path d="${path('inc')}" fill="none" stroke="#17976a" stroke-width="2" stroke-dasharray="5 4"/><path d="${path('exp')}" fill="none" stroke="#5b59e8" stroke-width="2.5"/>${six.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.exp)}" r="3.5" fill="#5b59e8"/><text x="${X(i)}" y="148" text-anchor="middle">${MON[+x.m.slice(5) - 1].slice(0, 3)}</text>`).join('')}</svg>`;
+  return `<svg class="lc" viewBox="0 0 330 152" role="img" aria-label="Son altı ayın gelir ve gideri"><defs><linearGradient id="ar" x2="0" y2="1"><stop stop-color="#5b59e8" stop-opacity=".28"/><stop offset="1" stop-color="#5b59e8" stop-opacity="0"/></linearGradient></defs>${[0, .5, 1].map(f => `<path d="M50 ${128 - f * 104}H326" stroke="#f1e7e0"/><text x="0" y="${132 - f * 104}">${hide ? '•••' : axis(mx * f * 104 / 112)}</text>`).join('')}<path d="${path('exp')}L${X(5)} 128L56 128z" fill="url(#ar)"/><path d="${path('inc')}" fill="none" stroke="#17976a" stroke-width="2" stroke-dasharray="5 4"/><path d="${path('exp')}" fill="none" stroke="#5b59e8" stroke-width="2.5"/>${six.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.exp)}" r="3.5" fill="#5b59e8"/><text x="${X(i)}" y="148" text-anchor="middle">${MON[+x.m.slice(5) - 1].slice(0, 3)}</text>`).join('')}</svg>`;
 }
 const limits = r => { const l = Object.entries(D.cfg.bud); return `<div class="sec"><div class="head"><h2>Aylık limitler</h2><button class="link" data-a="budgets">Düzenle</button></div><div class="each">${l.map(([c, b]) => { const v = r.cat[c] || 0; return `<div class="row">${bx(cat(c, 'exp')[1], TI[c])}<span class="t"><b>${esc(cat(c, 'exp')[0])}</b><small>${tl(v)} / ${tl(b)}</small><span class="bar"><i style="width:${Math.min(100, v / b * 100)}%;${v > b ? 'background:#cf2440' : ''}"></i></span></span><b class="${v > b ? 'badc' : ''}">%${Math.round(v / b * 100)}</b></div>`; }).join('') || '<p class="empty">Henüz limit yok.</p>'}</div></div>`; };
 function rapor() {
   const fl = C.flows(D.txs), r = C.month(fl, month), six = Array.from({ length: 6 }, (_, i) => { const m = C.addM(month, i - 5); return { m, ...C.month(fl, m) }; }), prev = six[4].exp, ch = prev ? Math.round((r.exp - prev) / prev * 100) : 0;
   const cs = Object.entries(r.cat).sort((a, b) => b[1] - a[1]), top = cs.slice(0, cs.length > 6 ? 5 : 6).map(([c, v]) => [cat(c, 'exp')[0], v]); if (cs.length > 6) top.push(['Diğerleri', cs.slice(5).reduce((s, x) => s + x[1], 0)]);
   let off = 0; const arcs = top.map(([, v], i) => { const w = v / (r.exp || 1) * 100, s = `<circle cx="50" cy="50" r="42" fill="none" stroke="${HEX[i]}" stroke-width="10" pathLength="100" stroke-dasharray="${Math.max(0, w - 1)} 100" stroke-dashoffset="${-off}"/>`; off += w; return s; }).join('');
-  const general = `<div class="card"><div class="ringb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#e8edf5" stroke-width="10"/>${arcs}</svg><div><span class="sm mut">Harcanan</span><b>${tl(r.exp)}</b><span class="sm mut">${r.inc ? `gelirin %${Math.round(r.exp / r.inc * 100)} kadarı` : 'gelir yok'}</span></div></div>${top.map(([n, v], i) => `<div class="leg"><i style="background:${HEX[i]}"></i><span>${esc(n)}</span><b>${tl(v)}</b><em>%${Math.round(v / r.exp * 100)}</em></div>`).join('') || '<p class="empty">Bu ay harcama yok.</p>'}</div>
+  const general = `<div class="card"><div class="ringb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#f1e7e0" stroke-width="10"/>${arcs}</svg><div><span class="sm mut">Harcanan</span><b>${tl(r.exp)}</b><span class="sm mut">${r.inc ? `gelirin %${Math.round(r.exp / r.inc * 100)} kadarı` : 'gelir yok'}</span></div></div>${top.map(([n, v], i) => `<div class="leg"><i style="background:${HEX[i]}"></i><span>${esc(n)}</span><b>${tl(v)}</b><em>%${Math.round(v / r.exp * 100)}</em></div>`).join('') || '<p class="empty">Bu ay harcama yok.</p>'}</div>
   ${ch ? `<div class="tip"><span class="bx" style="background:#fff;color:${ch > 0 ? '#b95f00' : '#0a7f50'}">${ico('bulb')}</span><div><b>${Math.abs(ch) < 4 ? 'Geçen ayla aynı düzeyde' : ch > 0 ? 'Geçen aydan fazla harcandı' : 'İyi gidiyorsun'}</b><p>Harcama geçen aya göre %${Math.abs(ch)} ${ch > 0 ? 'arttı' : 'azaldı'}.</p></div></div>` : ''}
   <div class="card"><div class="head"><h2>Son altı ay</h2><span class="key"><span><i style="background:#5b59e8"></i>Gider</span><span><i style="background:#17976a"></i>Gelir</span></span></div>${line(six)}</div>`;
-  const people = `<div class="each">${Object.entries(r.who).sort((a, b) => b[1] - a[1]).map(([w, v]) => `<div class="row"><span class="av">${esc(whoName(w)[0])}</span><span class="t"><span class="head"><b>${esc(whoName(w))}</b><b>${tl(v)}</b></span><span class="bar"><i style="width:${v / (r.exp || 1) * 100}%"></i></span></span></div>`).join('') || '<p class="empty">Bu ay harcama yok.</p>'}</div>`;
-  return `<div class="head"><h1>Rapor</h1><button class="link" data-a="plan">12 aylık plan ${ico('next')}</button></div>${pager()}${pills('rep', [['genel', 'Genel'], ['limit', 'Limitler'], ['kim', 'Kim harcadı']], rep)}${rep === 'genel' ? general : rep === 'limit' ? limits(r) : people}`;
+  const from = `<div class="each">${Object.entries(r.src).sort((a, b) => b[1] - a[1]).map(([id, v]) => { const a = D.byId[id]; return `<div class="row">${bx(!a || a.cut ? 'card' : TYPES[a.type][1], !a || a.cut ? 0 : { bank: 2, save: 4, cash: 1 }[a.type])}<span class="t"><span class="head"><b>${esc(accName(id))}</b><b>${tl(v)}</b></span><span class="bar"><i style="width:${v / (r.exp || 1) * 100}%"></i></span></span></div>`; }).join('') || '<p class="empty">Bu ay harcama yok.</p>'}</div>`;
+  return `<div class="head"><h1>Rapor</h1><button class="link" data-a="plan">12 aylık plan ${ico('next')}</button></div>${pager()}${pills('rep', [['genel', 'Genel'], ['limit', 'Limitler'], ['hesap', 'Nereden']], rep)}${rep === 'genel' ? general : rep === 'limit' ? limits(r) : from}`;
 }
 function birikim() {
   const r = C.month(C.flows(D.txs), C.ym(today()));
@@ -409,9 +409,9 @@ function birikim() {
 function profil() {
   const arch = [...D.accs, ...D.cards].filter(a => a.arch);
   const m = (a, i, l, s = '') => `<button class="row" data-a="${a}">${bx(i, 0)}<span class="t"><b>${l}</b>${s ? `<small>${s}</small>` : ''}</span>${ico('next')}</button>`;
-  return `<div class="navy" style="padding-bottom:62px">${back('Profil')}<div class="head" style="justify-content:start;gap:14px;margin-top:6px"><span class="av" style="width:66px;height:66px;font-size:26px">${esc(D.cfg.p1[0])}</span><div><h1 style="font-size:22px">${esc(D.cfg.p1)} ve ${esc(D.cfg.p2)}</h1><p class="sm" style="opacity:.85">${live(D.accs).length} hesap, ${live(D.cards).length} kart</p></div></div></div>
+  return `<div class="navy" style="padding-bottom:62px">${back('Profil')}<button class="head mebtn" data-a="me" aria-label="Adını ve profil resmini düzenle"><span class="av">${avIn()}</span><span><b>${esc(D.cfg.p1 || 'Adını ekle')}</b><small>${live(D.accs).length} hesap, ${live(D.cards).length} kart</small></span>${ico('next')}</button></div>
   <button class="tip bkup ${backupAge() > 13 ? 'old' : ''}" data-a="backup">${bx('shield', backupAge() > 13 ? 1 : 4)}<span class="t"><b>${backupAge() > 13 ? 'Yedek zamanı geldi' : store.get('backup') ? 'Şifreli yedek al' : 'İlk yedeğini al'}</b><p>${backupText()}</p></span>${ico('next')}</button>
-  <div class="card list menu">${m('appearance','eye','Görünüm ve özet','Tema, cam görünüm ve özet kartları')}${m('history','list','Tüm hareketler')}${m('names', 'kid', 'İsimler')}${m('cats', 'tag', 'Kendi kategorilerim')}${m('budgets', 'chart', 'Aylık limitler')}</div>
+  <div class="card list menu">${m('appearance','eye','Görünüm ve özet','Tema, cam görünüm ve özet kartları')}${m('history','list','Tüm hareketler')}${m('me', 'me', 'Adım ve profil resmim')}${m('cats', 'tag', 'Kendi kategorilerim')}${m('budgets', 'chart', 'Aylık limitler')}</div>
   <div class="card list menu">${waitingWorker ? m('refresh','arrow','Güncellemeyi aç','Kayıtların yerinde kalır') : ''}${m('safety','shield','Kasa güvenliği','Otomatik kilit ve depolama')}${m('checkfile','ok','Yedeği doğrula')}${m('trash','back','Çöp kutusu',D.trash.length + ' kayıt')}</div>
   <div class="card list menu">${m('backup', 'save', 'Şifreli yedek al', 'Yalnızca parolanla açılır')}${m('restore', 'back', 'Yedekten geri yükle')}${m('imp', 'list', 'Ekstreden aktar', 'Banka dosyasından toplu kayıt')}${m('csv', 'fee', 'Excel için dışa aktar', 'Şifresizdir, dikkatli sakla')}${m('chpw', 'lock', 'Parolayı değiştir', 'Yeni kurtarma kodu da verir')}</div>
   ${arch.length ? `<div class="sec"><h2>Arşiv</h2><div class="card list">${arch.map(a => `<button class="row" data-a="${a.cut ? 'card' : 'acc'}" data-v="${a.id}">${bx(a.cut ? 'card' : 'bank', 0)}<span class="t"><b>${esc(a.name)}</b></span></button>`).join('')}</div></div>` : ''}
@@ -426,14 +426,14 @@ const backupText = () => {
     ' · ' + changes() + ' değişiklik' + (store.get('pending') ? ' · Dosyayı doğrula' : '');
 };
 function welcome() {
-  lastTab = ''; app.innerHTML = `<div class="wel"><div class="tx"><div class="logo">${ico('save')}<span>Hane kasası</span></div><h1>Evin bütçesi<br><span>senin elinde</span></h1><p>Maaşlar, faturalar, kartlar ve birikim. Hepsi telefonunda, parolanla şifreli.</p></div>
-  <svg class="pic" viewBox="0 0 400 330" aria-hidden="true"><defs><linearGradient id="ph" x1="0" x2="1" y2="1"><stop stop-color="#b9b4ff"/><stop offset="1" stop-color="#6a5be0"/></linearGradient><linearGradient id="cr" x1="0" x2="1" y2="1"><stop stop-color="#34489c"/><stop offset="1" stop-color="#111c44"/></linearGradient><linearGradient id="mn" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#1fae7c"/><stop offset="1" stop-color="#8ff5cf"/></linearGradient><linearGradient id="gd" x1="0" x2="1" y2="1"><stop stop-color="#ffe7b0"/><stop offset="1" stop-color="#dba53f"/></linearGradient></defs>
-  <ellipse cx="205" cy="306" rx="150" ry="18" fill="#060c1f" opacity=".55"/>
-  <g transform="rotate(-13 190 170)"><rect x="118" y="26" width="152" height="272" rx="27" fill="#4a3fb0"/><rect x="110" y="22" width="152" height="272" rx="27" fill="url(#ph)"/><rect x="119" y="31" width="134" height="254" rx="20" fill="#8a80f0"/><rect x="164" y="39" width="44" height="11" rx="5.500" fill="#33298a"/><rect x="133" y="222" width="106" height="44" rx="12" fill="#fff" opacity=".22"/><path d="M147 238h44M147 250h26" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="222" cy="244" r="10" fill="#8ff5cf"/></g>
-  <g transform="rotate(-10 60 190)"><rect x="22" y="158" width="86" height="68" rx="13" fill="#a9b8ff" opacity=".3" stroke="#fff" stroke-opacity=".45"/><circle cx="65" cy="192" r="16" fill="url(#mn)"/><path d="M65 184v16M57 192h16" stroke="#0b1530" stroke-width="3.500" stroke-linecap="round"/></g>
-  <g transform="rotate(-11 240 165)"><rect x="124" y="112" width="232" height="144" rx="18" fill="#060c1f" opacity=".45"/><rect x="118" y="100" width="232" height="144" rx="18" fill="url(#cr)" stroke="#8ea2ee" stroke-opacity=".6"/><path d="M270 100h62a18 18 0 0 1 18 18v108z" fill="#fff" opacity=".06"/><rect x="138" y="152" width="38" height="30" rx="7" fill="url(#gd)"/><path d="M138 162h38M138 172h38M157 152v30" stroke="#9a6d1d" stroke-width="1.500" opacity=".6"/><path d="M138 126h62" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M138 210h22M170 210h22M202 210h22M234 210h22" stroke="#c5d0ea" stroke-width="6" stroke-linecap="round"/><circle cx="300" cy="212" r="15" fill="#62e6b4"/><circle cx="319" cy="212" r="15" fill="#7f8cff" opacity=".85"/></g>
-  <g transform="rotate(-6 176 48)"><rect x="126" y="26" width="98" height="44" rx="13" fill="#fff"/><path d="M140 42h36M140 54h22" stroke="#24356f" stroke-width="5" stroke-linecap="round"/><circle cx="204" cy="48" r="11" fill="#dcf6e8"/><path d="M199 48l4 4 7-8" fill="none" stroke="#0a7f50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
-  <circle cx="318" cy="62" r="38" fill="#62e6b4" opacity=".14"/><path d="M276 90l28-26 16 14 34-36-10-10 34-5-5 34-10-10-44 47-16-14-19 18z" fill="url(#mn)"/></svg>
+  lastTab = ''; app.innerHTML = `<div class="wel"><div class="tx"><div class="logo"><img src="cepce-192.png" alt=""><span>Cepçe</span></div><h1>Bütçen artık<br><span>cebinde</span></h1><p>Maaşlar, faturalar, kartlar ve birikim. Hepsi telefonunda, parolanla şifreli.</p></div>
+  <svg class="pic" viewBox="0 0 400 330" aria-hidden="true"><defs><linearGradient id="ph" x1="0" x2="1" y2="1"><stop stop-color="#ffb366"/><stop offset="1" stop-color="#f4640f"/></linearGradient><linearGradient id="cr" x1="0" x2="1" y2="1"><stop stop-color="#6b2a55"/><stop offset="1" stop-color="#2a1030"/></linearGradient><linearGradient id="mn" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#f05a0a"/><stop offset="1" stop-color="#ffc27a"/></linearGradient><linearGradient id="gd" x1="0" x2="1" y2="1"><stop stop-color="#ffe7b0"/><stop offset="1" stop-color="#dba53f"/></linearGradient></defs>
+  <ellipse cx="205" cy="306" rx="150" ry="18" fill="#0d0510" opacity=".55"/>
+  <g transform="rotate(-13 190 170)"><rect x="118" y="26" width="152" height="272" rx="27" fill="#b03d0c"/><rect x="110" y="22" width="152" height="272" rx="27" fill="url(#ph)"/><rect x="119" y="31" width="134" height="254" rx="20" fill="#ff8f45"/><rect x="164" y="39" width="44" height="11" rx="5.500" fill="#7a2408"/><rect x="133" y="222" width="106" height="44" rx="12" fill="#fff" opacity=".22"/><path d="M147 238h44M147 250h26" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="222" cy="244" r="10" fill="#ffc27a"/></g>
+  <g transform="rotate(-10 60 190)"><rect x="22" y="158" width="86" height="68" rx="13" fill="#ffd0a0" opacity=".3" stroke="#fff" stroke-opacity=".45"/><circle cx="65" cy="192" r="16" fill="url(#mn)"/><path d="M65 184v16M57 192h16" stroke="#1c0c20" stroke-width="3.500" stroke-linecap="round"/></g>
+  <g transform="rotate(-11 240 165)"><rect x="124" y="112" width="232" height="144" rx="18" fill="#0d0510" opacity=".45"/><rect x="118" y="100" width="232" height="144" rx="18" fill="url(#cr)" stroke="#d99ab0" stroke-opacity=".6"/><path d="M270 100h62a18 18 0 0 1 18 18v108z" fill="#fff" opacity=".06"/><rect x="138" y="152" width="38" height="30" rx="7" fill="url(#gd)"/><path d="M138 162h38M138 172h38M157 152v30" stroke="#9a6d1d" stroke-width="1.500" opacity=".6"/><path d="M138 126h62" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M138 210h22M170 210h22M202 210h22M234 210h22" stroke="#e6cfd2" stroke-width="6" stroke-linecap="round"/><circle cx="300" cy="212" r="15" fill="#ff8a3d"/><circle cx="319" cy="212" r="15" fill="#fae6a5" opacity=".85"/></g>
+  <g transform="rotate(-6 176 48)"><rect x="126" y="26" width="98" height="44" rx="13" fill="#fff"/><path d="M140 42h36M140 54h22" stroke="#57233f" stroke-width="5" stroke-linecap="round"/><circle cx="204" cy="48" r="11" fill="#dcf6e8"/><path d="M199 48l4 4 7-8" fill="none" stroke="#0a7f50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <circle cx="318" cy="62" r="38" fill="#ff8a3d" opacity=".14"/><path d="M276 90l28-26 16 14 34-36-10-10 34-5-5 34-10-10-44 47-16-14-19 18z" fill="url(#mn)"/></svg>
   <div class="ft"><button class="btn mint" data-a="setup">Başla ${ico('arrow')}</button><button class="link" data-a="newphone">Yedeğim var, geri yükle</button></div></div>`;
 }
 // ---------- formlar ----------
@@ -458,7 +458,6 @@ const F = {
   end: (l, del) => `<p class="err" role="alert"></p><button class="btn em wide main">${l}</button>${del ? `<button type="button" class="btn bad wide" data-a="${del[0]}" data-v="${del[1]}">${del[2]}</button>` : ''}`
 };
 const negBox = v => `<label class="chk"><input type="checkbox" id="neg" ${v ? 'checked' : ''}><span>Hesap ekside (ek hesap kullanımda)</span></label>`;
-const who3 = () => [['', 'Ortak'], ['p1', D.cfg.p1], ['p2', D.cfg.p2]];
 const pick = (f, n) => (f.querySelector(`[name=${n}]:checked`) || {}).value;
 const need = (el, zero, neg) => { const s = el.value.trim(); if (!s && zero) return 0; const v = C.parse(s); if (v === null || (!neg && v < 0) || (!zero && v === 0)) throw { show: 'Tutarı kontrol et. Örnek: 1.250,50' }; return v; };
 const needDate = el => { if (!C.validDate(el.value)) throw { show: 'Tarihi kontrol et.' }; return el.value; };
@@ -493,19 +492,18 @@ function txForm(p = {}) {
       ${s.k === 'tr' ? `<div class="two">${F.sel('tx-from', 'Nereden', opts(true, s.from), src)}${F.sel('tx-to', 'Nereye', opts(true, s.to), dst)}</div>` : s.k === 'inc' ? F.sel('tx-to', 'Yattığı hesap', opts(true, s.to), dst) : `<div class="${isC ? 'two' : ''}">${F.sel('tx-from', 'Nereden ödendi', opts(true, s.from), src)}${isC ? F.sel('tx-n', 'Taksit', [[1, 'Tek çekim'], ...Array.from({ length: 35 }, (_, i) => [i + 2, i + 2 + ' taksit'])], s.n || 1) : ''}</div>`}
       ${s.k === 'tr' ? '' : F.chips('cat', s.k === 'inc' ? INC : expCats(), s.cat, 'Kategori')}
       <div class="two">${F.date('tx-date', 'Tarih', s.date)}${F.text('tx-note', 'Not', s.note, 'İsteğe bağlı', 80)}</div>
-      ${s.k === 'tr' ? '' : F.seg('who', who3(), s.who || '', 'Kimin')}
       ${F.end('Kaydet', edit ? ['deltx', path, 'Kaydı sil'] : s.bill ? ['skip', s.bill + '|' + s.per, 'Bu ay atla'] : null)}</form>`, async (f, form) => {
       const r = { t: 'tx', k: s.k, amt: need(f('tx-amt')), date: needDate(f('tx-date')), note: f('tx-note').value.trim(), at: s.at || Date.now() };
       if (s.k !== 'inc') r.from = f('tx-from').value; if (s.k !== 'exp') r.to = f('tx-to').value;
       if (s.k === 'tr') { if (r.from === r.to) throw { show: 'Aynı hesaba transfer olmaz. Hesaplardan birini değiştir.' }; }
-      else { r.cat = pick(form, 'cat'); if (!r.cat) throw { show: 'Bir kategori seç.' }; r.who = pick(form, 'who') || ''; }
+      else { r.cat = pick(form, 'cat'); if (!r.cat) throw { show: 'Bir kategori seç.' }; r.who = s.who || ''; }
       if (f('tx-n') && +f('tx-n').value > 1) r.n = +f('tx-n').value;
       if (s.bill) { r.bill = s.bill; r.per = s.per; }
       await put(path, r); if (!s.bill) month = C.ym(r.date);
       if (edit) { toast('Değişiklik kaydedildi', () => put(path,p)); return; }
       return s.done || 'Kaydedildi';
     });
-    const f = $('form', sheet), keep = () => { const v = id => $('#' + id, f), a = C.parse(v('tx-amt').value); s = { ...s, amt: a === null ? 0 : a, date: v('tx-date').value, note: v('tx-note').value, who: pick(f, 'who') ?? s.who, cat: pick(f, 'cat') || s.cat, from: v('tx-from') ? v('tx-from').value : s.from, to: v('tx-to') ? v('tx-to').value : s.to, n: v('tx-n') ? +v('tx-n').value : 1 }; };
+    const f = $('form', sheet), keep = () => { const v = id => $('#' + id, f), a = C.parse(v('tx-amt').value); s = { ...s, amt: a === null ? 0 : a, date: v('tx-date').value, note: v('tx-note').value, cat: pick(f, 'cat') || s.cat, from: v('tx-from') ? v('tx-from').value : s.from, to: v('tx-to') ? v('tx-to').value : s.to, n: v('tx-n') ? +v('tx-n').value : 1 }; };
     f.onclick = e => { const b = e.target.closest('[data-fq]'); if (!b) return; const t = freq[+b.dataset.fq]; keep(); s = { ...s, amt: s.amt || t.amt, cat: t.cat, from: t.from, who: t.who || '', note: t.note, n: 1 }; draw(); $('#tx-amt', sheet).select(); };
     f.onchange = e => { const id = e.target.name || e.target.id; if (id === 'k') { keep(); s.k = e.target.value; s.cat = ''; s.from = ''; s.to = ''; draw(); $('[name=k]:checked', sheet).focus(); } else if (id === 'tx-from' && s.k === 'exp') { keep(); draw(); $('#tx-from', sheet).focus(); } };
   };
@@ -539,11 +537,11 @@ function accForm(a) {
 }
 function cardForm(c = {}) {
   const path = c._p || newPath('card'), days = Array.from({ length: 31 }, (_, i) => [i + 1, i + 1]);
-  show(c._p ? 'Kartı düzenle' : 'Kredi kartı ekle', `<form>${F.text('c-name', 'Kartın adı', c.name, 'Banka ve kart adı, numara yazma', 40)}${F.seg('who', who3().slice(1).concat([['', 'Ortak']]), c.who ?? 'p1', 'Kimin')}
+  show(c._p ? 'Kartı düzenle' : 'Kredi kartı ekle', `<form>${F.text('c-name', 'Kartın adı', c.name, 'Banka ve kart adı, numara yazma', 40)}
   <div class="two">${F.sel('c-cut', 'Hesap kesim günü', days, c.cut || 15)}${F.sel('c-due', 'Son ödeme günü', days, c.due || 25)}</div>${F.amt('c-limit', 'Kart limiti (TL)', c.limit)}
   ${c._p ? '' : F.amt('c-stmt', 'Son ekstrenin ödenmemiş kısmı (TL)', 0, false, 'Kesilmiş ama henüz ödemediğin tutar.') + F.amt('c-rest', 'Dönem içi harcamalar (TL)', 0, false, 'Bir sonraki ekstrede ödeyeceğin tutar. İleriki aylara kalan taksitlerini, bitiş ayı olan ve bu karta bağlı bir düzenli kayıt olarak ekle.')}${F.end('Kaydet', archBtn(c))}</form>`, async (f, form) => {
     const cut = +f('c-cut').value, due = +f('c-due').value; if (cut === due) throw { show: 'Kesim günü ile son ödeme günü aynı olamaz.' };
-    await put(path, { ...c, t: 'card', name: needName(f('c-name')), who: pick(form, 'who') || '', cut, due, limit: need(f('c-limit'), true), ...(c._p ? {} : { openStmt: need(f('c-stmt'), true), openRest: need(f('c-rest'), true), openDate: today() }) }); return 'Kart kaydedildi';
+    await put(path, { ...c, t: 'card', name: needName(f('c-name')), who: c.who || '', cut, due, limit: need(f('c-limit'), true), ...(c._p ? {} : { openStmt: need(f('c-stmt'), true), openRest: need(f('c-rest'), true), openDate: today() }) }); return 'Kart kaydedildi';
   });
 }
 // ---------- ekstreden toplu aktarma ----------
@@ -643,7 +641,7 @@ function billsView() {
 }
 async function icsFile(id) {
   const l = live(D.bills).filter(b => !id || b.id === id); if (!l.length) return toast('Önce bir ödeme ekle.');
-  if (await saveFile('hane-kasasi-hatirlatma.ics', C.ics(l, new Date().toISOString().replace(/[-:]|\.\d+/g, '')), 'text/calendar')) toast('Hatırlatma dosyası hazır');
+  if (await saveFile('cepce-hatirlatma.ics', C.ics(l, new Date().toISOString().replace(/[-:]|\.\d+/g, '')), 'text/calendar')) toast('Hatırlatma dosyası hazır');
 }
 function detail(a) {
   const isC = !!a.cut, t = today(), l = D.txs.filter(x => x.from === a.id || x.to === a.id), s = isC && C.card(a, D.txs, t);
@@ -666,13 +664,13 @@ function billForm(b) {
     ${F.amt('b-amt', 'Tutar (TL)', v.amt, false, 'Her ay değişiyorsa boş bırak; son ödenen tutar tahmin olarak kullanılır.')}
     <div class="two">${F.date('b-start', v._p ? 'İlk tarih' : 'Sıradaki tarih', v.start || today())}${F.sel('b-every', 'Ne sıklıkta', Object.entries(EVERY), v.every ?? 1)}</div>
     ${F.sel('b-acc', k === 'inc' ? 'Yattığı hesap' : 'Ödendiği hesap', [...live(D.accs), ...(k === 'exp' ? live(D.cards) : [])].map(a => [a.id, a.name]), v.acc)}
-    ${F.chips('cat', k === 'inc' ? INC : expCats(), v.cat || (k === 'inc' ? 'maas' : 'fatura'), 'Kategori')}${F.seg('who', who3(), v.who || '', 'Kimin')}
+    ${F.chips('cat', k === 'inc' ? INC : expCats(), v.cat || (k === 'inc' ? 'maas' : 'fatura'), 'Kategori')}
     ${k==='exp' ? `<label class="chk"><input type="checkbox" id="sub" ${v.subscription ? 'checked':''}><span>Abonelik olarak izle</span></label>` : ''}
     <label class="f">Bittiği ay<input id="b-end" type="month" min="2020-01" max="2099-12" value="${v.end || ''}"><small>Kredi ve taksit gibi sonu olanlar için, isteğe bağlı.</small></label>
     ${F.end('Kaydet', b._p ? ['delbill', b._p, 'Çöp kutusuna taşı'] : null)}${b._p && b.every !== 0 ? `<button type="button" class="btn soft wide" data-a="arch" data-v="${b._p}">${b.arch ? 'Yeniden başlat' : 'Durdur, sonra devam ederim'}</button>` : ''}</form>`, async (f, form) => {
       const start = needDate(f('b-start')), end = f('b-end').value; if (end && (!/^20\d\d-\d\d$/.test(end) || end < C.ym(start))) throw { show: 'Bitiş ayı başlangıçtan önce olamaz.' };
       if (C.diffM(C.ym(start), C.ym(today())) > 24) throw { show: 'Başlangıç en fazla iki yıl geride olabilir.' };
-      await put(path, { ...b, t: 'bill', subscription:!!f('sub')?.checked && !!+f('b-every').value, k, name: needName(f('b-name')), amt: need(f('b-amt'), true), start, end: +f('b-every').value ? end : '', every: +f('b-every').value, acc: f('b-acc').value, cat: pick(form, 'cat'), who: pick(form, 'who') || '' }); return 'Düzenli kayıt eklendi'.replace('eklendi', b._p ? 'güncellendi' : 'eklendi');
+      await put(path, { ...b, t: 'bill', subscription:!!f('sub')?.checked && !!+f('b-every').value, k, name: needName(f('b-name')), amt: need(f('b-amt'), true), start, end: +f('b-every').value ? end : '', every: +f('b-every').value, acc: f('b-acc').value, cat: pick(form, 'cat'), who: b.who || '' }); return 'Düzenli kayıt eklendi'.replace('eklendi', b._p ? 'güncellendi' : 'eklendi');
     });
     $('form', sheet).onchange = e => { if (e.target.name === 'k') { k = e.target.value; draw({ name: $('#b-name', sheet).value, amt: C.parse($('#b-amt', sheet).value) || 0, start: $('#b-start', sheet).value, every: +$('#b-every', sheet).value }); } };
   };
@@ -686,7 +684,36 @@ function budgetForm() {
     const bud = {}; for (const [k] of cs) { const v = need(f('bud-' + k), true); if (v) bud[k] = v; } await saveCfg({ bud }); return 'Limitler kaydedildi';
   });
 }
-const namesForm = () => show('İsimler', `<form>${F.text('p1', 'Sen', D.cfg.p1, '', 20)}${F.text('p2', 'Eşin', D.cfg.p2, '', 20)}${F.end('Kaydet')}</form>`, async f => { await saveCfg({ p1: needName(f('p1')), p2: needName(f('p2')) }); return 'İsimler kaydedildi'; });
+function meForm() {
+  let img = null, photo = D.cfg.photo, z = 1, x = 0, y = 0;
+  show('Profilim', `<form class="me"><div class="mep"><span class="av" id="me-av">${avIn()}</span><canvas id="me-cv" width="320" height="320" hidden aria-label="Fotoğrafı sürükleyerek yerleştir"></canvas></div>
+    <label class="f" id="me-zl" hidden>Yakınlaştır<input class="rng" id="me-z" type="range" min="1" max="4" step="0.01" value="1"><small>Fotoğrafı parmağınla sürükleyerek yerleştir.</small></label>
+    <div class="two"><label class="btn soft">Fotoğraf seç<input class="vh" id="me-f" type="file" accept="image/*"></label><button type="button" class="btn soft" id="me-x" ${photo ? '' : 'disabled'}>Kaldır</button></div>
+    ${F.text('p1', 'Adın', D.cfg.p1, 'Örneğin Deniz', 20)}<p class="sm mut">Fotoğraf küçültülüp kayıtlarınla birlikte şifrelenir, telefonundan çıkmaz.</p>${F.end('Kaydet')}</form>`, async f => {
+    await saveCfg({ p1: needName(f('p1')), photo: img ? cv.toDataURL('image/jpeg', .86) : photo }); return 'Profil kaydedildi';
+  });
+  const f = $('form', sheet), cv = $('#me-cv', f), av = $('#me-av', f), zl = $('#me-zl', f), er = $('.err', f), g = cv.getContext('2d');
+  const view = () => { cv.hidden = zl.hidden = !img; av.hidden = !!img; $('#me-x', f).disabled = !img && !photo; };
+  const draw = () => {
+    const s = 320 / Math.min(img.width, img.height) * z, w = img.width * s, h = img.height * s, mx = (w - 320) / 2, my = (h - 320) / 2;
+    x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)); g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320); g.drawImage(img, x - mx, y - my, w, h);
+  };
+  $('#me-f', f).onchange = async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return; er.textContent = '';
+    try {
+      const im = new Image(); im.src = await new Promise((ok, no) => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.onerror = no; rd.readAsDataURL(file); }); await im.decode();
+      const k = Math.min(1, 1280 / Math.min(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      if (!cv.isConnected) return; img = c; z = 1; x = y = 0; $('#me-z', f).value = 1; draw(); view();
+    } catch { er.textContent = 'Bu fotoğraf açılamadı. Başka bir fotoğraf seç.'; }
+  };
+  $('#me-z', f).oninput = e => { const n = +e.target.value; x *= n / z; y *= n / z; z = n; draw(); };
+  $('#me-x', f).onclick = () => { img = null; photo = ''; av.textContent = ($('#p1', f).value.trim()[0] || '').toLocaleUpperCase('tr'); if (!av.textContent) av.innerHTML = ico('me'); view(); };
+  let p = null;
+  cv.onpointerdown = e => { p = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (!p) return; const k = 320 / cv.clientWidth; x += (e.clientX - p[0]) * k; y += (e.clientY - p[1]) * k; p = [e.clientX, e.clientY]; draw(); };
+  cv.onpointerup = cv.onpointercancel = () => { p = null; };
+}
 function catsForm() {
   const c = D.cfg.cats, l = Object.entries(c);
   show('Kendi kategorilerim', `<form>${l.map(([k, n]) => F.text('cat-' + k, 'Kategori', n, '', 24)).join('')}${F.text('cat-new', 'Yeni kategori', '', 'Örneğin Evcil hayvan', 24)}${F.end('Kaydet')}</form>`, async f => {
@@ -722,7 +749,7 @@ async function backup() {
     j.seal = await C.enc(key,{ hash },'backup/index');
     await validate(j,key);
     if (g !== gen) return;
-    if (await saveFile('hane-kasasi-yedek-' + today() + '.json', JSON.stringify(j), 'application/json')) {
+    if (await saveFile('cepce-yedek-' + today() + '.json', JSON.stringify(j), 'application/json')) {
       store.set('pending',hash); store.set('pendingCount',String(n));
       if (g === gen) { render(); restoreForm(true); }
     }
@@ -731,7 +758,7 @@ async function backup() {
 function csv() {
   // Excel'in formül sanacağı metinler tırnakla etkisizleştirilir
   const q = s => '"' + String(s ?? '').replace(/^(?=[\s]*[=+\-@\t\r])/, "'").replace(/"/g, '""') + '"', K = { exp: 'Gider', inc: 'Gelir', tr: 'Transfer', adj: 'Düzeltme' };
-  saveFile(`hane-kasasi-${today()}.csv`, '\ufeff' + ['Tarih;Tür;Tutar;Kategori;Nereden;Nereye;Taksit;Kimin;Not', ...D.txs.map(t => [t.date, K[t.k], (t.amt / 100).toFixed(2).replace('.', ','), q(t.cat ? cat(t.cat, t.k)[0] : ''), q(t.from ? accName(t.from) : ''), q(t.to ? accName(t.to) : ''), t.n || 1, q(whoName(t.who)), q(t.note)].join(';'))].join('\r\n'), 'text/csv');
+  saveFile(`cepce-${today()}.csv`, '\ufeff' + ['Tarih;Tür;Tutar;Kategori;Nereden;Nereye;Taksit;Not', ...D.txs.map(t => [t.date, K[t.k], (t.amt / 100).toFixed(2).replace('.', ','), q(t.cat ? cat(t.cat, t.k)[0] : ''), q(t.from ? accName(t.from) : ''), q(t.to ? accName(t.to) : ''), t.n || 1, q(t.note)].join(';'))].join('\r\n'), 'text/csv');
 }
 const okPath = p => /^(vault|t20\d\d)\/[A-Za-z0-9_-]{1,80}$/.test(p) && p !== 'vault/meta';
 async function readBackup(file) {
@@ -740,7 +767,7 @@ async function readBackup(file) {
     const j = JSON.parse(await file.text());
     if (j.app !== 'hane-kasasi' || ![1,2].includes(j.v) || !j.meta?.vid || !j.docs || Array.isArray(j.docs) || typeof j.docs !== 'object') throw Error();
     return j;
-  } catch { throw { show: 'Desteklenen bir Hane Kasası yedeği seç.' }; }
+  } catch { throw { show: 'Desteklenen bir Cepçe yedeği seç.' }; }
 }
 async function validate(j,k) {
   try {
@@ -843,7 +870,7 @@ const A = {
   ovdel: (v, b) => sure(b, async () => { const [id, m] = v.split('|'), x = D.bills.find(y => y.id === id), ov = { ...x.ov }; delete ov[m]; await put(x._p, { ...x, ov }); toast('Değişiklik kaldırıldı'); }),
   delbill: (v, b) => sure(b, async () => { const a = byP(v); await drop(v); toast('Kayıt silindi', () => put(v, a)); }), rep: v => { rep = v; render(); }, week: v => { wk = v; sel = ''; render(); }, day: v => { sel = sel === v ? '' : v; wk = v; render(); },
   newacc: v => accForm({ type: v || 'bank' }), newcard: () => cardForm(), newbill: v => billForm({ k: v }), acc: v => detail(D.byId[v]), card: v => detail(D.byId[v]), editacc: v => accForm(D.byId[v]), editcard: v => cardForm(D.byId[v]), fix: v => fixForm(D.byId[v]), bill: v => billForm(D.bills.find(b => b.id === v)),
-  settings: () => { tab = 'profil'; render(); }, welcome, setup: setupView, newphone: newPhoneView, names: namesForm, cats: catsForm, budgets: budgetForm, chpw: pwForm, backup, csv, restore: () => restoreForm(),
+  settings: () => { tab = 'profil'; render(); }, welcome, setup: setupView, newphone: newPhoneView, me: meForm, cats: catsForm, budgets: budgetForm, chpw: pwForm, backup, csv, restore: () => restoreForm(),
   deltx: (v, b) => sure(b, async () => { const t = D.txBy[v]; await drop(v); toast('Kayıt silindi', () => put(v, t)); }),
   delacc: (v, b) => sure(b, async () => { const a = byP(v); await drop(v); toast('Silindi', () => put(v, a)); }),
   arch: (v, b) => { const a = byP(v); if (!a.arch && a.t !== 'bill' && (a.cut ? C.card(a, D.txs, today()).total : C.balance(a, D.txs, today()))) return toast('Önce bakiyeyi ya da borcu sıfırla.'); if (!a.arch && a.t !== 'bill' && live(D.bills).some(x => x.acc === a.id)) return toast('Bu hesaba bağlı düzenli kayıtlar var. Önce onları taşı.'); return sure(b, async () => { await put(v, { ...a, arch: !a.arch }); toast('Kaydedildi'); }); },
