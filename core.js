@@ -78,7 +78,8 @@
   }
 
   // ---------- düzenli kayıtlar ----------
-  const occurs = (b, m) => m >= ym(b.start) && (!b.end || m <= b.end) && diffM(ym(b.start), m) % (b.every || 1) === 0;
+  // every: 0 = tek seferlik
+  const occurs = (b, m) => b.every === 0 ? m === ym(b.start) : m >= ym(b.start) && (!b.end || m <= b.end) && diffM(ym(b.start), m) % (b.every || 1) === 0;
   function lastPaid(b, txs) {
     let r = null;
     for (const t of txs) if (t.bill === b.id && (!r || t.per > r.per)) r = t;
@@ -93,7 +94,8 @@
       for (let m = from && from > ym(b.start) ? from : ym(b.start); m <= to; m = addM(m, 1)) {
         if (!occurs(b, m)) continue;
         const skip = (b.skip || []).includes(m), p = paid[b.id + m] || null;
-        out.push({ bill: b, per: m, date: dayIn(m, day(b.start)), amt: p ? p.amt : est, guess: !b.amt && !p, paid: p, skip });
+        const o = (b.ov || {})[m] || {}; // yalnızca bu dönem için değiştirilen tarih ve tutar
+        out.push({ bill: b, per: m, date: o.date || dayIn(m, day(b.start)), amt: p ? p.amt : o.amt || est, guess: !b.amt && !o.amt && !p, paid: p, skip, moved: !!(o.date || o.amt) });
       }
     }
     return out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
@@ -104,10 +106,40 @@
     const m = ym(today), isCard = {}; d.cards.forEach(c => isCard[c.id] = 1);
     const bank = d.accs.filter(a => a.type === 'bank').reduce((s, a) => s + balance(a, d.txs, today), 0);
     const open = items(d.bills, d.txs, m).filter(i => !i.paid && !i.skip);
-    const inc = open.filter(i => i.bill.k === 'inc' && i.per === m).reduce((s, i) => s + i.amt, 0);
-    const exp = open.filter(i => i.bill.k === 'exp' && !isCard[i.bill.acc]).reduce((s, i) => s + i.amt, 0);
+    const inc = open.filter(i => i.bill.k === 'inc' && ym(i.date) === m).reduce((s, i) => s + i.amt, 0);
+    const exp = open.filter(i => i.bill.k === 'exp' && ym(i.date) <= m && !isCard[i.bill.acc]).reduce((s, i) => s + i.amt, 0);
     const due = d.cards.reduce((s, c) => s + card(c, d.txs, today).due, 0);
-    return { bank, inc, exp, due, left: bank + inc - exp - due, unknown: open.filter(i => i.bill.k === 'exp' && !i.amt).length };
+    return { bank, inc, exp, due, left: bank + inc - exp - due, unknown: open.filter(i => i.bill.k === 'exp' && ym(i.date) <= m && !i.amt).length };
+  }
+
+  // Bilinen ödeme ve gelirlere göre bankadaki paranın düşeceği en alt nokta. Gecikmiş gelir sayılmaz.
+  function lowest(d, today, to) {
+    const banks = {}; let b = 0; for (const a of d.accs) if (a.type === 'bank') { banks[a.id] = 1; b += balance(a, d.txs, today); }
+    const ev = [];
+    for (const c of d.cards) { const s = card(c, d.txs, today); if (s.due > 0) ev.push([s.dueDate < today ? today : s.dueDate, -s.due]); }
+    for (const i of items(d.bills, d.txs, to)) {
+      if (i.paid || i.skip || !banks[i.bill.acc] || ym(i.date) > to) continue;
+      if (i.bill.k === 'exp') ev.push([i.date < today ? today : i.date, -i.amt]); else if (i.date >= today) ev.push([i.date, i.amt]);
+    }
+    // Aynı gün önce giderler: en kötü durum
+    ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
+    let min = b, date = today; for (const [t, v] of ev) { b += v; if (b < min) { min = b; date = t; } }
+    return { min, date, end: b };
+  }
+
+  // ---------- iPhone takvimi için hatırlatma dosyası (tutar yazılmaz) ----------
+  function ics(bills, stamp) {
+    const e = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/[\r\n]+/g, ' '), n = d => d.replace(/-/g, '');
+    const fold = l => { const o = []; let c = '', z = 0; for (const h of l) { const k = new TextEncoder().encode(h).length; if (z + k > 73) { o.push(c); c = ' '; z = 1; } c += h; z += k; } return [...o, c].join('\r\n'); };
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hane kasasi//TR', 'CALSCALE:GREGORIAN'];
+    for (const b of bills) {
+      const g = day(b.start), x = b.every ?? 1;
+      L.push('BEGIN:VEVENT', 'UID:' + b.id + '@hane-kasasi', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + n(b.start), 'DTEND;VALUE=DATE:' + n(addD(b.start, 1)), 'SUMMARY:' + e(b.name) + (b.k === 'inc' ? ' yatacak' : ' ödemesi'), 'TRANSP:TRANSPARENT');
+      if (x) L.push('RRULE:FREQ=MONTHLY;INTERVAL=' + x + (b.end ? ';UNTIL=' + n(dayIn(b.end, 31)) : '') + (g > 28 ? ';BYMONTHDAY=' + Array.from({ length: g - 27 }, (_, i) => 28 + i).join(',') + ';BYSETPOS=-1' : ''));
+      for (const [t, w] of [['-PT15H', 'Yarın'], ['PT9H', 'Bugün']]) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + w + ': ' + e(b.name), 'TRIGGER:' + t, 'END:VALARM');
+      L.push('END:VEVENT');
+    }
+    return [...L, 'END:VCALENDAR', ''].map(fold).join('\r\n');
   }
 
   // ---------- rapor: taksitler aylarına dağılır, transferler sayılmaz ----------
@@ -175,5 +207,5 @@
   }
   const dec = async (key, d, path) => JSON.parse(td.decode(await C().subtle.decrypt({ name: 'AES-GCM', iv: un64(d.iv), additionalData: te.encode(path) }, key, un64(d.ct))));
 
-  root.Core = { iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, stmtOf, card, occurs, items, outlook, flows, month, uid, createVault, openVault, rekey, enc, dec };
+  root.Core = { iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, stmtOf, card, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, enc, dec };
 })(globalThis);
