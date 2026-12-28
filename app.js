@@ -215,7 +215,8 @@ function render() {
   const fresh = lastTab !== tab; lastTab = tab;
   app.innerHTML = `<header class="${['kart', 'profil', 'birikim'].includes(tab) ? 'flat' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ ozet, hareket, odeme, rapor, profil, birikim, kart: kartlar }[tab]()}</div></main>${nav()}`;
   $('header', app).append($('main .head, main h1', app)); // sayfa başlığı, saat bölümüyle tek parça sabit durur
-  fitTop(); $('main', app).scrollTop = top;
+  fitTop(); const mn = $('main', app), hd = $('header', app), tint = () => hd.style.setProperty('--solid', Math.max(0, Math.min(1, 1 - mn.scrollTop / 70)).toFixed(2));
+  mn.scrollTop = top; tint(); mn.addEventListener('scroll', tint, { passive: true });
   const w = $('.wal', app); if (w) { w.scrollLeft = ci * (w.children[0].offsetWidth + 12); w.onscroll = () => { const n = Math.round(w.scrollLeft / (w.children[0].offsetWidth + 12)); if (n !== ci && live(D.cards)[n]) { ci = n; [...app.querySelectorAll('.dots i')].forEach((d, i) => d.classList.toggle('on', i === n)); $('#cinfo').innerHTML = cardInfo(); } }; }
 }
 const logical = () => ({ ...D, bills: live(D.bills) });
@@ -226,7 +227,7 @@ function dues(to) {
 const iName = i => i.card ? i.card.name + ' ekstresi' : i.bill.name, iIcon = i => i.card ? 'card' : cat(i.bill.cat, i.bill.k)[1], iTint = i => i.card ? 3 : TI[i.bill.cat] ?? 0;
 const late1 = i => !i.paid && !i.skip && i.date < today();
 const payBtn = i => i.card ? `<button class="pay" data-a="paycard" data-v="${i.card.id}">Öde</button>` : i.paid ? `<button class="ic good" data-a="edittx" data-v="${i.paid._p}" aria-label="Tamamlandı, kaydı aç">${ico('ok')}</button>` : `<button class="pay" data-a="${i.skip ? 'unskip' : 'paybill'}" data-v="${i.bill.id}" data-m="${i.per}">${i.skip ? 'Geri al' : i.bill.k === 'inc' ? 'Yattı' : 'Öde'}</button>`;
-const payRow = i => `<div class="row">${bx(iIcon(i), iTint(i))}<span class="t"><b>${esc(iName(i))}</b><small><span class="${late1(i) ? 'badc' : ''}">${rel(i.date)}</span>, ${tl(i.amt)}</small></span>${payBtn(i)}</div>`;
+const payRow = i => `<div class="row">${bx(iIcon(i), iTint(i))}<span class="t"><b>${esc(iName(i))}</b><small><span class="${late1(i) ? 'badc' : ''}">${rel(i.date)}</span>, ${i.amt ? tl(i.amt) : 'Tutar belli değil'}</small></span>${payBtn(i)}</div>`;
 const tile = (i, t, l, v, a, d = '') => `<button class="card" data-a="${a}" data-v="${d}">${bx(i, t)}<span><small>${l}</small><b>${v}</b></span></button>`;
 const back = (t, r = '') => `<div class="head"><div class="bk"><button class="ic" data-a="tab" data-v="ozet" aria-label="Özete dön">${ico('prev')}</button><h1 style="font-size:21px">${t}</h1></div>${r}</div>`;
 const accRow = a => `<button class="row" data-a="acc" data-v="${a.id}">${bx(TYPES[a.type][1], { bank: 2, save: 4, cash: 1 }[a.type])}<span class="t"><b>${esc(a.name)}</b><small>${TYPES[a.type][0]}</small></span><span class="r">${tl(C.balance(a, D.txs, today()))}</span></button>`;
@@ -269,7 +270,7 @@ function kartlar() {
   const cs = live(D.cards); if (ci >= cs.length) ci = 0;
   return `<div class="navy">${back('Kartlarım', `<button class="ic" data-a="newcard" aria-label="Kart ekle">${ico('plus')}</button>`)}<div class="wal">${cs.map((c, j) => `<div class="cc c${j % 3}"><div class="head"><b>${esc(c.name)}</b><span class="chip"></span></div><div><span class="sm" style="opacity:.85">Toplam borç</span><b class="big">${tl(C.card(c, D.txs, today()).total)}</b></div><div class="head sm"><span>${esc(whoName(c.who))}</span><span>${c.limit ? 'Limit ' + tl(c.limit) : ''}</span></div></div>`).join('') || '<p style="padding:20px 0 40px">Henüz kart yok.</p>'}</div><div class="dots">${cs.map((_, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('')}</div></div><div id="cinfo">${cardInfo()}</div>`;
 }
-const evRow = i => `<div class="ev"><span><b>${C.day(i.date)}</b>${MON[+i.date.slice(5, 7) - 1].slice(0, 3)}</span><div class="evb t${late1(i) ? 5 : i.bill && i.bill.k === 'inc' ? 4 : iTint(i) === 5 ? 1 : iTint(i)}"><span class="t"><b>${esc(iName(i))}</b><small>${i.paid ? 'Tamamlandı, ' : i.skip ? 'Atlandı, ' : late1(i) ? `<span class="badc">${rel(i.date)}</span>, ` : ''}${tl(i.amt)}</small></span>${payBtn(i)}</div></div>`;
+const evRow = i => `<div class="ev"><span><b>${C.day(i.date)}</b>${MON[+i.date.slice(5, 7) - 1].slice(0, 3)}</span><div class="evb t${late1(i) ? 5 : i.bill && i.bill.k === 'inc' ? 4 : iTint(i) === 5 ? 1 : iTint(i)}"><span class="t"><b>${esc(iName(i))}</b><small>${i.paid ? 'Tamamlandı, ' : i.skip ? 'Atlandı, ' : late1(i) ? `<span class="badc">${rel(i.date)}</span>, ` : ''}${i.amt ? tl(i.amt) : 'Tutar belli değil'}</small></span>${payBtn(i)}</div></div>`;
 function odeme() {
   const t = today(), base = wk || t, dow = (new Date(base + 'T12:00:00').getDay() + 6) % 7, days = Array.from({ length: 7 }, (_, i) => C.addD(base, i - dow)), m = C.ym(t), nx = C.addM(m, 1), far = C.ym(days[6]) > nx ? C.ym(days[6]) : nx;
   const all = [...dues(m).filter(i => i.card), ...C.items(live(D.bills), D.txs, far)].sort((a, b) => a.date < b.date ? -1 : 1), open = all.filter(i => !i.paid && !i.skip), sec = (h, l) => l.length ? `<div class="sec"><h2>${h}</h2>${l.map(evRow).join('')}</div>` : '';
