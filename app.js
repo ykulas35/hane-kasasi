@@ -409,7 +409,7 @@ function profil() {
   return `<div class="navy" style="padding-bottom:62px">${back('Profil')}<div class="head" style="justify-content:start;gap:14px;margin-top:6px"><span class="av" style="width:66px;height:66px;font-size:26px">${esc(D.cfg.p1[0])}</span><div><h1 style="font-size:22px">${esc(D.cfg.p1)} ve ${esc(D.cfg.p2)}</h1><p class="sm" style="opacity:.85">${live(D.accs).length} hesap, ${live(D.cards).length} kart</p></div></div></div>
   <button class="tip bkup ${backupAge() > 13 ? 'old' : ''}" data-a="backup">${bx('shield', backupAge() > 13 ? 1 : 4)}<span class="t"><b>${backupAge() > 13 ? 'Yedek zamanı geldi' : store.get('backup') ? 'Şifreli yedek al' : 'İlk yedeğini al'}</b><p>${backupText()}</p></span>${ico('next')}</button>
   <div class="card list menu">${m('appearance','eye','Görünüm ve özet','Tema, cam görünüm ve özet kartları')}${m('history','list','Tüm hareketler')}${m('names', 'kid', 'İsimler')}${m('cats', 'tag', 'Kendi kategorilerim')}${m('budgets', 'chart', 'Aylık limitler')}</div>
-  <div class="card list menu">${waitingWorker ? m('refresh','arrow','Güncellemeyi aç','Önce son yedeğini doğrula') : ''}${m('safety','shield','Kasa güvenliği','Otomatik kilit ve depolama')}${m('checkfile','ok','Yedeği doğrula')}${m('trash','back','Çöp kutusu',D.trash.length + ' kayıt')}</div>
+  <div class="card list menu">${waitingWorker ? m('refresh','arrow','Güncellemeyi aç','Kayıtların yerinde kalır') : ''}${m('safety','shield','Kasa güvenliği','Otomatik kilit ve depolama')}${m('checkfile','ok','Yedeği doğrula')}${m('trash','back','Çöp kutusu',D.trash.length + ' kayıt')}</div>
   <div class="card list menu">${m('backup', 'save', 'Şifreli yedek al', 'Yalnızca parolanla açılır')}${m('restore', 'back', 'Yedekten geri yükle')}${m('imp', 'list', 'Ekstreden aktar', 'Banka dosyasından toplu kayıt')}${m('csv', 'fee', 'Excel için dışa aktar', 'Şifresizdir, dikkatli sakla')}${m('chpw', 'lock', 'Parolayı değiştir', 'Yeni kurtarma kodu da verir')}</div>
   ${arch.length ? `<div class="sec"><h2>Arşiv</h2><div class="card list">${arch.map(a => `<button class="row" data-a="${a.cut ? 'card' : 'acc'}" data-v="${a.id}">${bx(a.cut ? 'card' : 'bank', 0)}<span class="t"><b>${esc(a.name)}</b></span></button>`).join('')}</div></div>` : ''}
   <button class="btn bad" data-a="lock">${ico('lock')}Kasayı kilitle</button><p class="sm mut" style="text-align:center">${remembered ? 'Bu telefonda parola sorulmuyor. Kilitlersen yeniden sorulur.' : minutes() + ' dakika dokunulmazsa kendiliğinden kilitlenir.'} Ana ekrandan uygulamayı silmek kayıtları da siler.</p>`;
@@ -808,7 +808,7 @@ function trashItem(v) {
 }
 async function purge(paths) { if (!paths.length) return; await db.removeAll(paths); changed(paths.length); toast('Kalıcı olarak silindi'); }
 const A = {
-  refresh: () => { if (changes() || !store.get('backup') || store.get('pending')) return toast('Önce güncel bir yedek alıp doğrula.'); waitingWorker?.postMessage('apply'); },
+  refresh: () => { waitingWorker?.postMessage('apply'); toast('Güncelleniyor'); },
   imp: impForm, plan: () => A.tab('plan'), simulate,
   appearance, history: () => A.tab('hareket'),
   calculate: () => {
@@ -910,7 +910,7 @@ if ('serviceWorker' in navigator) {
   const active = navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (active && !sheet.open && D) location.reload(); });
   navigator.serviceWorker.register('sw.js').then(reg => {
-    const check = () => { if (reg.waiting && active) { waitingWorker = reg.waiting; render(); toast('Yeni sürüm hazır. Profilde yedek alabilirsin.'); } };
+    const check = () => setTimeout(() => { if (reg.waiting && active) { waitingWorker = reg.waiting; if (D && key) render(); toast('Yeni sürüm hazır. Profil’den güncelle.'); } }, 3000); // normalde kendiliğinden geçer
     const watch = () => reg.installing?.addEventListener('statechange',check);
     check(); watch(); reg.addEventListener('updatefound',watch);
   }).catch(() => {});
