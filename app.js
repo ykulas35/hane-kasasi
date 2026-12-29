@@ -91,7 +91,7 @@ function open() {
         if (g !== gen) return;
         seen[n] = now; cols[n] = { recs: [...now.values()].map(x => x.rec), fail };
         if (!snap.metadata.fromCache) { waiting.delete(n); if (!waiting.size) { clearTimeout(timer); stale = false; } }
-        if (names.every(x => cols[x])) { derive(); render(); accrueAll(); }
+        if (names.every(x => cols[x])) { derive(); render(); fixStmts().then(accrueAll); }
       });
     }, e => { clearTimeout(timer); if (g === gen) { stale = true; if (D) render(); else gateMsg(errText(e)); } }));
   }
@@ -529,6 +529,7 @@ function plansView(id) {
   const months = Object.entries(by).sort((a, b) => a[0] < b[0] ? -1 : 1), max = Math.max(1, ...months.map(m => m[1]));
   show('Kalan taksitler', `<div class="body"><div class="stm"><span class="mut">${esc(c.name)}</span><b>${tl(all)}</b><span>${s.plans.length} alışveriş, son taksit ${monName(months[months.length - 1][0])} ekstresinde</span></div>
     ${all > s.inst ? `<p class="sm mut">Karta fazla ödediğin ${tl(all - s.inst)} bu taksitlerden düşülecek.</p>` : ''}
+    ${c.st && (stFit(c, c.st) || {}).unsure ? `<div class="note"><p>Bu ekstre eski sürümle yüklendi, kalan taksit sayıları fazla görünebilir. Aynı PDF’i yeniden yüklersen düzelir, harcamalar ikinci kez eklenmez.</p><button class="btn soft wide" style="margin-top:10px" data-a="imp" data-v="${c.id}">Ekstreyi yeniden yükle</button></div>` : ''}
     <div><h2>Hangi alışverişten</h2>${s.plans.map(p => `<div class="pp"><div class="head"><b>${esc(p.name || (p.n ? 'Taksitli alışveriş' : 'Diğer taksitler'))}</b><b class="r">${tl(sum(p.parts))}</b></div><small>${p.n ? `Ayda ${tl(p.parts[p.parts.length - 1].amt)}, ${p.parts.length} taksit kaldı` : 'Adı ekstre kaydında bulunamadı'}, ${p.parts.length > 1 ? 'son ' : ''}${monName(p.parts[p.parts.length - 1].m)}</small></div>`).join('')}</div>
     <div><h2>Hangi ekstrede ne kadar</h2>${months.map(([m, v]) => `<div class="pm"><div class="head"><span>${monName(m)}</span><b>${tl(v)}</b></div><span class="bar"><i style="width:${hide ? 0 : Math.round(v / max * 100)}%"></i></span></div>`).join('')}</div></div>`);
 }
@@ -551,7 +552,7 @@ const papC = a => 'p-' + a.type + (a.type === 'save' && live(D.accs).filter(x =>
 const papIn = a => { const b = C.balance(a, D.txs, today()); return `<span class="t"><b>${esc(a.name)}</b><small>${accSub(a)}</small></span><b class="${b < 0 ? 'badc' : ''}">${tl(b)}</b>`; };
 function wallet(open) { // open: açık hesabın kimliği; o sırada cüzdan aşağıda, kâğıtlar içinde durur
   const l = live(D.accs), n = l.length, st = Math.min(7, 26 / n), sum = f => l.filter(f).reduce((s, a) => s + C.balance(a, D.txs, today()), 0);
-  return `<div class="wl${open ? ' low' : ''}" style="--n:${n};--st:${st.toFixed(2)}px"><i class="wb" data-w="back"></i>${l.map((a, i) => a.id === open ? '' : `<button class="pap ${papC(a)}" data-w="${a.id}" data-a="${open ? 'deck' : 'cardopen'}" data-v="${a.id}" ${open ? 'tabindex="-1" aria-hidden="true"' : ''} style="--i:${i};--in:${Math.max(6, 16 - i * 2)}px;--r0:${[-.35, .25, -.15, .2][i % 4]}deg">${papIn(a)}</button>`).join('')}${open ? '<button class="wf" data-w="front" data-a="deck" aria-label="Cüzdana geri koy">' : '<div class="wf" data-w="front">'}<span class="wtx"><small>Hesaplardaki toplam para</small><b class="big">${tl(sum(() => true))}</b><small>${l.some(a => a.type === 'save') ? tl(sum(a => a.type === 'save')) + ' kadarı birikim' : n + ' hesap'}</small></span>${open ? '</button>' : '</div>'}</div>`;
+  return `<div class="wl${open ? ' low' : ''}" style="--n:${n};--st:${st.toFixed(2)}px"><i class="wb" data-w="back"></i>${l.map((a, i) => a.id === open ? '' : `<button class="pap ${papC(a)}" data-w="${a.id}" data-a="${open ? 'deck' : 'cardopen'}" data-v="${a.id}" ${open ? 'tabindex="-1" aria-hidden="true"' : ''} style="--i:${i};--in:${Math.max(6, 16 - i * 2)}px;--r0:${[-.35, .25, -.15, .2][i % 4]}deg">${papIn(a)}</button>`).join('')}<div class="wf" data-w="front"><span class="wtx"><small>Hesaplardaki toplam para</small><b class="big">${tl(sum(() => true))}</b><small>${l.some(a => a.type === 'save') ? tl(sum(a => a.type === 'save')) + ' kadarı birikim' : n + ' hesap'}</small></span>${open ? '<button class="wfb" data-a="deck" aria-label="Cüzdana geri koy"></button>' : ''}</div></div>`;
 }
 const sgn = (c, v) => (v ? c : '') + tl(v);
 function accInfo() { // cüzdandan çıkan kâğıdın içi
@@ -960,6 +961,22 @@ const archBtn = a => a._p ? used(a.id) ? ['arch', a._p, a.arch ? 'Yeniden kullan
 let fzDay = '', fzBusy = false;
 const fzOf = a => { const f = (a.fz || [])[(a.fz || []).length - 1]; return f && f.rate ? f : null; };
 const fzId = (a, m) => 't' + m.slice(0, 4) + '/f_' + a.id + '_' + m;
+// Taksit sayısı eski sürümde yanlış okunan ekstreleri bir kez onarır
+let stBusy = false;
+const stFit = (c, S) => C.refit(S, [...D.txs, ...D.trash.map(x => x.rec)].filter(t => t.sm === S.m && t.from === c.id));
+async function fixStmts() {
+  if (stBusy || !D || !key) return; stBusy = true; const g = gen, k = key;
+  try {
+    const docs = {}; let n = 0;
+    for (const c of D.cards) {
+      if (!c.st || c.st.tv) continue; const notes = new Map(), fit = S => { const r = stFit(c, S); if (!r || !r.st) return S; for (const [t, v] of r.notes) if (t._p && D.txBy[t._p]) notes.set(t, v); if (r.st.plan !== S.plan) n++; return r.st; };
+      const st = fit(c.st), sts = c.sts && c.sts.map(fit); if (st === c.st && !(sts || []).some((x, i) => x !== c.sts[i])) continue;
+      const { _p, id, ...body } = c; docs[_p] = await C.enc(k, { ...body, st, ...(sts ? { sts } : {}) }, _p);
+      for (const [t, note] of notes) { const { _p: p, id: _, ...r } = t; docs[p] = await C.enc(k, { ...r, note }, p); }
+    }
+    if (Object.keys(docs).length && g === gen) { await db.putAll({}, docs); if (n) toast('Kartlarındaki taksit sayıları düzeltildi'); }
+  } catch (e) { console.error(e); } finally { stBusy = false; }
+}
 async function accrueAll() {
   if (fzBusy || !D || !key) return; fzBusy = true; const g = gen, k = key; fzDay = today();
   try {
@@ -1127,7 +1144,7 @@ function impList(acc, rows) {
 // Kart ekstresi (PDF). Borç ekstrede yazan tutardır, harcamalar yalnızca rapora girer
 function stmtList(acc, rows, st) {
   const g = gen, m = [-1, 0, 1].map(n => C.addM(C.ym(st.cut), n)).sort((a, b) => Math.abs(C.daysTo(C.dayIn(a, acc.cut), st.cut)) - Math.abs(C.daysTo(C.dayIn(b, acc.cut), st.cut)))[0];
-  const old = !!acc.st && acc.st.m > m, card = { m, cut: st.cut, due: st.due, l4: st.last4, inst: [], total: st.total, min: st.min || 0 };
+  const old = !!acc.st && acc.st.m > m, card = { m, cut: st.cut, due: st.due, l4: st.last4, inst: [], tv: 1, total: st.total, min: st.min || 0 };
   const known = {}, same = o => o.k + Statement.same(o.desc); for (const t of D.txs) if (t.cat && t.k !== 'tr' && t.note) known[t.k + Statement.same(t.note)] ??= t.cat;
   const near = (a, b, n) => Math.abs(C.daysTo(a, b)) <= n, usedTx = new Set(), usedBill = new Set();
   const its = C.items(live(D.bills), D.txs, C.addM(C.ym(today()), 1)).filter(i => !i.paid && !i.skip && i.amt && !i.guess && i.bill.acc === acc.id && i.bill.k === 'exp');

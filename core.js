@@ -145,6 +145,21 @@
     return { due, period: per, later, total, schedule, dueDate: schedule[0]?.date || dueOf(last, c), cutDate: dayIn(next, c.cut), left: c.limit ? c.limit - total : null };
   }
   // Henüz ekstreye girmemiş taksitlerin dökümü: [{name, no, n, parts: [{m, amt}]}]
+  // Eski sürüm "x9 … 5.Taksit" yazısını 9 taksit kaldı diye okumuştu; doğrusu toplam 9. Yüklenmiş ekstreyi yerinde onarır.
+  // -> null: yapılacak iş yok, {unsure}: anlaşılamadı, {st, notes: [[kayıt, yeni not]]}
+  function refit(S, own) {
+    if (!S || S.tv || !(S.inst || []).length) return null;
+    const read = t => { const q = /, (\d+)\/(\d+) taksit$/.exec(t.note || ''); return q ? { t, d: t.note.slice(0, q.index), no: +q[1], left: q[2] - q[1] } : null; }, noted = own.map(read).filter(Boolean);
+    const rows = S.plan ? S.plan.map(p => ({ ...p })) : noted.filter(r => r.left > 0).map(r => ({ d: r.d, no: r.no, left: r.left, rest: r.t.amt * r.left })), sum = l => l.reduce((a, b) => a + b, 0), all = sum(rows.map(r => r.rest));
+    if (!rows.length) return { unsure: true };
+    if (rows.some(r => r.no > r.left)) return { st: { ...S, tv: 1 }, notes: [] }; // başka düzen: kalan sayısı zaten doğru
+    // Bankanın yazdığı toplam, aylık tutarın katından birkaç kuruş ayrılır; bu yalnızca yanlış okunan düzende olur
+    const gap = sum(S.inst) - all, odd = S.plan ? rows.some(r => r.rest % r.left) : gap !== 0;
+    if (!odd || Math.abs(gap) > sum(rows.map(r => r.left))) return { unsure: true };
+    const plan = rows.map(r => { const left = r.left - r.no; return { d: r.d, no: r.no, left, rest: Math.round(r.rest / r.left) * left }; }).filter(r => r.left > 0), inst = [];
+    for (const r of plan) split(r.rest, r.left).forEach((a, i) => { inst[i] = (inst[i] || 0) + a; });
+    return { st: { ...S, inst, plan, tv: 1 }, notes: noted.filter(r => r.left >= r.no).map(r => [r.t, `${r.d}, ${r.no}/${r.left} taksit`]) };
+  }
   function plans(c, txs, today) {
     const next = ym(card(c, txs, today).cutDate), S = c.st && c.st.cut <= today ? c.st : null, out = [];
     const add = (name, no, n, from, parts) => {
@@ -360,5 +375,5 @@
   }
   const dec = async (key, d, path) => JSON.parse(td.decode(await C().subtle.decrypt({ name: 'AES-GCM', iv: un64(d.iv), additionalData: te.encode(path) }, key, un64(d.ct))));
 
-  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, dayYield, accrue, termYield, termTax, matured, stmtOf, monthOf, dueOf, card, plans, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
+  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, dayYield, accrue, termYield, termTax, matured, stmtOf, monthOf, dueOf, card, plans, refit, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
 })(globalThis);

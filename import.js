@@ -110,7 +110,7 @@
       word[0] = { ...word[0], s: word[0].s.replace(DAY, '').replace(DAY, '') };
       let desc = word.map(q => q.s.replace(DAY, '')).filter(x => {
         const t = /^([\d.]+,\d{2})\s*[xX×]\s*(\d{1,2})\s*=\s*([\d.]+,\d{2})\s*(\d{1,2})\s*\.?\s*taksit/i.exec(x);
-        if (t) { left = +t[2]; rest = money(t[3]); no = +t[4]; return false; }
+        if (t) { const n = +t[2]; no = +t[4]; left = no > n ? n : n - no; return false; } // 100,00x9=900,00 5.Taksit: 9 taksidin beşincisi, 4 ay kaldı
         return x && !/^[\d.,]+\s?(TL|₺|USD|EUR|GBP|[A-Z]{3})$/.test(x);
       }).join(' ');
       const t2 = !no && /(\d{1,2})\s*\/\s*(\d{1,2})\s*\.?\s*taksit|taksit\s*:?\s*(\d{1,2})\s*\/\s*(\d{1,2})/i.exec(desc);
