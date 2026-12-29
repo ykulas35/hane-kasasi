@@ -46,6 +46,48 @@
     return b;
   }
 
+  // Günlük vadeli hesap. f: {rate, tax: yüzdenin yüzde biri; mode: 'fix' faizsiz kısım kuruş, 'pct' faizsiz kısmın oranı (milyonda)}
+  function dayYield(bal, f) {
+    const idle = Math.max(0, Math.min(bal, f.mode === 'pct' ? Math.round(bal * f.free / 1e6) : f.free || 0)), base = Math.max(0, bal - idle);
+    const gross = Math.round(base * f.rate / 3650000), tax = Math.round(gross * (f.tax || 0) / 10000);
+    return { base, idle: Math.max(0, bal) - base, gross, tax, net: gross - tax };
+  }
+  // acc.fz: [{from, ...f}] ayar geçmişi. Gün sonundaki para ertesi gün faizini verir ve o faiz de faiz kazanır.
+  // Sonuç: ay başına {net, gross, tax, date}. Hep baştan hesaplanır, tekrar çalışması bir şey değiştirmez.
+  function accrue(acc, txs, today, skip = []) {
+    const l = [...(acc.fz || [])].sort((a, b) => a.from < b.from ? -1 : 1), out = {}; if (!l.length) return out;
+    const day = {}, first = l[0].from; let b = acc.open || 0, k = 0;
+    for (const t of txs) {
+      if (t.fz || t.date > today || (t.from !== acc.id && t.to !== acc.id)) continue;
+      const v = (t.to === acc.id ? t.amt : 0) - (t.from === acc.id ? t.amt : 0);
+      if (t.date <= first) b += v; else day[t.date] = (day[t.date] || 0) + v;
+    }
+    for (let d = first; d < today;) {
+      while (k + 1 < l.length && l[k + 1].from <= d) k++;
+      const y = dayYield(b, l[k]); d = addD(d, 1); b += day[d] || 0;
+      if (!y.net || skip.includes(ym(d))) continue;
+      const m = out[ym(d)] ||= { net: 0, gross: 0, tax: 0, date: d }; m.net += y.net; m.gross += y.gross; m.tax += y.tax; m.date = d; b += y.net;
+    }
+    return out;
+  }
+
+  // Vadeli hesap. d: {start, days, rate, tax, base, renew}
+  function termYield(d) {
+    const gross = Math.round(d.base / 3650000 * d.rate * d.days), tax = Math.round(gross * (d.tax || 0) / 10000);
+    return { gross, tax, net: gross - tax, end: addD(d.start, d.days) };
+  }
+  const termTax = days => days <= 183 ? 1750 : days <= 366 ? 1500 : 1000;
+  // Dolan vadeler ve sıradaki vade (yenilenmiyorsa next yok). Vade dolduğunda hesapta olmayan paraya faiz yazılmaz.
+  function matured(acc, txs, today) {
+    let d = acc.td; const pays = []; let extra = 0;
+    while (d && addD(d.start, d.days) <= today) {
+      const end = addD(d.start, d.days), y = termYield({ ...d, base: Math.max(0, Math.min(d.base, balance(acc, txs, end) + extra)) });
+      if (y.net > 0) { pays.push({ date: end, ...y }); extra += y.net; }
+      d = d.renew && y.net > 0 ? { ...d, start: end, base: Math.min(d.base, balance(acc, txs, end) + extra - y.net) + y.net } : null;
+    }
+    return { pays, next: d };
+  }
+
   // ---------- kredi kartı ----------
   // Bir harcamanın gireceği ekstrenin ayı
   const stmtOf = (date, cut) => date <= dayIn(ym(date), cut) ? ym(date) : addM(ym(date), 1);
@@ -318,5 +360,5 @@
   }
   const dec = async (key, d, path) => JSON.parse(td.decode(await C().subtle.decrypt({ name: 'AES-GCM', iv: un64(d.iv), additionalData: te.encode(path) }, key, un64(d.ct))));
 
-  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, stmtOf, monthOf, dueOf, card, plans, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
+  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, dayYield, accrue, termYield, termTax, matured, stmtOf, monthOf, dueOf, card, plans, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
 })(globalThis);

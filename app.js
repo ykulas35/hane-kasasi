@@ -91,7 +91,7 @@ function open() {
         if (g !== gen) return;
         seen[n] = now; cols[n] = { recs: [...now.values()].map(x => x.rec), fail };
         if (!snap.metadata.fromCache) { waiting.delete(n); if (!waiting.size) { clearTimeout(timer); stale = false; } }
-        if (names.every(x => cols[x])) { derive(); render(); }
+        if (names.every(x => cols[x])) { derive(); render(); accrueAll(); }
       });
     }, e => { clearTimeout(timer); if (g === gen) { stale = true; if (D) render(); else gateMsg(errText(e)); } }));
   }
@@ -206,9 +206,9 @@ async function boot() {
 let hidAt = 0, touched = Date.now();
 const minutes = () => [1,2,5,10,15].includes(+store.get('idle')) ? +store.get('idle') : 5;
 const mayLock = ms => { if (key && !remembered && ms && D) lock(); };
-document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); if (document.hidden) hidAt = Date.now(); else { mayLock(hidAt && Date.now() - hidAt >= Math.min(2, minutes()) * 60000); touched = Date.now(); if (D && key) render(); } });
+document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); if (document.hidden) hidAt = Date.now(); else { mayLock(hidAt && Date.now() - hidAt >= Math.min(2, minutes()) * 60000); touched = Date.now(); if (D && key) { render(); accrueAll(); } } });
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = Date.now(); }, true);
-setInterval(() => mayLock(Date.now() - touched >= minutes() * 60000), 5000);
+setInterval(() => { mayLock(Date.now() - touched >= minutes() * 60000); if (D && key && fzDay !== today()) accrueAll(); }, 5000);
 
 // ---------- ekranlar ----------
 Object.assign(I, { bell: 'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4', warn: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v6M12 16h.01', find: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', goal: 'M5 21V4h12l-2 4 2 4H5', arrow: 'M4 12h15M13 6l6 6-6 6', share: 'M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11V15h7v-1A6 6 0 0 0 12 3z' });
@@ -595,7 +595,7 @@ function rapor() {
 }
 function birikim() {
   const r = C.month(C.flows(D.txs), C.ym(today()));
-  return `<div class="navy" style="padding-bottom:70px">${back('Birikim')}</div><div style="margin-top:-76px;display:grid;gap:12px">${live(D.accs).some(a => a.type === 'save') ? '' : '<button class="card" data-a="newacc" data-v="save"><b>Birikim hesabı ekle</b><p class="mut">Birikimini ve hedefini burada izle.</p></button>'}${live(D.accs).filter(a => a.type === 'save').map(a => { const b = C.balance(a, D.txs, today()), p = a.goal ? Math.min(100, b / a.goal * 100) : 0; return `<button class="card" data-a="acc" data-v="${a.id}"><span class="head" style="justify-content:start">${bx('save', 4)}<span><span class="mut">${esc(a.name)}</span><b style="display:block;font-size:26px;letter-spacing:-.02em">${tl(b)}</b></span></span>${a.goal ? `<span class="bar"><i style="width:${p}%"></i></span><span class="kv" style="padding-bottom:0"><span>Hedef ${tl(a.goal)}</span><b>%${Math.floor(p)}</b></span>` : ''}</button>`; }).join('')}<button class="btn" data-a="tosave">${ico('plus')}Birikime aktar</button></div>${limits(r)}`;
+  return `<div class="navy" style="padding-bottom:70px">${back('Birikim')}</div><div style="margin-top:-76px;display:grid;gap:12px">${live(D.accs).some(a => a.type === 'save') ? '' : '<button class="card" data-a="newacc" data-v="save"><b>Birikim hesabı ekle</b><p class="mut">Birikimini ve hedefini burada izle.</p></button>'}${live(D.accs).filter(a => a.type === 'save').map(a => { const b = C.balance(a, D.txs, today()), p = a.goal ? Math.min(100, b / a.goal * 100) : 0; return `<button class="card" data-a="acc" data-v="${a.id}"><span class="head" style="justify-content:start">${bx('save', 4)}<span><span class="mut">${esc(a.name)}</span><b style="display:block;font-size:26px;letter-spacing:-.02em">${tl(b)}</b></span></span>${fzOf(a) ? `<span class="kv" style="padding-bottom:0"><span>Bu ay faiz, ${pct(fzOf(a).rate)}</span><b class="good">+${tl((D.txBy[fzId(a, C.ym(today()))] || { amt: 0 }).amt)}</b></span>` : a.td ? `<span class="kv" style="padding-bottom:0"><span>Vade sonu ${dayName(C.termYield(a.td).end)}</span><b class="good">+${tl(C.termYield(a.td).net)}</b></span>` : ''}${a.goal ? `<span class="bar"><i style="width:${p}%"></i></span><span class="kv" style="padding-bottom:0"><span>Hedef ${tl(a.goal)}</span><b>%${Math.floor(p)}</b></span>` : ''}</button>`; }).join('')}<button class="btn" data-a="tosave">${ico('plus')}Birikime aktar</button></div>${limits(r)}`;
 }
 function profil() {
   const arch = [...D.accs, ...D.cards].filter(a => a.arch);
@@ -801,6 +801,7 @@ function txForm(p = {}) {
     f.onclick = e => { const b = e.target.closest('[data-fq]'); if (!b) return; const t = freq[+b.dataset.fq]; keep(); s = { ...s, amt: s.amt || t.amt, cat: t.cat, from: t.from, who: t.who || '', note: t.note, n: 1 }; draw(); $('#tx-amt', sheet).select(); };
     f.onchange = e => { const id = e.target.name || e.target.id; if (id === 'k') { keep(); s.k = e.target.value; s.cat = ''; s.from = ''; s.to = ''; draw(); $('[name=k]:checked', sheet).focus(); } else if (id === 'tx-from' && s.k === 'exp') { keep(); draw(); $('#tx-from', sheet).focus(); } };
   };
+  if (p.fz) return show('Günlük faiz', `<div class="body"><div class="stm"><span class="mut">${esc(accName(p.to))}, ${monName(p.date.slice(0, 7))}</span><b>+${tl(p.amt)}</b><span>${dayName(p.date)} gününe kadar</span></div><div class="kvs">${kv2('Faiz', tl(p.gross))}${kv2('Vergi', '−' + tl(p.tax))}</div><p class="sm mut">Uygulama her gün kendisi ekler. Bankadakiyle fark oluşursa hesaptan Bakiyeyi düzelt’i kullan.</p>${D.byId[p.to] ? `<button class="btn soft wide" data-a="fzform" data-v="${p.to}">Faiz ayarı</button>` : ''}</div>`);
   if (p.k === 'adj') return show('Bakiye düzeltme', `<div class="body"><p>${dayName(p.date)} tarihinde ${esc(accName(p.from || p.to))} bakiyesi ${p.to ? '+' : '−'}${tl(p.amt)} düzeltildi.</p><button class="btn bad wide" data-a="deltx" data-v="${path}">Düzeltmeyi sil</button></div>`);
   draw(); if (!edit && !s.amt) $('#tx-amt', sheet).focus();
 }
@@ -821,6 +822,85 @@ function quick(type, title) {
 }
 const used = id => D.txs.some(t => t.from === id || t.to === id) || D.bills.some(b => b.acc === id);
 const archBtn = a => a._p ? used(a.id) ? ['arch', a._p, a.arch ? 'Yeniden kullanıma aç' : 'Arşivle'] : ['delacc', a._p, 'Sil'] : null;
+// ---------- günlük faiz ----------
+// Aradan geçen günlerin faizini ay başına tek gelir kaydında toplar. Telefon günlerce açılmasa da açılışta tamamlanır.
+let fzDay = '', fzBusy = false;
+const fzOf = a => { const f = (a.fz || [])[(a.fz || []).length - 1]; return f && f.rate ? f : null; };
+const fzId = (a, m) => 't' + m.slice(0, 4) + '/f_' + a.id + '_' + m;
+async function accrueAll() {
+  if (fzBusy || !D || !key) return; fzBusy = true; const g = gen, k = key; fzDay = today();
+  try {
+    const docs = {}; let say = '';
+    for (const a of live(D.accs)) {
+      if (a.td) { const r = C.matured(a, D.txs, fzDay); if (r.pays.length || !r.next) {
+        const { _p, id, ...body } = a; docs[_p] = await C.enc(k, { ...body, td: r.next || undefined }, _p);
+        for (const [i, y] of r.pays.entries()) { const p = 't' + y.date.slice(0, 4) + '/d_' + id + '_' + y.date; docs[p] = await C.enc(k, { t: 'tx', k: 'inc', cat: 'faiz', to: id, amt: y.net, date: y.date, note: 'Vade faizi', who: a.who || '', at: Date.now() + i }, p); }
+        if (r.pays.length) say = a.name + ' vadesi doldu, ' + (hide ? 'faizi' : nf.format(r.pays.reduce((s, y) => s + y.net, 0) / 100) + ' ₺ faiz') + ' eklendi';
+      } continue; }
+      if (!a.fz) continue; const pre = 'f_' + a.id + '_', cut = D.trash.filter(x => x._p.split('/')[1].startsWith(pre)).map(x => x._p.slice(-7)), res = C.accrue(a, D.txs, fzDay, cut);
+      for (const m of new Set([...Object.keys(res), ...D.txs.filter(t => t.fz && t.to === a.id).map(t => t._p.slice(-7))])) {
+        const p = fzId(a, m), was = D.txBy[p], r = res[m]; if (was ? was.amt === (r ? r.net : 0) && was.date === (r ? r.date : was.date) : !r) continue;
+        docs[p] = await C.enc(k, { t: 'tx', k: 'inc', fz: 1, cat: 'faiz', to: a.id, amt: r ? r.net : 0, gross: r ? r.gross : 0, tax: r ? r.tax : 0, date: r ? r.date : was.date, note: 'Günlük faiz', who: a.who || '', at: was ? was.at : Date.now() }, p);
+      }
+    }
+    if (Object.keys(docs).length && g === gen) { await db.putAll({}, docs); if (say) toast(say); }
+  } catch (e) { console.error(e); fzDay = ''; } finally { fzBusy = false; }
+}
+const pct = v => '%' + String(v / 100).replace('.', ',');
+const TERM = [[32, 'Aylık, 32 gün'], [92, '3 aylık, 92 gün'], [181, '6 aylık, 181 gün'], [365, 'Yıllık, 365 gün'], [0, 'Başka gün sayısı']];
+function fzBox(a) {
+  if (a.type === 'cash') return ''; const f = fzOf(a), d = a.td, kv = (k, v) => `<div class="head"><span>${k}</span><b>${v}</b></div>`;
+  if (!f && !d) return `<button class="btn soft wide" data-a="fzform" data-v="${a.id}">Faiz ekle</button>`;
+  const b = C.balance(a, D.txs, today()), box = (h, x) => `<div><div class="head"><h2>${h}</h2><button class="link" data-a="fzform" data-v="${a.id}">Ayarla</button></div><div class="kvs">${x}</div></div>`;
+  if (d) { const y = C.termYield(d); return box('Vadeli faiz', kv('Vadedeki para', tl(d.base)) + kv('Yıllık oran', pct(d.rate)) + kv('Vade sonu', dayName(y.end) + (C.daysTo(today(), y.end) <= 14 ? ', ' + rel(y.end).toLocaleLowerCase('tr') : '')) + kv('Vade sonunda eklenecek', '+' + tl(y.net)) + kv('Sonra', d.renew ? 'Vade yenilenir' : 'Vade biter')) + (b < d.base ? '<p class="note">Hesaptaki para vadeye bağlanandan az. Vadeyi bozduysan Ayarla’dan faizi kapat.</p>' : ''); }
+  const y = C.dayYield(b, f), m = D.txBy[fzId(a, C.ym(today()))];
+  return box('Günlük faiz', kv('Yıllık oran', pct(f.rate)) + kv('Faiz işleyen', tl(y.base)) + kv('Faiz işlemeyen', tl(y.idle)) + kv('Yarın eklenecek', '+' + tl(y.net)) + kv('Bu ay eklenen', '+' + tl(m ? m.amt : 0)));
+}
+// Kapatılınca geçmiş günlerin faizi yerinde kalır
+const fzStop = a => { const l = (a.fz || []).filter(x => x.from < today()); return !fzOf(a) ? a.fz : l.length ? [...l, { from: today(), rate: 0, tax: 0, mode: 'fix', free: 0 }] : undefined; };
+function fzForm(id) {
+  const a = D.byId[id]; if (!a) return; const f = fzOf(a), d = a.td, b = C.balance(a, D.txs, today());
+  if (b <= 0) return toast('Önce hesabın bakiyesini gir.');
+  const std = !d || TERM.some(t => t[0] === d.days);
+  show(f || d ? 'Faiz ayarı' : 'Faiz ekle', `<form><p class="mut">${esc(a.name)}, bugün <b>${tl(b)}</b></p>
+    ${F.seg('fz-k', [['day', 'Günlük'], ['term', 'Vadeli']], d ? 'term' : 'day', 'Faiz türü')}
+    ${F.amt('fz-rate', 'Yıllık faiz oranı (%)', f ? f.rate : d ? d.rate : 0, true)}
+    <div class="fzs" id="fz-day">${F.amt('fz-base', 'Bankanın faiz işlettiği tutar (TL)', f ? C.dayYield(b, f).base : b, false, 'Paranın hepsine faiz işliyorsa olduğu gibi bırak.')}
+    ${F.seg('fz-mode', [['fix', 'Aynı tutar'], ['pct', 'Aynı oran']], f ? f.mode : 'fix', 'Bakiye değişince faizsiz kısım nasıl kalsın?')}</div>
+    <div class="fzs" id="fz-term">${F.amt('fz-main', 'Vadeye bağlanan para (TL)', d ? d.base : b)}
+    <div class="two">${F.date('fz-start', 'Vade başlangıcı', d ? d.start : today())}${F.sel('fz-len', 'Vade', TERM, std ? d ? d.days : 32 : 0)}</div>
+    <label class="f" id="fz-dl">Kaç gün<input id="fz-days" inputmode="numeric" autocomplete="off" maxlength="4" value="${std ? '' : d.days}"></label>
+    ${F.seg('fz-renew', [['1', 'Yenilensin'], ['', 'Bitsin']], d && !d.renew ? '' : '1', 'Vade dolunca')}</div>
+    ${F.amt('fz-tax', 'Vergi kesintisi, stopaj (%)', f ? f.tax : d ? d.tax : 1750, false, 'Bankanın gösterdiği oranı yaz. Değişirse buradan güncelle.')}
+    <div class="kvs" id="fz-sum"></div>${F.end('Kaydet', f || d ? ['fzoff', a.id, 'Faizi kapat'] : null)}</form>`, async (_, form) => {
+    const n = read(form); if (n.err) throw { show: n.err };
+    await put(a._p, n.d ? { ...a, fz: fzStop(a), td: n.d } : { ...a, td: undefined, fz: [...(a.fz || []).filter(x => x.from < today()), n.f] });
+    return n.d ? 'Kaydedildi, faiz vade sonunda eklenir' : f ? 'Faiz ayarı kaydedildi' : 'Kaydedildi, ilk faiz yarın eklenir';
+  });
+  const form = $('form', sheet), el = i => $('#' + i, form), days = () => +el('fz-len').value || (/^\d+$/.test(el('fz-days').value.trim()) ? +el('fz-days').value : 0); let taxed = !!(f || d);
+  const read = r => {
+    const v = i => C.parse(el(i).value.trim() || '0'), rate = v('fz-rate'), tax = v('fz-tax'), term = pick(r, 'fz-k') === 'term', base = v(term ? 'fz-main' : 'fz-base');
+    if (!(rate > 0 && rate <= 20000)) return { err: 'Faiz oranını yaz. Örnek: 34' }; if (tax === null || tax < 0 || tax >= 10000) return { err: 'Vergi oranını kontrol et. Örnek: 17,5' };
+    if (!(base > 0)) return { err: term ? 'Vadeye bağlanan parayı yaz.' : 'Faiz işleyen tutarı yaz.' }; if (base > b) return { err: 'Bu tutar hesaptaki paradan fazla olamaz.' };
+    if (term) {
+      const start = el('fz-start').value, n = days(); if (!C.validDate(start) || start > today()) return { err: 'Vade başlangıcı bugün ya da daha önce olmalı.' };
+      if (!(n >= 1 && n <= 1830)) return { err: 'Vadenin kaç gün olduğunu yaz.' }; if (C.addD(start, n) <= today()) return { err: 'Bu vade dolmuş. Şu an süren vadenin başlangıcını yaz.' };
+      return { d: { start, days: n, rate, tax, base, renew: pick(r, 'fz-renew') ? 1 : 0 } };
+    }
+    const mode = pick(r, 'fz-mode'); return { f: { from: today(), rate, tax, mode, free: mode === 'pct' ? Math.round((b - base) / b * 1e6) : b - base } };
+  }, sum = e => {
+    const term = pick(form, 'fz-k') === 'term'; if (e && e.target.id === 'fz-tax') taxed = true;
+    el('fz-day').hidden = term; el('fz-term').hidden = !term; el('fz-dl').hidden = el('fz-len').value !== '0';
+    if (!taxed || (e && ['fz-len', 'fz-days'].includes(e.target.id))) el('fz-tax').value = forInput(term ? C.termTax(days() || 32) : 1750);
+    const n = read(form), y = n.f ? C.dayYield(b, n.f) : n.d && C.termYield(n.d);
+    el('fz-sum').innerHTML = !y ? '' : (n.f ? kv2('Faiz işlemeyen', tl(y.idle)) + kv2('Günlük faiz', tl(y.gross)) : kv2('Vade sonu', dayName(y.end)) + kv2('Faiz', tl(y.gross))) + kv2('Vergi', '−' + tl(y.tax)) + kv2(n.f ? 'Her gün hesabına eklenecek' : 'Vade sonunda eklenecek', '+' + tl(y.net));
+  };
+  form.oninput = form.onchange = sum; sum();
+}
+async function fzOff(id) {
+  const a = D.byId[id], { fz, td } = a;
+  await put(a._p, { ...a, td: undefined, fz: fzStop(a) }); sheet.close(); toast('Faiz kapatıldı', () => put(a._p, { ...D.byId[id], fz, td }));
+}
 function accForm(a) {
   const path = a._p || newPath('acc');
   show(a._p ? 'Hesabı düzenle' : TYPES[a.type][0] + ' ekle', `<form>${a._p ? '' : F.seg('type', [['bank', 'Banka'], ['save', 'Birikim'], ['cash', 'Nakit']], a.type)}${F.text('a-name', 'Hesap adı', a.name, 'Örneğin Maaş hesabı', 40)}${a._p ? '' : F.amt('a-open', 'Bugünkü bakiye (TL)', 0, true, 'Bundan sonraki kayıtlar bu bakiyenin üstüne işlenir.') + negBox(false)}${F.amt('a-goal', 'Birikim hedefi (TL)', a.goal, false, 'Birikim hesapları için, isteğe bağlı.')}${F.end('Kaydet', archBtn(a))}</form>`, async (f, form) => {
@@ -1018,7 +1098,7 @@ function detail(a) {
   const isC = !!a.cut, t = today(), l = D.txs.filter(x => x.from === a.id || x.to === a.id), s = isC && cardSums(a);
   const kv = (k, v) => `<div class="head"><span>${k}</span><b>${v}</b></div>`;
   show(a.name, `<div class="body">${isC ? `<div class="kvs">${kv('Ödenecek ekstre', tl(s.due))}${s.due ? s.schedule.filter(r => r.billed).map(r => kv(dayName(r.date), tl(r.amt))).join('') : ''}${kv('Dönem içi harcama', tl(s.fresh))}${kv('Sonraki kesim', dayName(s.cutDate))}${instRow(a, s)}${kv('Toplam borç', tl(s.total))}${s.left === null ? '' : kv('Kullanılabilir limit', tl(s.left))}</div>` : `<div style="font-size:36px;font-weight:800;letter-spacing:-.02em">${tl(C.balance(a, D.txs, t))}</div>`}
-  <div class="two">${isC ? `<button class="btn em" data-a="paycard" data-v="${a.id}">Ödeme yap</button>` : `<button class="btn em" data-a="fix" data-v="${a.id}">Bakiyeyi düzelt</button>`}<button class="btn soft" data-a="${isC ? 'editcard' : 'editacc'}" data-v="${a.id}">Düzenle</button></div>${isC ? `<button class="btn soft wide" data-a="imp" data-v="${a.id}">Ekstre yükle (PDF)</button><button class="link" data-a="fix" data-v="${a.id}">Bankadaki borçla uyuşmuyor mu? Düzelt</button>` : ''}
+  <div class="two">${isC ? `<button class="btn em" data-a="paycard" data-v="${a.id}">Ödeme yap</button>` : `<button class="btn em" data-a="fix" data-v="${a.id}">Bakiyeyi düzelt</button>`}<button class="btn soft" data-a="${isC ? 'editcard' : 'editacc'}" data-v="${a.id}">Düzenle</button></div>${isC ? `<button class="btn soft wide" data-a="imp" data-v="${a.id}">Ekstre yükle (PDF)</button><button class="link" data-a="fix" data-v="${a.id}">Bankadaki borçla uyuşmuyor mu? Düzelt</button>` : fzBox(a)}
   <div><h2>Son hareketler</h2>${l.slice(0, 30).map(txRow).join('') || '<p class="empty">Henüz hareket yok.</p>'}</div></div>`);
 }
 function fixForm(a) {
@@ -1245,8 +1325,8 @@ const A = {
   delbill: (v, b) => sure(b, async () => { const a = byP(v); await drop(v); toast('Kayıt silindi', () => put(v, a)); }), rep: v => { rep = v; render(); }, week: v => { wk = v; sel = ''; render(); }, day: v => { sel = sel === v ? '' : v; wk = v; render(); },
   newacc: v => accForm({ type: v || 'bank' }), newcard: () => cardForm(), newbill: v => billForm({ k: v }), acc: v => detail(D.byId[v]), card: v => detail(D.byId[v]), editacc: v => accForm(D.byId[v]), editcard: v => cardForm(D.byId[v]), fix: v => fixForm(D.byId[v]), bill: v => billForm(D.bills.find(b => b.id === v)),
   settings: () => { tab = 'profil'; render(); }, welcome, setup: setupView, newphone: newPhoneView, me: meForm, cats: catsForm, budgets: budgetForm, chpw: pwForm, backup, csv, restore: () => restoreForm(),
-  plans: plansView, stdrop: v => stmtDrop(...v.split('|')), stdropok: (v, b) => sure(b, () => stmtDropOk(v)),
-  deltx: (v, b) => sure(b, async () => { const t = D.txBy[v]; await drop(v); toast(t.sm && D.byId[t.from || t.to]?.st?.total !== undefined ? 'Silindi, kart borcun değişmedi' : 'Kayıt silindi', () => put(v, t)); }),
+  plans: plansView, fzform: fzForm, fzoff: (v, b) => sure(b, () => fzOff(v)), stdrop: v => stmtDrop(...v.split('|')), stdropok: (v, b) => sure(b, () => stmtDropOk(v)),
+  deltx: (v, b) => D.txBy[v]?.fz ? toast('Bunu uygulama ekler. Durdurmak için hesaptan faizi kapat.') : sure(b, async () => { const t = D.txBy[v]; await drop(v); toast(t.sm && D.byId[t.from || t.to]?.st?.total !== undefined ? 'Silindi, kart borcun değişmedi' : 'Kayıt silindi', () => put(v, t)); }),
   delacc: (v, b) => sure(b, async () => { const a = byP(v); await drop(v); toast('Silindi', () => put(v, a)); }),
   arch: (v, b) => { const a = byP(v); if (!a.arch && a.t !== 'bill' && (a.cut ? C.card(a, D.txs, today()).total : C.balance(a, D.txs, today()))) return toast('Önce bakiyeyi ya da borcu sıfırla.'); if (!a.arch && a.t !== 'bill' && live(D.bills).some(x => x.acc === a.id)) return toast('Bu hesaba bağlı düzenli kayıtlar var. Önce onları taşı.'); return sure(b, async () => { await put(v, { ...a, arch: !a.arch }); toast('Kaydedildi'); }); },
   skip: (v, b) => sure(b, async () => { const [id, m] = v.split('|'), x = D.bills.find(y => y.id === id); await put(x._p, { ...x, skip: [...(x.skip || []), m] }); toast('Bu dönem atlandı'); }),
