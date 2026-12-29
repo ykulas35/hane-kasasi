@@ -32,10 +32,10 @@
       q.onsuccess = () => { const c = q.result; if (c) { data[c.key] = c.value; c.continue(); } };
       return { result: data };
     }),
-    putAll: async docs => {
-      // add mevcut veriyi ezmez. Çakışmada işlemin tamamı iptal edilir.
-      await run('readwrite', s => { for (const p in docs) s.add(docs[p], p); });
-      for (const c of new Set(Object.keys(docs).map(p => p.split('/')[0]))) after(c + '/');
+    putAll: async (docs, over = {}) => {
+      // add mevcut veriyi ezmez. Çakışmada işlemin tamamı iptal edilir. over: bilerek yenilenen kayıtlar
+      await run('readwrite', s => { for (const p in docs) s.add(docs[p], p); for (const p in over) s.put(over[p], p); });
+      for (const c of new Set([...Object.keys(docs), ...Object.keys(over)].map(p => p.split('/')[0]))) after(c + '/');
     },
     removeAll: async paths => {
       await run('readwrite', s => { for (const p of paths) s.delete(p); });
