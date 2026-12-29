@@ -102,6 +102,24 @@
     }
     return { due, period: per, later, total, schedule, dueDate: schedule[0]?.date || dueOf(last, c), cutDate: dayIn(next, c.cut), left: c.limit ? c.limit - total : null };
   }
+  // Henüz ekstreye girmemiş taksitlerin dökümü: [{name, no, n, parts: [{m, amt}]}]
+  function plans(c, txs, today) {
+    const next = ym(card(c, txs, today).cutDate), S = c.st && c.st.cut <= today ? c.st : null, out = [];
+    const add = (name, no, n, from, parts) => {
+      const l = parts.map((amt, i) => ({ m: addM(from, i), amt })), left = l.filter(p => p.m >= next && (!S || p.m > S.m) && p.amt);
+      if (left.length) out.push({ name, no: n ? n - left.length : 0, n, parts: left });
+    };
+    if (S && (S.inst || []).length) {
+      // Döküm ekstreyle saklanır. Eski yüklemelerde kayıtların notundan çıkarılır, eksik kalan kısım adsız görünür
+      const l = S.plan || txs.filter(t => t.sm === S.m && t.from === c.id).map(t => { const q = /, (\d+)\/(\d+) taksit$/.exec(t.note || ''); return q && +q[2] > +q[1] ? { d: t.note.slice(0, q.index), no: +q[1], left: q[2] - q[1], rest: t.amt * (q[2] - q[1]) } : null; }).filter(Boolean);
+      const rows = l.map(p => ({ ...p, parts: split(p.rest, p.left) })), gap = S.inst.map((a, i) => a - rows.reduce((s, r) => s + (r.parts[i] || 0), 0));
+      gap.forEach((g, i) => { const r = g && Math.abs(g) <= 5 * l.length && rows.find(x => x.parts[i] > 100); if (r) { r.parts[i] += g; gap[i] = 0; } });
+      for (const r of rows) add(r.d, r.no, r.no + r.left, addM(S.m, 1), r.parts);
+      if (gap.some(g => g > 0)) add('', 0, 0, addM(S.m, 1), gap.map(g => Math.max(0, g)));
+    }
+    for (const t of txs) if (t.n > 1 && t.from === c.id && t.date <= today) add(t.note || '', 0, t.n, monthOf(t, c), split(t.amt, t.n));
+    return out.sort((a, b) => b.parts.reduce((s, p) => s + p.amt, 0) - a.parts.reduce((s, p) => s + p.amt, 0));
+  }
   // ---------- düzenli kayıtlar ----------
   // every: 0 = tek seferlik
   const occurs = (b, m) => b.every === 0 ? m === ym(b.start) : m >= ym(b.start) && (!b.end || m <= b.end) && diffM(ym(b.start), m) % (b.every || 1) === 0;
@@ -300,5 +318,5 @@
   }
   const dec = async (key, d, path) => JSON.parse(td.decode(await C().subtle.decrypt({ name: 'AES-GCM', iv: un64(d.iv), additionalData: te.encode(path) }, key, un64(d.ct))));
 
-  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, stmtOf, monthOf, dueOf, card, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
+  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, stmtOf, monthOf, dueOf, card, plans, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
 })(globalThis);

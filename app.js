@@ -522,11 +522,26 @@ function txList() {
 }
 const swipeHint = () => store.get('swiped') || !D.txs.length ? '' : '<p class="sm mut" style="text-align:center">Kaydı sağa kaydır: düzenle. Sola kaydır: sil.</p>';
 const hareket = () => `${back('Hareketler', '<button class="link" data-a="imp">Ekstre aktar</button>')}<div class="srch">${ico('find')}<input id="q" type="search" placeholder="Tüm aylarda ara" aria-label="Ara" value="${esc(flt.q)}"></div>${pills('kind', [['', 'Tümü'], ['exp', 'Gider'], ['inc', 'Gelir'], ['tr', 'Transfer']], kind)}${pager()}${swipeHint()}<div id="txlist">${txList()}</div>`;
+// Kart sayfalarındaki sayılar: sıradaki aya düşen taksit de taksitlerde gösterilir
+function cardSums(c) {
+  const s = C.card(c, D.txs, today()), l = C.plans(c, D.txs, today()), next = C.ym(s.cutDate), n = Math.min(s.period, l.reduce((a, p) => a + p.parts.filter(q => q.m === next).reduce((x, q) => x + q.amt, 0), 0));
+  return { ...s, fresh: s.period - n, inst: s.later + n, plans: l };
+}
+const instRow = (c, s) => s.inst ? `<button class="kvb" data-a="plans" data-v="${c.id}"><span>Kalan taksitler</span><b>${tl(s.inst)}</b>${ico('next')}</button>` : '';
+function plansView(id) {
+  const c = D.byId[id]; if (!c) return; const s = cardSums(c), sum = l => l.reduce((a, p) => a + p.amt, 0), all = s.plans.reduce((a, p) => a + sum(p.parts), 0), by = {};
+  for (const p of s.plans) for (const q of p.parts) by[q.m] = (by[q.m] || 0) + q.amt;
+  const months = Object.entries(by).sort((a, b) => a[0] < b[0] ? -1 : 1), max = Math.max(1, ...months.map(m => m[1]));
+  show('Kalan taksitler', `<div class="body"><div class="stm"><span class="mut">${esc(c.name)}</span><b>${tl(all)}</b><span>${s.plans.length} alışveriş, son taksit ${monName(months[months.length - 1][0])} ekstresinde</span></div>
+    ${all > s.inst ? `<p class="sm mut">Karta fazla ödediğin ${tl(all - s.inst)} bu taksitlerden düşülecek.</p>` : ''}
+    <div><h2>Hangi alışverişten</h2>${s.plans.map(p => `<div class="pp"><div class="head"><b>${esc(p.name || (p.n ? 'Taksitli alışveriş' : 'Diğer taksitler'))}</b><b class="r">${tl(sum(p.parts))}</b></div><small>${p.n ? `Ayda ${tl(p.parts[p.parts.length - 1].amt)}, ${p.parts.length} taksit kaldı` : 'Adı ekstre kaydında bulunamadı'}, ${p.parts.length > 1 ? 'son ' : ''}${monName(p.parts[p.parts.length - 1].m)}</small></div>`).join('')}</div>
+    <div><h2>Hangi ekstrede ne kadar</h2>${months.map(([m, v]) => `<div class="pm"><div class="head"><span>${monName(m)}</span><b>${tl(v)}</b></div><span class="bar"><i style="width:${hide ? 0 : Math.round(v / max * 100)}%"></i></span></div>`).join('')}</div></div>`);
+}
 function cardInfo() {
-  const c = live(D.cards)[ci]; if (!c) return ''; const s = C.card(c, D.txs, today()), kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`, l = D.txs.filter(t => t.from === c.id || t.to === c.id).slice(0, 5), a = (x, i, n) => `<button data-a="${x}" data-v="${c.id}"><span>${ico(i)}</span>${n}</button>`;
+  const c = live(D.cards)[ci]; if (!c) return ''; const s = cardSums(c), kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`, l = D.txs.filter(t => t.from === c.id || t.to === c.id).slice(0, 5), a = (x, i, n) => `<button data-a="${x}" data-v="${c.id}"><span>${ico(i)}</span>${n}</button>`;
   const oldSt = stmtOld(c);
   return `<div class="rnd">${a('paycard', 'up', 'Ödeme yap')}${a('card', 'list', 'Hareketler')}${a('fix', 'swap', 'Borcu düzelt')}${a('editcard', 'gear', 'Düzenle')}</div>
-  <div class="card" style="margin-top:20px"><h2 style="margin-bottom:6px">Kart durumu</h2>${kv('Ödenecek ekstre', tl(s.due))}${s.due ? kv('İlk vade', `<span class="${s.dueDate < today() ? 'badc' : ''}">${dayName(s.dueDate)}, ${rel(s.dueDate).toLocaleLowerCase('tr')}</span>`) : ''}${kv('Dönem içi harcama', tl(s.period))}${kv('Gelecek taksitler', tl(s.later))}${kv('Sonraki kesim', dayName(s.cutDate))}${s.left === null ? '' : kv('Kalan limit', tl(s.left)) + `<span class="bar"><i style="width:${Math.max(0, Math.min(100, s.total / c.limit * 100))}%"></i></span><p class="sm mut" style="margin-top:6px">Limitin %${Math.max(0, Math.round(s.total / c.limit * 100))} kadarı dolu</p>`}</div>
+  <div class="card" style="margin-top:20px"><h2 style="margin-bottom:6px">Kart durumu</h2>${kv('Ödenecek ekstre', tl(s.due))}${s.due ? kv('İlk vade', `<span class="${s.dueDate < today() ? 'badc' : ''}">${dayName(s.dueDate)}, ${rel(s.dueDate).toLocaleLowerCase('tr')}</span>`) : ''}${kv('Dönem içi harcama', tl(s.fresh))}${instRow(c, s)}${kv('Sonraki kesim', dayName(s.cutDate))}${s.left === null ? '' : kv('Kalan limit', tl(s.left)) + `<span class="bar"><i style="width:${Math.max(0, Math.min(100, s.total / c.limit * 100))}%"></i></span><p class="sm mut" style="margin-top:6px">Limitin %${Math.max(0, Math.round(s.total / c.limit * 100))} kadarı dolu</p>`}</div>
   ${oldSt ? `<div class="card fixst"><h2>Yüklediğin ekstreler karıştıysa</h2><p class="mut">Hepsini tek seferde geri alabilirsin. Sonra yeniden yüklersen borcun ekstredekiyle aynı olur.</p><button class="btn em wide" data-a="stdrop" data-v="${c.id}">Ekstreleri geri al</button></div>` : `<button class="btn soft wide" style="margin-top:14px" data-a="imp" data-v="${c.id}">Ekstre yükle (PDF)</button>`}
   ${!oldSt && c.sts ? `<div class="sec" style="margin-top:20px"><h2>Yüklenen ekstreler</h2><div class="card list">${[...c.sts].reverse().map(x => `<button class="row" data-a="stdrop" data-v="${c.id}|${x.m}"><span class="t"><b>${monName(x.m)}</b><small>${tl(x.total)}, ${x.n} satır</small></span><span class="mut">Kaldır</span></button>`).join('')}</div></div>` : ''}
   <div class="sec" style="margin-top:20px"><h2>Son harcamalar</h2><div class="card list">${l.map(txRow).join('') || '<p class="empty">Henüz hareket yok.</p>'}</div></div>`;
@@ -908,7 +923,7 @@ function stmtList(acc, rows, st) {
   const twin = (o, exact) => { let hit = null; for (const t of D.txs) if (!usedTx.has(t._p) && (o.out ? t.from : t.to) === acc.id && t.k !== 'adj' && !(t.n > 1) && t.amt === o.amt && (!t.sm || t.sm === m) && (exact ? t.date === o.date && t.note === o.note : near(t.date, o.date, 3)) && (!hit || Math.abs(C.daysTo(t.date, o.date)) < Math.abs(C.daysTo(hit.date, o.date)))) hit = t; if (hit) usedTx.add(hit._p); return hit; };
   for (const e of [true, false]) for (const o of base) o.dup ||= twin(o, e);
   const list = base.map(({ x, out, amt, date, note, dup: hit }) => {
-    const o = { k: out ? 'exp' : 'inc', out, amt, date, desc: x.desc, note, on: true, why: x.no ? x.no + '. taksit' + (x.left ? ', ' + x.left + ' ay daha var' : ', son taksit') : '', to: '', left: x.left, rest: x.rest };
+    const o = { k: out ? 'exp' : 'inc', out, amt, date, desc: x.desc, note, on: true, why: x.no ? x.no + '. taksit' + (x.left ? ', ' + x.left + ' ay daha var' : ', son taksit') : '', to: '', left: x.left, rest: x.rest, no: x.no };
     const plan = !hit && out && x.no && D.txs.find(t => !usedTx.has(t._p) && t.from === acc.id && t.n === x.no + x.left && Math.abs(Math.floor(t.amt / t.n) - amt) <= t.n);
     const dup = hit || plan;
     const it = out && !dup && its.find(i => !usedBill.has(i.bill.id + i.per) && i.amt === amt && near(i.date, date, 7));
@@ -940,7 +955,7 @@ function stmtList(acc, rows, st) {
       if (o.bill) { const b = o.bill.bill; Object.assign(r, { cat: b.cat || 'diger', who: b.who || '', note: b.name, bill: b.id, per: o.bill.per }); fixed = 'b_' + b.id + '_' + o.bill.per; if ([...D.trash, ...D.txs].some(x => x._p.endsWith('/' + fixed))) fixed = ''; }
       const p = newPath('tx', fixed); docs[p] = await C.enc(key, r, p);
     }
-    Object.assign(card, { at, n: list.filter(o => !o.pay).length }); if (pick(form, 'st-paid')) card.paid = 1;
+    Object.assign(card, { at, plan: late.map(o => ({ d: o.desc, no: o.no, left: o.left, rest: o.rest })), n: list.filter(o => !o.pay).length }); if (pick(form, 'st-paid')) card.paid = 1;
     const { _p, id, ...prev } = acc, far = !old && Math.abs(C.daysTo(C.dayIn(m, acc.cut), st.cut)) > 3 && C.day(st.cut) !== C.day(st.due), sts = [...(acc.sts || []).filter(x => x.m !== m), card].sort((a, b) => a.m < b.m ? -1 : 1);
     const next = { ...prev, sts, st: old && acc.st.total === undefined ? acc.st : sts[sts.length - 1], ...(far ? { cut: C.day(st.cut), due: C.day(st.due) } : {}) }, back = await C.enc(key, prev, _p), doc = await C.enc(key, next, _p);
     if (g !== gen) throw { code: 'revoked' };
@@ -1000,9 +1015,9 @@ async function icsFile(id) {
   if (await saveFile('cepce-hatirlatma.ics', C.ics(l, new Date().toISOString().replace(/[-:]|\.\d+/g, '')), 'text/calendar')) toast('Hatırlatma dosyası hazır');
 }
 function detail(a) {
-  const isC = !!a.cut, t = today(), l = D.txs.filter(x => x.from === a.id || x.to === a.id), s = isC && C.card(a, D.txs, t);
+  const isC = !!a.cut, t = today(), l = D.txs.filter(x => x.from === a.id || x.to === a.id), s = isC && cardSums(a);
   const kv = (k, v) => `<div class="head"><span>${k}</span><b>${v}</b></div>`;
-  show(a.name, `<div class="body">${isC ? `<div class="kvs">${kv('Ödenecek ekstre', tl(s.due))}${s.due ? s.schedule.filter(r => r.billed).map(r => kv(dayName(r.date), tl(r.amt))).join('') : ''}${kv('Dönem içi harcama', tl(s.period))}${kv('Sonraki kesim', dayName(s.cutDate))}${kv('Gelecek taksitler', tl(s.later))}${kv('Toplam borç', tl(s.total))}${s.left === null ? '' : kv('Kullanılabilir limit', tl(s.left))}</div>` : `<div style="font-size:36px;font-weight:800;letter-spacing:-.02em">${tl(C.balance(a, D.txs, t))}</div>`}
+  show(a.name, `<div class="body">${isC ? `<div class="kvs">${kv('Ödenecek ekstre', tl(s.due))}${s.due ? s.schedule.filter(r => r.billed).map(r => kv(dayName(r.date), tl(r.amt))).join('') : ''}${kv('Dönem içi harcama', tl(s.fresh))}${kv('Sonraki kesim', dayName(s.cutDate))}${instRow(a, s)}${kv('Toplam borç', tl(s.total))}${s.left === null ? '' : kv('Kullanılabilir limit', tl(s.left))}</div>` : `<div style="font-size:36px;font-weight:800;letter-spacing:-.02em">${tl(C.balance(a, D.txs, t))}</div>`}
   <div class="two">${isC ? `<button class="btn em" data-a="paycard" data-v="${a.id}">Ödeme yap</button>` : `<button class="btn em" data-a="fix" data-v="${a.id}">Bakiyeyi düzelt</button>`}<button class="btn soft" data-a="${isC ? 'editcard' : 'editacc'}" data-v="${a.id}">Düzenle</button></div>${isC ? `<button class="btn soft wide" data-a="imp" data-v="${a.id}">Ekstre yükle (PDF)</button><button class="link" data-a="fix" data-v="${a.id}">Bankadaki borçla uyuşmuyor mu? Düzelt</button>` : ''}
   <div><h2>Son hareketler</h2>${l.slice(0, 30).map(txRow).join('') || '<p class="empty">Henüz hareket yok.</p>'}</div></div>`);
 }
@@ -1230,7 +1245,7 @@ const A = {
   delbill: (v, b) => sure(b, async () => { const a = byP(v); await drop(v); toast('Kayıt silindi', () => put(v, a)); }), rep: v => { rep = v; render(); }, week: v => { wk = v; sel = ''; render(); }, day: v => { sel = sel === v ? '' : v; wk = v; render(); },
   newacc: v => accForm({ type: v || 'bank' }), newcard: () => cardForm(), newbill: v => billForm({ k: v }), acc: v => detail(D.byId[v]), card: v => detail(D.byId[v]), editacc: v => accForm(D.byId[v]), editcard: v => cardForm(D.byId[v]), fix: v => fixForm(D.byId[v]), bill: v => billForm(D.bills.find(b => b.id === v)),
   settings: () => { tab = 'profil'; render(); }, welcome, setup: setupView, newphone: newPhoneView, me: meForm, cats: catsForm, budgets: budgetForm, chpw: pwForm, backup, csv, restore: () => restoreForm(),
-  stdrop: v => stmtDrop(...v.split('|')), stdropok: (v, b) => sure(b, () => stmtDropOk(v)),
+  plans: plansView, stdrop: v => stmtDrop(...v.split('|')), stdropok: (v, b) => sure(b, () => stmtDropOk(v)),
   deltx: (v, b) => sure(b, async () => { const t = D.txBy[v]; await drop(v); toast(t.sm && D.byId[t.from || t.to]?.st?.total !== undefined ? 'Silindi, kart borcun değişmedi' : 'Kayıt silindi', () => put(v, t)); }),
   delacc: (v, b) => sure(b, async () => { const a = byP(v); await drop(v); toast('Silindi', () => put(v, a)); }),
   arch: (v, b) => { const a = byP(v); if (!a.arch && a.t !== 'bill' && (a.cut ? C.card(a, D.txs, today()).total : C.balance(a, D.txs, today()))) return toast('Önce bakiyeyi ya da borcu sıfırla.'); if (!a.arch && a.t !== 'bill' && live(D.bills).some(x => x.acc === a.id)) return toast('Bu hesaba bağlı düzenli kayıtlar var. Önce onları taşı.'); return sure(b, async () => { await put(v, { ...a, arch: !a.arch }); toast('Kaydedildi'); }); },
