@@ -616,7 +616,9 @@ const SAFE = { gold: ['Altın ve gümüş', 'gem', 1, 'Altın ekle'], fx: ['Döv
 let kk = null, kd = null, kp = null, kbusy = false; // anahtar ve açık içerik yalnızca kasa açıkken bellekte durur
 function closeSafe() { kk = kd = kp = null; if (tab === 'kasa' && sheet.open) sheet.close(); }
 const safeWait = () => Math.max(0, Math.ceil(((+store.get('ktime') || 0) - Date.now()) / 1000));
-const safePw = async pw => { try { await C.openVault(meta, pw); } catch { throw { show: 'Uygulama parolan yanlış.' }; } };
+async function safeFresh(pin, data, g) { // yeni anahtar ve yeni kurtarma kodu; kod ekrana gelmeden önce kaydedilir
+  const s = await C.createSafe(pin, meta.vid, data), rec = { ...s.safe, t: 'safe' }; if (g !== gen) throw { code: 'revoked' }; await put('vault/safe', rec); if (g !== gen) throw { code: 'revoked' }; D.safe = { ...rec, id: 'safe', _p: 'vault/safe' }; return s;
+}
 async function saveSafe(data) { const k = kk, g = gen; if (!k) throw { code: 'revoked' }; const box = await C.enc(k, data, 'kasa/' + meta.vid); if (g !== gen) throw { code: 'revoked' }; await put('vault/safe', { ...D.safe, t: 'safe', box }); if (kk === k) { kd = data; render(); } }
 const padText = { open: ['Kasa şifresi', '6 haneli şifreni gir'], old: ['Şimdiki şifre', 'Önce eski şifreni gir'], new: ['Yeni şifre', '6 haneli bir şifre seç'], again: ['Bir daha gir', 'Aynı şifreyi tekrarla'] };
 const safeHead = (x = '') => back('Kasa', x).replace('data-v="ozet" aria-label="Özete dön"', 'data-v="profil" aria-label="Profile dön"');
@@ -637,37 +639,37 @@ async function padKey(v) {
         p.buf = ''; padPaint(n > 4 ? 'Çok fazla yanlış deneme. Biraz bekle.' : `Şifre yanlış. ${5 - n} hakkın kaldı.`, true); return;
       }
       if (g !== gen || kp !== p) return; store.set('kfail', '0'); store.set('ktime', '0');
-      if (p.stage === 'old') { kp = { stage: 'new', buf: '', auth: [pin, false] }; render(); return; }
+      if (p.stage === 'old' && !p.go) { kp = { stage: 'new', buf: '', auth: [pin, false] }; render(); return; }
       const data = await C.dec(k, D.safe.box, 'kasa/' + meta.vid); if (g !== gen || kp !== p) return;
-      kk = k; kd = data; kp = null; touched = Date.now(); const from = dotPos(); render(); haloFx(from); if (D.safe.sig !== meta.pw.salt) safeRenew(pin);
+      let code = ''; if (p.go || !D.safe.rec || D.safe.pw) { padPaint(p.go ? 'Yeni kod hazırlanıyor…' : 'Kasan yeni düzene geçiyor…'); const s = await safeFresh(pin, data, g); k = s.key; code = s.code; if (kp !== p) return; }
+      kk = k; kd = data; kp = null; touched = Date.now(); const from = dotPos(), ask = code || !D.safe.ok, me = k; render(); haloFx(from);
+      if (ask) setTimeout(() => { if (kk === me && !sheet.open) code ? safeCode(code) : safeCheck(); }, calm() ? 0 : 1250);
     } else if (p.stage === 'new') {
       if (new Set(pin).size < 3 || '01234567890'.includes(pin) || '09876543210'.includes(pin)) { p.buf = ''; padPaint('Bu şifre kolay tahmin edilir, başka bir tane seç.', true); return; }
       kp = { ...p, stage: 'again', buf: '', pin }; render();
     } else if (pin !== p.pin) { kp = { ...p, stage: 'new', buf: '', pin: '' }; render(); padPaint('İki şifre aynı değil. Baştan gir.', true); }
     else if (p.auth) {
-      const o = await C.rekeySafe(D.safe, p.auth[0], p.auth[1], meta.vid, { pin }); if (g !== gen || kp !== p) return;
+      const o = await C.rekeySafe(D.safe, p.auth[0], p.auth[1], meta.vid, pin); if (g !== gen || kp !== p) return;
       await put('vault/safe', o); const k = await C.openSafe(o, pin, false, meta.vid), data = await C.dec(k, o.box, 'kasa/' + meta.vid); if (g !== gen || kp !== p) return;
       store.set('kfail', '0'); store.set('ktime', '0'); kk = k; kd = data; kp = null; touched = Date.now(); render(); toast('Kasa şifresi değişti');
-    } else safeCreate(pin);
+    } else if (!D.safe) {
+      const data = { items: [], px: {}, at: '' }, s = await safeFresh(pin, data, g); if (kp !== p) return; kk = s.key; kd = data; kp = null; touched = Date.now(); render(); safeCode(s.code);
+    }
   } catch (e) { console.error(e); if (kp === p) { p.buf = ''; padPaint(errText(e), true); } } finally { kbusy = false; const e = $('.pad', app); if (e) e.classList.remove('busy'); }
 }
-function safeCreate(pin) {
-  const g = gen;
-  show('Son adım', `<form><p class="mut">6 haneli şifreni unutursan kasanı uygulama parolanla açabilirsin. Bunun için parolanı bir kez gir.</p>${pwF('ks-pw', 'Uygulama parolan', 'current-password')}${F.end('Kasayı kur')}</form>`, async f => {
-    const pw = f('ks-pw').value; await safePw(pw); if (D.safe) throw { show: 'Kasa zaten kurulu.' }; const data = { items: [], px: {}, at: '' }, s = await C.createSafe(pin, pw, meta.vid, data); if (g !== gen || !kp) throw { code: 'revoked' };
-    await put('vault/safe', { ...s.safe, t: 'safe', sig: meta.pw.salt }); kk = s.key; kd = data; kp = null; touched = Date.now(); render(); return 'Kasan hazır';
-  });
-  sheet.addEventListener('close', () => { if (kp && kp.stage === 'again') { kp = null; render(); } }, { once: true });
+const codeOk = async () => { const o = { ...D.safe, ok: 1 }; await put('vault/safe', o); D.safe = o; };
+function safeCode(code) {
+  show('Kasa kurtarma kodun', `<form><p>Kasa şifreni unutursan yeni şifreyi yalnızca bu kodla belirlersin. Uygulama parolan kasayı açmaz.</p><div class="code" id="code">${esc(code)}</div><p class="sm mut">Kâğıda yaz ya da iPhone’un Parolalar uygulamasına kaydet. Bir daha gösterilmez. Uygulamanın kurtarma kodundan farklıdır, ikisini ayrı adlarla sakla.</p><button type="button" class="btn soft wide" data-a="copycode">Kodu kopyala</button><p class="note">Hem şifreni hem bu kodu kaybedersen kasadakiler geri getirilemez.</p>${F.end('Kaydettim')}</form>`, async () => { if (!kk) throw { code: 'revoked' }; await codeOk(); return 'Kasa kurtarma kodun hazır'; });
+}
+const codeIn = () => `<label class="f">Kasa kurtarma kodu<input id="ks-code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="60" placeholder="XXXX-XXXX-…"></label>`;
+const tryCode = async (v, g) => { try { await C.openSafe(D.safe, v, true, meta.vid); } catch { throw { show: 'Kod uymadı. Uygulamanın değil, kasanın kurtarma kodunu gir.' }; } if (g !== gen) throw { code: 'revoked' }; };
+function safeCheck() { // kod gösterildi ama kaydedildiği onaylanmadı
+  show('Kasa kodunu kaydettin mi?', `<form><p class="mut">Kurtarma kodun geçen sefer gösterildi ama kaydettiğini onaylamadın. Kaydettiysen buraya gir, kaydetmediysen yeni bir kod al.</p>${codeIn()}${F.end('Kodu doğrula')}<button type="button" class="btn soft wide" data-a="kcode">Yeni kod al</button></form>`, async f => { const g = gen; await tryCode(f('ks-code').value, g); await codeOk(); return 'Kod doğru, kasan güvende'; });
 }
 function safeForgot() {
-  show('Kasa şifremi unuttum', `<form><p class="mut">Uygulama parolanı gir, sonra yeni bir 6 haneli şifre seç. Kasandakiler silinmez.</p>${pwF('ks-pw', 'Uygulama parolan', 'current-password')}${F.end('Devam et')}</form>`, async f => {
-    const pw = f('ks-pw').value, g = gen; try { await C.openSafe(D.safe, pw, true, meta.vid); } catch { throw { show: D.safe.sig === meta.pw.salt ? 'Uygulama parolan yanlış.' : 'Parola uymadı. Parolanı değiştirdikten sonra kasayı açmadıysan önceki parolanı dene.' }; }
-    if (g !== gen) throw { code: 'revoked' }; kp = { stage: 'new', buf: '', auth: [pw, true] }; render();
-  });
-}
-function safeRenew(pin) { // uygulama parolası değişmişse kasanın yedek anahtarı da yenilenir
-  show('Parolan değişmiş', `<form><p class="mut">Kasa şifreni unutursan yeni parolanla açabilmen için uygulama parolanı bir kez gir.</p>${pwF('ks-pw', 'Uygulama parolan', 'current-password')}${F.end('Kaydet')}</form>`, async f => {
-    const pw = f('ks-pw').value; await safePw(pw); const o = await C.rekeySafe(D.safe, pin, false, meta.vid, { pw }); if (!kk) throw { code: 'revoked' }; await put('vault/safe', { ...o, sig: meta.pw.salt }); return 'Kasa parolana bağlandı';
+  if (!D.safe.rec) return show('Kasa şifremi unuttum', '<div class="body"><p>Bu kasa için henüz kurtarma kodu oluşturulmadı. Kodun, kasayı 6 haneli şifrenle bir kez açtığında gösterilir.</p><button class="btn em wide" data-a="close">Tamam</button></div>');
+  show('Kasa şifremi unuttum', `<form><p class="mut">Kasanın kurtarma kodunu gir, sonra yeni bir 6 haneli şifre seç. Kasandakiler silinmez.</p>${codeIn()}${F.end('Devam et')}</form>`, async f => {
+    const v = f('ks-code').value, g = gen; await tryCode(v, g); kp = { stage: 'new', buf: '', auth: [v, true] }; render();
   });
 }
 const safeKind = i => i.k === 'cek' || i.k === 'senet' ? 'doc' : i.k, pxKey = i => i.k === 'gold' ? 'g_' + i.s : 'f_' + i.s, qty = v => nf.format(v / 100).replace(/,00$/, '').replace(/(,\d)0$/, '$1');
@@ -684,7 +686,7 @@ function kasa() {
   const t = today(), tot = l => l.reduce((s, i) => s + (safeVal(i) || 0), 0), all = kd.items, priced = all.some(i => i.k === 'gold' || i.k === 'fx'), miss = all.filter(i => safeVal(i) === null).length;
   const one = i => { const v = safeVal(i), late = i.due && i.due < t; return `<button class="row" data-a="kedit" data-v="${i.id}">${bx(SAFE[safeKind(i)][1], SAFE[safeKind(i)][2])}<span class="t"><b>${esc(safeName(i))}</b><small>${esc(safeSub(i))}${i.due ? `<span class="${late ? 'badc' : ''}">${dayName(i.due)}</span>` : ''}${i.note ? (safeSub(i) || i.due ? ', ' : '') + esc(i.note) : ''}</small></span><span class="r">${v === null ? '<small>Fiyat girilmedi</small>' : tl(v)}</span></button>`; };
   const sec = Object.entries(SAFE).map(([k, [n, , , add]]) => { const l = all.filter(i => safeKind(i) === k).sort((a, b) => (a.due || '') < (b.due || '') ? -1 : 1); return `<div class="sec"><div class="head"><h2>${n}</h2>${l.length > 1 ? `<b class="mut">${tl(tot(l))}</b>` : ''}</div><div class="card list">${l.map(one).join('')}<button class="row addr" data-a="kadd" data-v="${k === 'doc' ? 'cek' : k}">${bx('plus', 1)}<span class="t"><b>${add}</b></span></button></div></div>`; }).join('');
-  return `<div class="navy walh">${safeHead(`<button class="ic" data-a="kclose" aria-label="Kasayı kapat">${ico('lock')}</button>`)}<p>Kasadaki toplam değer</p><b class="big">${tl(tot(all))}</b>${miss ? `<p style="margin-top:6px">${miss} kaydın fiyatı girilmedi, toplama katılmadı.</p>` : kd.at && priced ? `<p style="margin-top:6px">Fiyatları ${dayName(kd.at)} günü girdin.</p>` : ''}${priced ? '<button class="kpx" data-a="kprice">Fiyatları güncelle</button>' : ''}</div>${sec}<button class="btn soft wide" data-a="kpin">Kasa şifresini değiştir</button><p class="sm mut" style="text-align:center">Bu sayfadan çıkınca ya da 2 dakika dokunmayınca kasa kendiliğinden kapanır.</p>`;
+  return `<div class="navy walh">${safeHead(`<button class="ic" data-a="kclose" aria-label="Kasayı kapat">${ico('lock')}</button>`)}<p>Kasadaki toplam değer</p><b class="big">${tl(tot(all))}</b>${miss ? `<p style="margin-top:6px">${miss} kaydın fiyatı girilmedi, toplama katılmadı.</p>` : kd.at && priced ? `<p style="margin-top:6px">Fiyatları ${dayName(kd.at)} günü girdin.</p>` : ''}${priced ? '<button class="kpx" data-a="kprice">Fiyatları güncelle</button>' : ''}</div>${sec}<button class="btn soft wide" data-a="kpin">Kasa şifresini değiştir</button><button class="btn soft wide" data-a="kcode">Yeni kurtarma kodu al</button><p class="sm mut" style="text-align:center">Bu sayfadan çıkınca ya da 2 dakika dokunmayınca kasa kendiliğinden kapanır.</p>`;
 }
 function safeItem(i) {
   const ed = !!i.id, doc = safeKind(i) === 'doc', px = i.k === 'gold' || i.k === 'fx', opts = i.k === 'gold' ? Object.entries(GOLD).map(([k, v]) => [k, v[0]]) : Object.entries(FX).map(([k, v]) => [k, `${v} (${k})`]);
@@ -706,7 +708,8 @@ function safePrices() {
   });
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && tab === 'kasa' && D) { closeSafe(); render(); } });
-setInterval(() => { if (kk && Date.now() - touched > 120000) { closeSafe(); render(); } }, 5000);
+setInterval(() => { if (kk && Date.now() - touched > ($('.code', sheet) ? 600000 : 120000)) // kodu yazarken daha uzun bekler
+  { closeSafe(); render(); } }, 5000);
 addEventListener('keydown', e => { if (tab !== 'kasa' || !kp || sheet.open) return; if (/^\d$/.test(e.key)) padKey(e.key); else if (e.key === 'Backspace') padKey('del'); });
 // ---------- formlar ----------
 function show(title, html, submit) {
@@ -1137,7 +1140,7 @@ const A = {
   copycode: async () => { try { await navigator.clipboard.writeText($('#code').textContent); toast('Kod kopyalandı'); } catch { toast('Kopyalanamadı. Koda basılı tutup kopyala.'); } },
   tab: v => { if (tab === v) { $('main', app).scrollTo({ top: 0, behavior: 'smooth' }); return; } tab = v; if (v === 'kart' || v === 'hesap') walT = v; month = C.ym(today()); sel = wk = calF = ''; render(); }, hide: () => { hide = !hide; store.set('hide', hide ? '1' : '0'); render(); }, glass: () => { store.set('glass', glassOn() ? '0' : '1'); setGlass(); render(); }, nosetup: () => { store.set('nosetup', '1'); render(); },
   mon: v => { month = C.addM(month, +v); render(); }, gomon: v => { month = v; render(); },
-  kasa: () => { tab = 'kasa'; render(); }, kkey: v => padKey(v), kstart: () => { kp = { stage: 'new', buf: '' }; render(); }, kforgot: safeForgot, kpin: () => { kk = kd = null; kp = { stage: 'old', buf: '' }; render(); }, kclose: () => { closeSafe(); render(); }, kadd: v => safeItem({ k: v }), kedit: v => { const i = kd && kd.items.find(x => x.id === v); if (i) safeItem(i); }, kprice: safePrices,
+  kasa: () => { tab = 'kasa'; render(); }, kkey: v => padKey(v), kstart: () => { kp = { stage: 'new', buf: '' }; render(); }, kforgot: safeForgot, kcode: () => { if (sheet.open) sheet.close(); kk = kd = null; kp = { stage: 'old', go: 1, buf: '' }; render(); padPaint('Yeni kod için şifreni gir'); }, kpin: () => { kk = kd = null; kp = { stage: 'old', buf: '' }; render(); }, kclose: () => { closeSafe(); render(); }, kadd: v => safeItem({ k: v }), kedit: v => { const i = kd && kd.items.find(x => x.id === v); if (i) safeItem(i); }, kprice: safePrices,
   kdel: (v, b) => sure(b, async () => { await saveSafe({ ...kd, items: kd.items.filter(x => x.id !== v) }); toast('Kasadan silindi'); }),
   edithome: homeForm, hesaplar: () => A.tab('hesap'), txinc: () => txForm({ k: 'inc' }),
   tx: () => txForm(), edittx: v => D.txBy[v] && txForm(D.txBy[v]), paybill: (v, b) => payBill(v, b.dataset.m, payMark(b)), paycard: (v,b) => payCard(v,+b.dataset.amt, payMark(b)), qcard: () => payCard(), qcash: () => quick('cash', 'Nakit çek'), tosave: () => quick('save', 'Birikime aktar'), qmove: () => quick('bank', 'Transfer'),

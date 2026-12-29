@@ -265,17 +265,16 @@
     if (newRec) { code = recCode(); m.rec = await wrap(raw, recNorm(code), meta.vid, 'rec'); }
     raw.fill(0); return { meta: m, code };
   }
-  // Kasa: rastgele anahtarı hem 6 haneli şifre hem uygulama parolası sarar. Kayıt ayrıca ana anahtarla da şifrelenir.
-  async function createSafe(pin, pw, vid, data) {
-    const raw = rnd(32), key = await dataKey(raw), safe = { v: 1, pin: await wrap(raw, pin, vid, 'kasa-pin'), pw: await wrap(raw, pw, vid, 'kasa-pw') };
-    raw.fill(0); safe.box = await enc(key, data, 'kasa/' + vid); return { safe, key };
+  // Kasa: rastgele anahtarı yalnızca 6 haneli şifre ve kasanın kendi kurtarma kodu sarar; uygulama parolası açmaz.
+  // Her çağrı yeni bir anahtar üretir, böylece eski yedeklerdeki sarmalar yeni içeriği açamaz.
+  async function createSafe(pin, vid, data) {
+    const raw = rnd(32), key = await dataKey(raw), code = recCode(), safe = { v: 2, ok: 0, pin: await wrap(raw, pin, vid, 'kasa-pin'), rec: await wrap(raw, recNorm(code), vid, 'kasa-rec') };
+    raw.fill(0); safe.box = await enc(key, data, 'kasa/' + vid); return { safe, key, code };
   }
-  const safeRaw = (s, secret, byPw, vid) => unwrapRaw(byPw ? s.pw : s.pin, secret, vid, byPw ? 'kasa-pw' : 'kasa-pin');
-  async function openSafe(s, secret, byPw, vid) { const raw = await safeRaw(s, secret, byPw, vid), k = await dataKey(raw); raw.fill(0); return k; }
-  async function rekeySafe(s, secret, byPw, vid, n) {
-    const raw = await safeRaw(s, secret, byPw, vid), o = { ...s };
-    if (n.pin) o.pin = await wrap(raw, n.pin, vid, 'kasa-pin'); if (n.pw) o.pw = await wrap(raw, n.pw, vid, 'kasa-pw');
-    raw.fill(0); return o;
+  const safeRaw = (s, secret, byCode, vid) => unwrapRaw(byCode ? s.rec : s.pin, byCode ? recNorm(secret) : secret, vid, byCode ? 'kasa-rec' : 'kasa-pin');
+  async function openSafe(s, secret, byCode, vid) { const raw = await safeRaw(s, secret, byCode, vid), k = await dataKey(raw); raw.fill(0); return k; }
+  async function rekeySafe(s, secret, byCode, vid, pin) {
+    const raw = await safeRaw(s, secret, byCode, vid), o = { ...s, pin: await wrap(raw, pin, vid, 'kasa-pin') }; raw.fill(0); return o;
   }
   // Kaydın yolu doğrulamaya dahildir: şifreli kayıtlar yer değiştirilemez. Boy, 256 bayta yuvarlanır.
   async function enc(key, obj, path) {
