@@ -215,7 +215,7 @@ Object.assign(I, { bell: 'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4', warn: 'M12 
 const TI = { market: 4, fatura: 0, ev: 5, ulasim: 2, yemek: 1, saglik: 5, giyim: 3, esya: 2, egitim: 0, cocuk: 1, eglence: 3, tatil: 2, sigorta: 4, hediye: 5, kredi: 0, masraf: 5, maas: 4, ek: 4, kira: 4 };
 const HEX = ['#17976a', '#5b59e8', '#f2a033', '#8f45d6', '#ef5468', '#bfaab2'];
 const bx = (i, t, c = '') => `<span class="bx t${t ?? 0} ${c}">${ico(i)}</span>`;
-let sel = '', wk = '', kind = '', rep = 'genel', ci = 0;
+let sel = '', wk = '', kind = '', rep = 'genel', wo = '', dkTop = 0;
 function nav() {
   const b = (id, l, i) => `<button data-a="tab" data-v="${id}" ${tab === id ? 'aria-current="page"' : ''}>${tab === id ? '<i class="pil"></i>' : ''}${ico(i)}${l}</button>`;
   return `<nav aria-label="Ana menü">${b('ozet', 'Özet', 'home')}<button data-a="tab" data-v="${walT}" ${tab === 'kart' || tab === 'hesap' ? 'aria-current="page"' : ''}>${tab === 'kart' || tab === 'hesap' ? '<i class="pil"></i>' : ''}${ico('card')}Cüzdan</button><button class="add" data-a="tx" aria-label="Yeni kayıt ekle">${ico('plus')}</button>${b('odeme', 'Takvim', 'cal')}${b('rapor', 'Rapor', 'chart')}</nav>`;
@@ -393,12 +393,12 @@ function render() {
   if (tab !== 'kasa') closeSafe();
   const old = $('main', app), top = old && lastTab === tab ? old.scrollTop : 0;
   if (tab === 'hareket' && lastTab === tab && document.activeElement && document.activeElement.id === 'q') { $('#txlist').innerHTML = txList(); return; }
-  const fresh = lastTab !== tab, out = fresh && old && fxOut(old, lastTab); lastTab = tab;
-  app.innerHTML = `<header class="${['kart', 'hesap', 'profil', 'birikim', 'kasa'].includes(tab) ? 'flat' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ plan:planner, ozet, hareket, odeme, rapor, profil, birikim, kasa: kasa, hesap: hesaplar, kart: kartlar }[tab]()}</div></main>${nav()}`;
+  const fresh = lastTab !== tab, out = fresh && old && fxOut(old, lastTab); lastTab = tab; if (fresh) { wo = ''; dkTop = 0; }
+  app.innerHTML = `<header class="${['kart', 'hesap', 'profil', 'birikim', 'kasa'].includes(tab) ? 'flat' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg${tab === 'kart' ? ' stg' : ''}">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ plan:planner, ozet, hareket, odeme, rapor, profil, birikim, kasa: kasa, hesap: hesaplar, kart: kartlar }[tab]()}</div></main>${nav()}`;
   $('header', app).append($('main .head, main h1', app)); // sayfa başlığı, saat bölümüyle tek parça sabit durur
   fitTop(); const mn = $('main', app), hd = $('header', app), tint = () => hd.style.setProperty('--solid', Math.max(0, Math.min(1, 1 - mn.scrollTop / 70)).toFixed(2));
-  mn.scrollTop = top; tint(); mn.addEventListener('scroll', tint, { passive: true });
-  fxIn(out); const w = $('.wal', app); if (w) { w.scrollLeft = ci * (w.children[0].offsetWidth + 12); w.onscroll = () => { const n = Math.round(w.scrollLeft / (w.children[0].offsetWidth + 12)); if (n !== ci && live(D.cards)[n]) { ci = n; shine(w.children[n].firstElementChild); [...app.querySelectorAll('.dots i')].forEach((d, i) => d.classList.toggle('on', i === n)); $('#cinfo').innerHTML = cardInfo(); } }; }
+  deckFit(); mn.scrollTop = top; tint(); mn.addEventListener('scroll', tint, { passive: true });
+  fxIn(out); if (fresh) deckIn();
 }
 const logical = () => ({ ...D, bills: live(D.bills) });
 function dues(to) {
@@ -538,18 +538,75 @@ function plansView(id) {
     <div><h2>Hangi ekstrede ne kadar</h2>${months.map(([m, v]) => `<div class="pm"><div class="head"><span>${monName(m)}</span><b>${tl(v)}</b></div><span class="bar"><i style="width:${hide ? 0 : Math.round(v / max * 100)}%"></i></span></div>`).join('')}</div></div>`);
 }
 function cardInfo() {
-  const c = live(D.cards)[ci]; if (!c) return ''; const s = cardSums(c), kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`, l = D.txs.filter(t => t.from === c.id || t.to === c.id).slice(0, 5), a = (x, i, n) => `<button data-a="${x}" data-v="${c.id}"><span>${ico(i)}</span>${n}</button>`;
+  const c = D.byId[wo], s = cardSums(c), kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`, l = D.txs.filter(t => t.from === c.id || t.to === c.id).slice(0, 5), a = (x, i, n) => `<button data-a="${x}" data-v="${c.id}"><span>${ico(i)}</span>${n}</button>`;
   const oldSt = stmtOld(c);
   return `<div class="rnd">${a('paycard', 'up', 'Ödeme yap')}${a('card', 'list', 'Hareketler')}${a('fix', 'swap', 'Borcu düzelt')}${a('editcard', 'gear', 'Düzenle')}</div>
-  <div class="card" style="margin-top:20px"><h2 style="margin-bottom:6px">Kart durumu</h2>${kv('Ödenecek ekstre', tl(s.due))}${s.due ? kv('İlk vade', `<span class="${s.dueDate < today() ? 'badc' : ''}">${dayName(s.dueDate)}, ${rel(s.dueDate).toLocaleLowerCase('tr')}</span>`) : ''}${kv('Dönem içi harcama', tl(s.fresh))}${instRow(c, s)}${kv('Sonraki kesim', dayName(s.cutDate))}${s.left === null ? '' : kv('Kalan limit', tl(s.left)) + `<span class="bar"><i style="width:${Math.max(0, Math.min(100, s.total / c.limit * 100))}%"></i></span><p class="sm mut" style="margin-top:6px">Limitin %${Math.max(0, Math.round(s.total / c.limit * 100))} kadarı dolu</p>`}</div>
-  ${oldSt ? `<div class="card fixst"><h2>Yüklediğin ekstreler karıştıysa</h2><p class="mut">Hepsini tek seferde geri alabilirsin. Sonra yeniden yüklersen borcun ekstredekiyle aynı olur.</p><button class="btn em wide" data-a="stdrop" data-v="${c.id}">Ekstreleri geri al</button></div>` : `<button class="btn soft wide" style="margin-top:14px" data-a="imp" data-v="${c.id}">Ekstre yükle (PDF)</button>`}
-  ${!oldSt && c.sts ? `<div class="sec" style="margin-top:20px"><h2>Yüklenen ekstreler</h2><div class="card list">${[...c.sts].reverse().map(x => `<button class="row" data-a="stdrop" data-v="${c.id}|${x.m}"><span class="t"><b>${monName(x.m)}</b><small>${tl(x.total)}, ${x.n} satır</small></span><span class="mut">Kaldır</span></button>`).join('')}</div></div>` : ''}
-  <div class="sec" style="margin-top:20px"><h2>Son harcamalar</h2><div class="card list">${l.map(txRow).join('') || '<p class="empty">Henüz hareket yok.</p>'}</div></div>`;
+  <div class="pnl"><div class="card"><h2 style="margin-bottom:6px">Kart durumu</h2>${kv('Ödenecek ekstre', tl(s.due))}${s.due ? kv('İlk vade', `<span class="${s.dueDate < today() ? 'badc' : ''}">${dayName(s.dueDate)}, ${rel(s.dueDate).toLocaleLowerCase('tr')}</span>`) : ''}${kv('Dönem içi harcama', tl(s.fresh))}${instRow(c, s)}${kv('Sonraki kesim', dayName(s.cutDate))}${s.left === null ? '' : kv('Kalan limit', tl(s.left)) + `<span class="bar"><i style="width:${Math.max(0, Math.min(100, s.total / c.limit * 100))}%"></i></span><p class="sm mut" style="margin-top:6px">Limitin %${Math.max(0, Math.round(s.total / c.limit * 100))} kadarı dolu</p>`}</div>
+  ${oldSt ? `<div class="card fixst"><h2>Yüklediğin ekstreler karıştıysa</h2><p class="mut">Hepsini tek seferde geri alabilirsin. Sonra yeniden yüklersen borcun ekstredekiyle aynı olur.</p><button class="btn em wide" data-a="stdrop" data-v="${c.id}">Ekstreleri geri al</button></div>` : `<button class="btn soft wide" data-a="imp" data-v="${c.id}">Ekstre yükle (PDF)</button>`}
+  ${!oldSt && c.sts ? `<div class="sec"><h2>Yüklenen ekstreler</h2><div class="card list">${[...c.sts].reverse().map(x => `<button class="row" data-a="stdrop" data-v="${c.id}|${x.m}"><span class="t"><b>${monName(x.m)}</b><small>${tl(x.total)}, ${x.n} satır</small></span><span class="mut">Kaldır</span></button>`).join('')}</div></div>` : ''}
+  <div class="sec"><h2>Son harcamalar</h2><div class="card list">${l.map(txRow).join('') || '<p class="empty">Henüz hareket yok.</p>'}</div></div></div>`;
 }
 const CHIP = '<div class="chs" aria-hidden="true"><svg viewBox="0 0 52 40"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset=".45" stop-color="#d9a648"/><stop offset="1" stop-color="#f3d58c"/></linearGradient></defs><rect x=".5" y=".5" width="51" height="39" rx="7" fill="url(#cg)" stroke="#8a6220" stroke-opacity=".7"/><path d="M0 13h16v14H0M52 13H36v14h16M16 13c0-6 3-7 3-13M36 13c0-6-3-7-3-13M16 27c0 6 3 7 3 13M36 27c0 6-3 7-3 13M16 20h20" fill="none" stroke="#7d5718" stroke-opacity=".75" stroke-width="1.3"/></svg><svg class="nf" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9.5c2 3 2 6 0 9M9.5 6c3.500 5 3.500 11 0 16M15 2.500c5 7 5 16 0 23"/></svg></div>';
+// ---------- kart destesi ----------
+// Kartlar üst üste dizilir. Dokunulan kart yukarı uçup kendi sayfasını açar, aşağı çekilince destedeki yerine döner.
+const cardFace = (c, btn) => { const s = C.card(c, D.txs, today()), v = tl(s[c.sts ? 'due' : 'total']), t = btn ? 'button' : 'div'; return `<${t} class="cc k${D.col[c.id]}" data-v="${c.id}" ${btn ? 'data-a="cardopen"' : ''}><span class="tx"></span><span class="lt"></span><div class="head"><b>${esc(c.name)}</b><b class="pka">${v}</b></div>${CHIP}<div><span class="sm" style="opacity:.85">${c.sts ? 'Ödenecek ekstre' : 'Toplam borç'}</span><b class="big">${v}</b></div><div class="head sm"><span>Kesim ayın ${c.cut}. günü</span><span>${c.limit ? 'Limit ' + tl(c.limit) : ''}</span></div><span class="gl"></span><span class="rm"></span></${t}>`; };
 function kartlar() {
-  const cs = live(D.cards); if (ci >= cs.length) ci = 0;
-  return `<div class="navy">${back('Cüzdan', `<button class="ic" data-a="newcard" aria-label="Kart ekle">${ico('plus')}</button>`)}${walSeg('kart')}<div class="wal">${cs.map(c => `<div class="cs"><div class="cc k${D.col[c.id]}" data-v="${c.id}"><span class="tx"></span><span class="lt"></span><div class="head"><b>${esc(c.name)}</b></div>${CHIP}<div><span class="sm" style="opacity:.85">${c.sts ? 'Ödenecek ekstre' : 'Toplam borç'}</span><b class="big">${tl(C.card(c, D.txs, today())[c.sts ? 'due' : 'total'])}</b></div><div class="head sm"><span>Kesim ayın ${c.cut}. günü</span><span>${c.limit ? 'Limit ' + tl(c.limit) : ''}</span></div><span class="gl"></span><span class="rm"></span></div></div>`).join('') || '<p style="padding:20px 0 40px">Henüz kart yok.</p>'}</div><div class="dots">${cs.length > 1 ? cs.map((_, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('') : ''}</div></div><div id="cinfo">${cardInfo()}</div>`;
+  const cs = live(D.cards); if (!cs.some(c => c.id === wo)) wo = '';
+  if (wo) { const c = D.byId[wo]; return `<div class="head"><div class="bk"><button class="ic" data-a="deck" aria-label="Kartlara dön">${ico('prev')}</button><h1 style="font-size:21px">${esc(c.name)}</h1></div></div><div class="hero ${'k' + D.col[c.id]}"><i class="grab"></i><div class="cs">${cardFace(c)}</div></div>${cardInfo()}`; }
+  const next = dues(today()).filter(i => i.card)[0], sum = cs.reduce((s, c) => s + C.card(c, D.txs, today()).due, 0);
+  return `${back('Cüzdan', `<button class="ic" data-a="newcard" aria-label="Kart ekle">${ico('plus')}</button>`)}${walSeg('kart')}${cs.length ? `<div class="dks"><span>Ödenecek ekstreler</span><b class="big">${tl(sum)}</b><span>${next ? `İlk vade ${esc(next.card.name)}, <span class="${next.date < today() ? 'badc' : ''}">${rel(next.date).toLocaleLowerCase('tr')}</span>` : 'Bekleyen kart borcun yok'}</span></div><div class="dk">${cs.map((c, i) => `<div class="cs" style="--z:${Math.max(.86, 1 - (cs.length - 1 - i) * .035)}">${cardFace(c, true)}</div>`).join('')}</div>` : '<div class="dks"><span>Henüz kart yok.</span></div><button class="btn em wide" data-a="newcard">İlk kartını ekle</button>'}`;
+}
+function deckFit() { // kart sayısına göre aralık: az kartta ferah, çok kartta sık
+  const d = $('.dk', app); if (!d) return; const m = $('main', app), n = d.children.length, top = d.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop, low = m.clientHeight - parseFloat(getComputedStyle(d.parentElement).paddingBottom);
+  d.style.setProperty('--pk', Math.round(n > 1 ? Math.max(58, Math.min(86, (low - top - d.children[0].offsetHeight) / (n - 1))) : 0) + 'px'); d.style.minHeight = Math.max(0, low - top) + 'px';
+}
+addEventListener('resize', deckFit);
+const SPR = 'cubic-bezier(.22,1.12,.36,1)', zOf = e => +getComputedStyle(e).getPropertyValue('--z') || 1;
+function deckIn() { // sayfaya girişte kartlar alttan sırayla gelir
+  if (calm()) return; const h = app.clientHeight, y0 = app.getBoundingClientRect().top;
+  app.querySelectorAll('.dk .cs').forEach((e, i) => { const z = zOf(e), k = Math.min(i, 7); e.animate([{ transform: `translateY(${h - e.getBoundingClientRect().top + y0 + 30}px) scale(${z * .9})` }, { transform: `translateY(0px) scale(${z})` }], { duration: 560, delay: 60 + k * 75, easing: SPR, fill: 'backwards' }); });
+  const last = $('.dk .cs:last-child .cc', app); if (last) setTimeout(() => last.isConnected && shine(last), 700);
+}
+function flyer() { const f = document.createElement('div'); f.className = 'fly'; f.inert = true; f.setAttribute('aria-hidden', 'true'); return f; }
+function openCard(id) {
+  const m = $('main', app); if (!m || tab !== 'kart' || wo || !live(D.cards).some(c => c.id === id)) return; const list = [...app.querySelectorAll('.dk .cs')], n = list.findIndex(e => e.firstElementChild.dataset.v === id);
+  dkTop = m.scrollTop; if (calm() || n < 0) { m.scrollTop = 0; wo = id; render(); return; }
+  const a = app.getBoundingClientRect(), info = list.map(e => { const r = e.getBoundingClientRect(); return { e, r, w: e.offsetWidth, h: e.offsetHeight, z: r.width / e.offsetWidth }; }), f = flyer();
+  for (const x of info) { x.e.getAnimations().forEach(q => q.cancel()); Object.assign(x.e.style, { position: 'absolute', margin: 0, left: x.r.left - a.left + 'px', top: x.r.top - a.top + 'px', width: x.w + 'px', height: x.h + 'px', transformOrigin: '0 0', transform: `scale(${x.z})` }); }
+  f.append(...list); m.scrollTop = 0; wo = id; render(); $('main', app).after(f);
+  const hero = $('.hero .cs', app), t = hero.getBoundingClientRect(), H = a.height; hero.style.visibility = 'hidden'; $('main', app).addEventListener('scroll', () => { hero.style.visibility = ''; f.remove(); }, { once: true });
+  info.forEach((x, i) => {
+    if (i === n) { x.e.animate([{ transform: `translate(0px,0px) scale(${x.z})` }, { transform: `translate(${t.left - x.r.left}px,${t.top - x.r.top}px) scale(${t.width / x.w})` }], { duration: 480, easing: SPR, fill: 'forwards' }).finished.then(() => { hero.style.visibility = ''; f.remove(); shine(hero.firstElementChild); }, () => { hero.style.visibility = ''; f.remove(); }); return; }
+    const up = i < n, far = Math.abs(i - n); x.e.animate([{ transform: `translate(0px,0px) scale(${x.z})`, opacity: 1 }, { transform: `translate(0px,${up ? -(x.r.bottom - a.top) - 40 : H - (x.r.top - a.top) + 40}px) scale(${x.z})`, opacity: up ? 0 : 1 }], { duration: 340, delay: Math.max(0, 3 - far) * 25, easing: 'cubic-bezier(.4,0,.7,.4)', fill: 'both' });
+  });
+  app.querySelectorAll('.rnd button').forEach((e, i) => e.animate([{ transform: 'translateY(26px) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 190 + i * 45, easing: SPR, fill: 'backwards' }));
+  $('.pnl', app).animate([{ transform: 'translateY(70vh)' }, { transform: 'none' }], { duration: 480, delay: 120, easing: EO, fill: 'backwards' });
+}
+function closeCard() {
+  const m = $('main', app); if (!m || !wo) return; const id = wo; if (calm()) { wo = ''; render(); $('main', app).scrollTop = dkTop; return; }
+  const a = app.getBoundingClientRect(), r = $('.hero .cs', app).getBoundingClientRect(), p = $('.pnl', app), pr = p.getBoundingClientRect(), f = flyer(), H = a.height;
+  Object.assign(p.style, { position: 'absolute', margin: 0, left: pr.left - a.left + 'px', top: pr.top - a.top + 'px', width: p.offsetWidth + 'px', transform: 'none', transition: 'none' }); f.append(p);
+  wo = ''; render(); const mn = $('main', app); mn.scrollTop = dkTop; mn.after(f);
+  p.animate([{ transform: 'none' }, { transform: `translateY(${Math.max(80, H - (pr.top - a.top))}px)` }], { duration: 280, easing: 'cubic-bezier(.4,0,.8,.5)', fill: 'forwards' }).finished.then(() => f.remove(), () => f.remove());
+  const list = [...app.querySelectorAll('.dk .cs')], n = list.findIndex(e => e.firstElementChild.dataset.v === id);
+  list.forEach((e, i) => {
+    const b = e.getBoundingClientRect(), z = zOf(e), end = { transform: `translate(0px,0px) scale(${z})` };
+    if (i === n) { e.animate([{ transform: `translate(${r.left + r.width / 2 - b.left - b.width / 2}px,${r.top - b.top}px) scale(${r.width / e.offsetWidth})` }, end], { duration: 520, easing: SPR, fill: 'backwards' }); return; }
+    const up = i < n; e.animate([{ transform: `translate(0px,${up ? -(b.bottom - a.top) - 40 : H - (b.top - a.top) + 40}px) scale(${z})` }, end], { duration: 500, delay: 40 + Math.min(6, Math.abs(i - n)) * 55, easing: SPR, fill: 'backwards' });
+  });
+  const top = $('.dks', app); if (top) top.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 160, easing: EO, fill: 'backwards' });
+}
+{ // açık kart parmakla aşağı çekilir, bırakılınca desteye döner
+  let g = null; const parts = () => [$('.hero .cs', app), $('.pnl', app), $('.rnd', app)];
+  const put = (y, ease) => { const [c, p, r] = parts(); if (!c) return; for (const e of [c, p, r]) e.style.transition = ease ? 'transform .32s cubic-bezier(.22,1.12,.36,1),opacity .25s' : 'none'; const q = Math.min(1, y / 260); c.style.transform = y ? `translateY(${y}px) scale(${1 - q * .05})` : ''; p.style.transform = y ? `translateY(${y * 1.7}px)` : ''; r.style.transform = y ? `translateY(${y * 1.25}px)` : ''; r.style.opacity = y ? Math.max(0, 1 - q * 2) : ''; };
+  app.addEventListener('touchstart', e => { const t = e.touches[0]; if (g && g.on) put(0, true); g = tab === 'kart' && wo && e.touches.length === 1 && e.target.closest('.hero') && $('main', app).scrollTop <= 0 ? { x: t.clientX, y: t.clientY, at: Date.now(), on: false } : null; }, { passive: true });
+  app.addEventListener('touchmove', e => {
+    if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    if (!g.on) { if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return; if (dy <= 0 || Math.abs(dx) > dy || !e.cancelable) { g = null; return; } g.on = true; }
+    if (e.cancelable) e.preventDefault(); put(Math.max(0, dy));
+  }, { passive: false });
+  const end = e => { if (!g) return; const s = g; g = null; if (!s.on) return; if (e.cancelable) e.preventDefault(); const dy = e.changedTouches[0].clientY - s.y; if (e.type === 'touchend' && wo && (dy > 100 || (dy > 40 && dy / (Date.now() - s.at) > .5))) closeCard(); else put(0, true); };
+  app.addEventListener('touchend', end, { passive: false }); app.addEventListener('touchcancel', end);
 }
 const evRow = i => `<div class="ev"><span><b>${C.day(i.date)}</b>${MON[+i.date.slice(5, 7) - 1].slice(0, 3)}</span><div class="evb t${late1(i) ? 5 : i.bill && i.bill.k === 'inc' ? 4 : iTint(i) === 5 ? 1 : iTint(i)}"><button class="t" ${openAt(i)}><b>${esc(iName(i))}</b><small>${i.paid ? 'Tamamlandı, ' : i.skip ? 'Atlandı, ' : late1(i) ? `<span class="badc">${rel(i.date)}</span>, ` : ''}${i.amt ? (i.guess && !i.card ? 'yaklaşık ' : '') + tl(i.amt) : 'Tutar belli değil'}</small></button>${ico('next')}${payBtn(i)}</div></div>`;
 let calM = store.get('cal') === 'ay', calF = '';
@@ -1313,7 +1370,8 @@ const A = {
   }),
   boot, recover: recoverView, tolock: () => lockView(), lock, close: () => sheet.close(),
   copycode: async () => { try { await navigator.clipboard.writeText($('#code').textContent); toast('Kod kopyalandı'); } catch { toast('Kopyalanamadı. Koda basılı tutup kopyala.'); } },
-  tab: v => { if (tab === v) { $('main', app).scrollTo({ top: 0, behavior: 'smooth' }); return; } tab = v; if (v === 'kart' || v === 'hesap') walT = v; month = C.ym(today()); sel = wk = calF = ''; render(); }, hide: () => { hide = !hide; store.set('hide', hide ? '1' : '0'); render(); }, glass: () => { store.set('glass', glassOn() ? '0' : '1'); setGlass(); render(); }, nosetup: () => { store.set('nosetup', '1'); render(); },
+  cardopen: openCard, deck: closeCard,
+  tab: v => { if (tab === v) { if (wo) return closeCard(); $('main', app).scrollTo({ top: 0, behavior: 'smooth' }); return; } tab = v; if (v === 'kart' || v === 'hesap') walT = v; month = C.ym(today()); sel = wk = calF = ''; render(); }, hide: () => { hide = !hide; store.set('hide', hide ? '1' : '0'); render(); }, glass: () => { store.set('glass', glassOn() ? '0' : '1'); setGlass(); render(); }, nosetup: () => { store.set('nosetup', '1'); render(); },
   mon: v => { month = C.addM(month, +v); render(); }, gomon: v => { month = v; render(); },
   kasa: () => { tab = 'kasa'; render(); }, kkey: v => padKey(v), kstart: () => { kp = { stage: 'new', buf: '' }; render(); }, kforgot: safeForgot, kcode: () => { if (sheet.open) sheet.close(); kk = kd = null; kp = { stage: 'old', go: 1, buf: '' }; render(); padPaint('Yeni kod için şifreni gir'); }, kpin: () => { kk = kd = null; kp = { stage: 'old', buf: '' }; render(); }, kclose: () => { closeSafe(); render(); }, kadd: v => safeItem({ k: v }), kedit: v => { const i = kd && kd.items.find(x => x.id === v); if (i) safeItem(i); }, kprice: safePrices,
   kdel: (v, b) => sure(b, async () => { await saveSafe({ ...kd, items: kd.items.filter(x => x.id !== v) }); toast('Kasadan silindi'); }),
@@ -1337,7 +1395,7 @@ app.addEventListener('input', e => { if (e.target.id === 'q') { flt.q = e.target
 // ---------- iPhone hareketleri ----------
 { // Sayfada: ay/hafta için yana kaydır, alt sayfadan dönmek için sol kenardan çek
   let g = null; const SUB = ['plan', 'hareket', 'birikim', 'profil', 'hesap', 'kasa'];
-  app.addEventListener('touchstart', e => { const t = e.touches[0]; g = e.touches.length > 1 || !D || e.target.closest('.wal,.pills,input,select') ? null : { x: t.clientX, y: t.clientY, at: Date.now(), row: e.target.closest('[data-a=edittx].row'), week: !!e.target.closest('.weekc') }; const s = g; if (s && tab === 'ozet' && e.target.closest('main')) s.hold = setTimeout(() => { if (g === s && !s.on && !sheet.open) { s.held = true; A.edithome(); } }, 600); }, { passive: true });
+  app.addEventListener('touchstart', e => { const t = e.touches[0]; g = e.touches.length > 1 || !D || e.target.closest('.pills,input,select') ? null : { x: t.clientX, y: t.clientY, at: Date.now(), row: e.target.closest('[data-a=edittx].row'), week: !!e.target.closest('.weekc') }; const s = g; if (s && tab === 'ozet' && e.target.closest('main')) s.hold = setTimeout(() => { if (g === s && !s.on && !sheet.open) { s.held = true; A.edithome(); } }, 600); }, { passive: true });
   let act = null; // satırın arkasında açılan düğme
   const slide = (row, x) => {
     if (!row) return; const old = act;
@@ -1366,7 +1424,7 @@ app.addEventListener('input', e => { if (e.target.id === 'q') { flt.q = e.target
     if (s.on) { slide(s.row, 0); if (Math.abs(dx) < 72 && !(quick && Math.abs(dx) > 45)) return; }
     else if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy) || !quick) return;
     const next = dx < 0 ? 1 : -1;
-    if (dx > 0 && s.x < 30) { if (SUB.includes(tab)) A.tab('ozet'); return; }
+    if (dx > 0 && s.x < 30) { if (tab === 'kart' && wo) closeCard(); else if (SUB.includes(tab)) A.tab('ozet'); return; }
     if (s.on && D) {
       const path = s.row.dataset.v, r = D.txBy[path];
       if (!r) return; store.set('swiped', '1');
