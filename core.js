@@ -65,21 +65,28 @@
     if (c.st && c.st.cut <= today && c.st.m > last) last = c.st.m;
     const stm = {}; let credit = 0;
     const put = (m, a) => { stm[m] = (stm[m] || 0) + a; };
-    if (c.openStmt) {
+    // Ekstre yüklendiyse o güne kadarki borç bankanın yazdığı tutardır; eski kayıtları silmek ya da değiştirmek onu oynatmaz
+    const S = c.st && c.st.total !== undefined && c.st.cut <= today ? c.st : null, after = t => !S || t.date > S.cut || (t.date === S.cut && (t.at || 0) > S.at);
+    if (S) {
+      if (S.total > 0) { put(S.m, S.total); if (S.paid) credit += S.total; } else credit -= S.total;
+      if (c.openRest && c.openDate > S.cut) { const m = stmtOf(addD(c.openDate, 1), c.cut); if (m > S.m) put(m, Math.max(0, c.openRest - ((S.inst || [])[diffM(S.m, m) - 1] || 0))); }
+    }
+    if (c.openStmt && !S) {
       const d = c.openDate || today;
       put(d >= dayIn(ym(d), c.cut) ? ym(d) : addM(ym(d), -1), c.openStmt);
     }
-    if (c.openRest) put(stmtOf(addD(c.openDate, 1), c.cut), c.openRest);
+    if (c.openRest && !S) put(stmtOf(addD(c.openDate, 1), c.cut), c.openRest);
     for (const t of txs) {
       if (t.date > today) continue;
-      if (t.to === c.id) credit += t.amt;
+      if (t.to === c.id && after(t)) credit += t.amt;
       if (t.from === c.id) {
         const m = monthOf(t, c);
-        split(t.amt, t.n || 1).forEach((a, i) => put(addM(m, i), a));
+        if (S && t.k === 'adj') { if (after(t)) put(m, t.amt); continue; }
+        split(t.amt, t.n || 1).forEach((a, i) => { if (!S || addM(m, i) > S.m) put(addM(m, i), a); });
       }
     }
     // Son ekstrede görünen, ileriki aylara kalan taksitler
-    if (c.st) (c.st.inst || []).forEach((a, i) => a && put(addM(c.st.m, i + 1), a));
+    if (c.st && c.st.cut <= today) (c.st.inst || []).forEach((a, i) => a && put(addM(c.st.m, i + 1), a));
     // Ödemeleri ekstre sırasıyla dağıt. Her kalan borç kendi vadesini korur.
     const next = addM(last, 1), schedule = [];
     let rest = credit, total = -credit, due = 0, per = 0, later = 0;
@@ -94,18 +101,6 @@
       else later += amt;
     }
     return { due, period: per, later, total, schedule, dueDate: schedule[0]?.date || dueOf(last, c), cutDate: dayIn(next, c.cut), left: c.limit ? c.limit - total : null };
-  }
-
-  // Ekstre kesildiği gün uygulamaya göre ödenmesi gereken tutar
-  function owed(c, txs, st) {
-    const k = { ...c, st: { ...st, inst: [] } }, on = c.openDate || st.cut; let v = 0;
-    if (c.openStmt && (on >= dayIn(ym(on), c.cut) ? ym(on) : addM(ym(on), -1)) <= st.m) v += c.openStmt;
-    if (c.openRest && stmtOf(addD(on, 1), c.cut) <= st.m) v += c.openRest;
-    for (const t of txs) {
-      if (t.to === c.id && t.date <= st.cut) v -= t.amt;
-      if (t.from === c.id) { const m = monthOf(t, k); split(t.amt, t.n || 1).forEach((a, i) => { if (addM(m, i) <= st.m) v += a; }); }
-    }
-    return v;
   }
   // ---------- düzenli kayıtlar ----------
   // every: 0 = tek seferlik
@@ -305,5 +300,5 @@
   }
   const dec = async (key, d, path) => JSON.parse(td.decode(await C().subtle.decrypt({ name: 'AES-GCM', iv: un64(d.iv), additionalData: te.encode(path) }, key, un64(d.ct))));
 
-  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, stmtOf, monthOf, dueOf, card, owed, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
+  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, stmtOf, monthOf, dueOf, card, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
 })(globalThis);
