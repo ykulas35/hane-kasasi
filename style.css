@@ -269,3 +269,4 @@ header:has(+main .stg){background:none;-webkit-backdrop-filter:none;backdrop-fil
 .pg.stg:has(.opn){padding-bottom:0!important;grid-template-rows:1fr}.wl.low{--ft:20px;flex:none;margin-top:-20px;height:calc(var(--bar) + 170px);max-height:none;isolation:auto}.low .pap{top:calc(20px + 14px + (var(--i) - var(--n))*var(--st));transform:none}
 .dark{.p-bank{--pb:#d9dcda}.p-save{--pb:#dcd9cb}.p-mor{--pb:#d9d5dc}.p-cash{--pb:#dfd5c6}}
 @media(max-width:374px){.shp .rnd button{white-space:normal}}
+.wst{padding-right:4px;gap:0}.wst .t{display:flex;gap:12px;align-items:center;min-height:44px}.wst .t b{display:block}.wst .ic svg{width:18px;height:18px;color:var(--mut)}.stm b.in{font-size:inherit;letter-spacing:0;font-weight:700}#st-how[hidden]{display:none}.card.soft{background:var(--soft);box-shadow:none}

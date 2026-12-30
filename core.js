@@ -145,6 +145,37 @@
     return { due, period: per, later, total, schedule, dueDate: schedule[0]?.date || dueOf(last, c), cutDate: dayIn(next, c.cut), left: c.limit ? c.limit - total : null };
   }
   // Henüz ekstreye girmemiş taksitlerin dökümü: [{name, no, n, parts: [{m, amt}]}]
+  // Bir ekstre döneminin harcamaları: ekstreyle gelenler, elle girilenler ve o aya düşen taksitler
+  const billed = (c, txs, m) => txs.flatMap(t => {
+    if (t.from !== c.id || t.k !== 'exp') return [];
+    if (t.sm) return t.sm === m ? [{ t, amt: t.amt }] : [];
+    const i = diffM(monthOf(t, c), m), n = t.n || 1; return i >= 0 && i < n ? [{ t, amt: split(t.amt, n)[i] }] : [];
+  });
+  function digest(c, txs, m) {
+    const sum = l => { const by = {}; let all = 0; for (const x of l) { by[x.t.cat || 'diger'] = (by[x.t.cat || 'diger'] || 0) + x.amt; all += x.amt; } return { sum: all, by }; };
+    const p = addM(m, -1), now = sum(billed(c, txs, m)), was = (c.sts || []).some(x => x.m === p) ? { m: p, ...sum(billed(c, txs, p)) } : null;
+    const cats = [...new Set([...Object.keys(now.by), ...Object.keys(was ? was.by : {})])].map(k => ({ k, amt: now.by[k] || 0, diff: was ? (now.by[k] || 0) - (was.by[k] || 0) : 0 })).sort((a, b) => b.amt - a.amt);
+    return { sum: now.sum, was, cats, back: txs.filter(t => t.to === c.id && t.sm === m && t.k === 'inc').reduce((s, t) => s + t.amt, 0) };
+  }
+  // Abonelik gibi görünenler: bilinen adlar ya da üç ay üst üste aynı günlerde, benzer tutarda, ayda bir çekilenler
+  const SUBS = /netflix|spotify|youtube|apple\.?com|icloud|itunes|google (one|storage|drive)|disney|prime|exxen|blu ?tv|mubi|\btabii\b|\bbein\b|digit[uü]rk|d-?smart|playstation|xbox|microsoft|adobe|canva|openai|chatgpt|anthropic|dropbox|notion|patreon|twitch|linkedin|turkcell|vodafone|t[uü]rk ?telekom|t[uü]rknet|superonline|kablonet|mac ?fit/;
+  function subs(c, txs, m, same) {
+    const by = {}, ms = [0, -1, -2, -3].map(i => addM(m, i));
+    ms.forEach((x, i) => { for (const { t, amt } of billed(c, txs, x)) if (t.note && !(t.n > 1) && !t.bill && !/\d+\/\d+ taksit$/.test(t.note)) { const k = same(t.note); if (k) (by[k] ||= [[], [], [], []])[i].push({ t, amt }); } });
+    const near = (a, b) => { const d = Math.abs(day(a.t.date) - day(b.t.date)); return Math.min(d, 31 - d) <= 4 && a.amt <= b.amt * 1.5 && b.amt <= a.amt * 1.5; };
+    return Object.values(by).filter(l => l[0].length).map(l => {
+      const [a, b, d] = l, known = SUBS.test(a[0].t.note.toLocaleLowerCase('tr').replace(/i̇/g, 'i')) || SUBS.test(a[0].t.note.toLowerCase()), steady = [a, b, d].every(x => x.length === 1) && near(a[0], b[0]) && near(b[0], d[0]) && !['market', 'yemek', 'ulasim', 'saglik'].includes(a[0].t.cat);
+      if (!known && !steady) return null;
+      const amt = a.reduce((s, x) => s + x.amt, 0), old = l.slice(1).find(x => x.length), was = old && old.length === a.length ? old.reduce((s, x) => s + x.amt, 0) : 0;
+      return { name: a[0].t.note, amt, was, diff: was && Math.abs(amt - was) > was / 100 ? amt - was : 0 };
+    }).filter(Boolean).sort((a, b) => b.amt - a.amt);
+  }
+  // Kesimi iki günü geçmiş ama ekstresi yüklenmemiş dönem; hiç ekstre yüklenmeyen kart sorulmaz
+  function awaited(c, today) {
+    const l = [...(c.sts || []).map(x => x.m), ...(c.st ? [c.st.m] : [])].sort(); if (!l.length) return '';
+    let m = ym(today); if (addD(dayIn(m, c.cut), 2) > today) m = addM(m, -1);
+    return l[l.length - 1] < m && (c.skipSt || '') < m ? m : '';
+  }
   // Eski sürüm "x9 … 5.Taksit" yazısını 9 taksit kaldı diye okumuştu; doğrusu toplam 9. Yüklenmiş ekstreyi yerinde onarır.
   // -> null: yapılacak iş yok, {unsure}: anlaşılamadı, {st, notes: [[kayıt, yeni not]]}
   function refit(S, own) {
@@ -375,5 +406,5 @@
   }
   const dec = async (key, d, path) => JSON.parse(td.decode(await C().subtle.decrypt({ name: 'AES-GCM', iv: un64(d.iv), additionalData: te.encode(path) }, key, un64(d.ct))));
 
-  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, dayYield, accrue, termYield, termTax, matured, stmtOf, monthOf, dueOf, card, plans, refit, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
+  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, dayYield, accrue, termYield, termTax, matured, stmtOf, monthOf, dueOf, card, plans, refit, digest, subs, awaited, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
 })(globalThis);

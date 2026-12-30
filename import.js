@@ -183,7 +183,7 @@
     return statement(text(t));
   }
   const WORDS = [['market', /migros|\bbim\b|a101|(^|\s)şok\b|sok market|carrefour|market|\bfile\b|hakmar|macro/], ['ulasim', /\bshell|\bopet|petrol|\bbp\b|\btotal\b|akaryak|taksi(?!t)|\buber\b|bitaksi|istanbulkart|otopark|hgs|metro\b/], ['yemek', /yemeksepeti|getir ?yemek|restoran|restaurant|cafe|kafe|kahve|starbucks|burger|pizza|döner|lokanta/], ['fatura', /elektrik|doğalgaz|igdaş|\biski\b|\baski\b|turkcell|vodafone|telekom|türknet|superonline|fatura/], ['saglik', /eczane|hastane|medikal|diş|sağlık/], ['giyim', /lc ?waikiki|defacto|\bkoton|\bzara\b|h&m|\bmavi\b|boyner|\bflo\b/], ['esya', /ikea|koçtaş|bauhaus|teknosa|mediamarkt|vatan bil|karaca/], ['eglence', /netflix|spotify|youtube|apple\.com|disney|amazon prime|sinema/], ['egitim', /okul|kitap|d&r|kırtasiye|kurs/], ['sigorta', /sigorta|vergi|mtv/], ['kredi', /kredi taksit|kredi tahsil/], ['masraf', /ücret|komisyon|masraf|bsmv|kkdf|faiz/], ['ev', /kira\b|aidat/]];
-  const word = s => (WORDS.find(w => w[1].test(low(s))) || [''])[0];
+  const word = s => (WORDS.find(w => w[1].test(low(s)) || w[1].test(s.toLowerCase())) || [''])[0]; // NETFLIX Türkçede netflıx olur, iki yazım da denenir
   const same = s => low(s).replace(/[^a-zçğıöşü ]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ');
   root.Statement = { date, money, text, statement, card, file, word, same };
 })(globalThis);

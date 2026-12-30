@@ -500,6 +500,7 @@ function ozet() {
   return `<div class="head"><div><p class="mut">${hi},</p><h1>${esc(D.cfg.p1 || 'Hoş geldin')}</h1></div><span style="display:flex;gap:4px"><button class="ic ${late.length ? 'dot' : ''}" data-a="tab" data-v="odeme" aria-label="${late.length} geciken ödeme">${ico('bell')}</button><button class="av" data-a="settings" aria-label="Profil ve ayarlar${backupAge() > 13 ? ', yedek zamanı geldi' : ''}" style="text-align:center">${avIn()}</button></span></div>
   <div class="bal"><div class="head"><span>Borçlar ödenince birikime kalan</span><button class="ic" style="margin:-6px -8px -6px 0" data-a="hide" aria-label="${hide ? 'Tutarları göster' : 'Tutarları gizle'}">${ico(hide ? 'off' : 'eye')}</button></div><span class="big">${tl(o.left)}</span><div class="meter"><i style="width:${all ? done / all * 100 : 0}%"></i></div><p>${all ? `Bu ayki ${all} ödemenin ${done} tanesi tamam` : 'Bu ay için henüz ödeme eklenmedi'}</p>
   ${hm.acts.length ? `<div class="acts" style="--n:${hm.acts.length}">${hm.acts.map(k => act(ACTS[k][2], ACTS[k][1], ACTS[k][0])).join('')}</div>` : ''}</div>
+  ${live(D.cards).map(c => [c, C.awaited(c, t)]).filter(x => x[1]).slice(0, 4).map(([c, w]) => `<div class="tip old wst"><button class="t" data-a="imp" data-v="${c.id}">${bx('card', 1)}<span><b>${esc(c.name)}, ${monName(w).split(' ')[0]} ekstresi bekleniyor</b><p>${dayName(C.dayIn(w, c.cut))} günü kesildi. Dokun, PDF’i seç.</p></span></button><button class="ic" data-a="skipst" data-v="${c.id}|${w}" aria-label="Bu dönemi hatırlatma">${ico('x')}</button></div>`).join('')}
   ${backupAge() > 13 ? `<button class="tip old" data-a="backup">${bx('shield', 1)}<span class="t"><b>Yedek zamanı geldi</b><p>${backupText()} Dokun, Dosyalar’a kaydet.</p></span>${ico('next')}</button>` : ''}${show1.includes('tiles') ? '' : notes}${show1.map(k => sec[k]() + (k === 'tiles' ? notes : '')).join('')}
   <button class="btn soft wide edh" data-a="edithome">${ico('grid')}Ana sayfayı düzenle</button>`;
 }
@@ -539,7 +540,7 @@ function cardInfo() {
   return `<div class="rnd">${a('paycard', 'up', 'Ödeme yap')}${a('card', 'list', 'Hareketler')}${a('fix', 'swap', 'Borcu düzelt')}${a('editcard', 'gear', 'Düzenle')}</div>
   <div class="pnl"><div class="card"><h2 style="margin-bottom:6px">Kart durumu</h2>${kv('Ödenecek ekstre', tl(s.due))}${s.due ? kv('İlk vade', `<span class="${s.dueDate < today() ? 'badc' : ''}">${dayName(s.dueDate)}, ${rel(s.dueDate).toLocaleLowerCase('tr')}</span>`) : ''}${kv('Dönem içi harcama', tl(s.fresh))}${instRow(c, s)}${kv('Sonraki kesim', dayName(s.cutDate))}${s.left === null ? '' : kv('Kalan limit', tl(s.left)) + `<span class="bar"><i style="width:${Math.max(0, Math.min(100, s.total / c.limit * 100))}%"></i></span><p class="sm mut" style="margin-top:6px">Limitin %${Math.max(0, Math.round(s.total / c.limit * 100))} kadarı dolu</p>`}</div>
   ${oldSt ? `<div class="card fixst"><h2>Yüklediğin ekstreler karıştıysa</h2><p class="mut">Hepsini tek seferde geri alabilirsin. Sonra yeniden yüklersen borcun ekstredekiyle aynı olur.</p><button class="btn em wide" data-a="stdrop" data-v="${c.id}">Ekstreleri geri al</button></div>` : `<button class="btn soft wide" data-a="imp" data-v="${c.id}">Ekstre yükle (PDF)</button>`}
-  ${!oldSt && c.sts ? `<div class="sec"><h2>Yüklenen ekstreler</h2><div class="card list">${[...c.sts].reverse().map(x => `<button class="row" data-a="stdrop" data-v="${c.id}|${x.m}"><span class="t"><b>${monName(x.m)}</b><small>${tl(x.total)}, ${x.n} satır</small></span><span class="mut">Kaldır</span></button>`).join('')}</div></div>` : ''}
+  ${!oldSt && c.sts ? `<div class="sec"><h2>Yüklenen ekstreler</h2><div class="card list">${[...c.sts].reverse().map(x => `<button class="row" data-a="stsum" data-v="${c.id}|${x.m}"><span class="t"><b>${monName(x.m)}</b><small>Borç ${tl(x.total)}, özeti gör</small></span>${ico('next')}</button>`).join('')}</div></div>` : ''}
   <div class="sec"><h2>Son harcamalar</h2><div class="card list">${l.map(txRow).join('') || '<p class="empty">Henüz hareket yok.</p>'}</div></div></div>`;
 }
 const CHIP = '<div class="chs" aria-hidden="true"><svg viewBox="0 0 52 40"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset=".45" stop-color="#d9a648"/><stop offset="1" stop-color="#f3d58c"/></linearGradient></defs><rect x=".5" y=".5" width="51" height="39" rx="7" fill="url(#cg)" stroke="#8a6220" stroke-opacity=".7"/><path d="M0 13h16v14H0M52 13H36v14h16M16 13c0-6 3-7 3-13M36 13c0-6-3-7-3-13M16 27c0 6 3 7 3 13M36 27c0 6-3 7-3 13M16 20h20" fill="none" stroke="#7d5718" stroke-opacity=".75" stroke-width="1.3"/></svg><svg class="nf" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9.5c2 3 2 6 0 9M9.5 6c3.500 5 3.500 11 0 16M15 2.500c5 7 5 16 0 23"/></svg></div>';
@@ -1168,13 +1169,20 @@ function stmtList(acc, rows, st) {
   const spots = new Map(); for (const o of list) if (o.unk) { const k = same(o).length > 5 ? same(o) : o.desc; spots.set(k, [...(spots.get(k) || []), o]); }
   const groups = [...spots.values()].sort((a, b) => money(b) - money(a)), dups = list.filter(o => o.dup).length;
   const paidBy = old ? 0 : money(D.txs.filter(t => t.to === acc.id && t.k === 'tr' && t.date > st.cut)), was = (acc.sts || []).find(x => x.m === m);
+  // Bankadan düşülecek ödemeler: bu ekstre için "Ödedim" ve ekstrede görünüp programda olmayan önceki ödemeler
+  const paysTo = D.txs.filter(t => t.to === acc.id && t.k === 'tr'), payer = live(D.accs).filter(a => a.type !== 'cash' || paysTo.some(t => t.from === a.id)), fixAt = id => D.txs.filter(t => t.k === 'adj' && (t.from === id || t.to === id)).map(t => t.date).sort().pop() || '';
+  const lastFrom = (paysTo.find(t => payer.some(a => a.id === t.from)) || {}).from || '', firstBank = (payer.find(a => a.type === 'bank') || payer[0] || {}).id || '', prevSt = (acc.sts || []).find(x => x.m === C.addM(m, -1));
+  const payRows = list.filter(o => o.pay && !paysTo.some(t => t.amt === o.amt && near(t.date, o.date, 10))), seenPay = paysTo.filter(t => t.date <= st.cut && t.date > (prevSt ? prevSt.cut : C.addD(st.cut, -33))).reduce((s, t) => s + t.amt, 0);
+  const miss = old || !payer.length || seenPay >= list.filter(o => o.pay).reduce((s, o) => s + o.amt, 0) ? [] : payRows, missD = miss.map(o => o.date).sort()[0], missFrom = prevSt && !prevSt.paid && lastFrom && fixAt(lastFrom) < missD ? lastFrom : '';
+  const from = v => [...payer.map(a => [a.id, a.name]), ['', 'Bankadan düşme']];
   const other = acc.st && acc.st.l4 && st.last4 && acc.st.l4 !== st.last4, note = (t, bad) => `<p class="note ${bad ? '' : 'ok'}">${t}</p>`;
   const fold = (h, html) => `<details class="fold"><summary><span>${h}</span>${ico('next')}</summary>${html}</details>`;
   const pickCat = (i, l) => `<div class="imp"><div class="head"><span class="t"><b>${esc(l[0].desc)}</b><small>${l.length > 1 ? l.length + ' kez' : dayName(l[0].date)}</small></span><b class="r">${tl(money(l))}</b></div><select data-s="${i}" aria-label="${esc(l[0].desc)} kategorisi">${Object.entries(cats).map(([k, [n]]) => `<option value="${k}" ${k === 'diger' ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
   const line = (o, i) => `<div class="imp"><label class="chk tick"><input type="checkbox" data-i="${i}" ${o.on ? 'checked' : ''} ${o.pay ? 'disabled' : ''}><span class="t"><b>${esc(o.desc)}</b><small>${dayName(o.date)}${o.why ? ', ' + esc(o.why) : ''}</small></span><b class="r ${o.out ? '' : 'good'}">${o.out ? '−' : '+'}${tl(o.amt)}</b></label></div>`;
   show(acc.name + ', ' + monName(m), `<form><div class="stm"><span class="mut">Bankaya borcun</span><b>${tl(st.total)}</b><span>Son ödeme ${dayName(st.due)}${st.min ? ', en az ' + tl(st.min) : ''}</span></div>
     ${other ? note('Bu ekstrenin kart numarası öncekinden farklı. Doğru kartı seçtiğinden emin ol.', 1) : ''}${st.ok ? '' : note(`<b>${tl(Math.abs(st.diff))} fark var.</b> Bir harcama okunamamış olabilir. Borcun yine ekstredeki tutar olarak kaydedilir, ama harcama listesini kontrol et.`, 1)}
-    ${old ? note('Bu eski bir ekstre. Harcamaların rapora eklenir, bugünkü borcun değişmez.') : paidBy ? note(`Kesimden sonra ${tl(paidBy)} ödeme girmişsin, borcundan düşülecek.`) : F.seg('st-paid', [['', 'Henüz ödemedim'], ['1', 'Ödedim']], was && was.paid ? '1' : '', 'Bu ekstreyi ödedin mi?')}
+    ${old ? note('Bu eski bir ekstre. Harcamaların rapora eklenir, bugünkü borcun değişmez.') : paidBy ? note(`Kesimden sonra ${tl(paidBy)} ödeme girmişsin, borcundan düşülecek.`) : F.seg('st-paid', [['', 'Henüz ödemedim'], ['1', 'Ödedim']], was && was.paid ? '1' : '', 'Bu ekstreyi ödedin mi?') + (payer.length && st.total > 0 ? `<div id="st-how" class="sec" hidden><div class="two">${F.sel('st-from', 'Hangi hesaptan', from(), was && was.paid ? '' : lastFrom || firstBank)}${F.date('st-date', 'Ödeme günü', today())}</div><p class="sm mut" id="st-say"></p></div>` : '')}
+    ${miss.length ? `<div class="card soft"><b>Kayıtlı olmayan ödemen var</b><p class="sm mut" style="margin:4px 0 12px">${miss.length > 1 ? `Bu karta ${miss.length} ödemede ${tl(money(miss))} yatırmışsın` : `${dayName(miss[0].date)} günü bu karta ${tl(miss[0].amt)} ödemişsin`}, programda yok. Hesabını seçersen o hesaptan düşülür. Hesabın bakiyesini bu ödemeden sonra yazdıysan zaten düşülmüştür, “Bankadan düşme” kalsın.</p>${F.sel('st-miss', 'Hangi hesaptan ödendi', from(), missFrom)}</div>` : ''}
     <div><h2 id="im-n"></h2><div class="kvs" id="im-sum"></div>${dups ? `<p class="sm mut" style="margin-top:8px">${dups} satır zaten kayıtlı, ikinci kez eklenmez.</p>` : ''}</div>
     ${groups.length ? fold(`${groups.length} yerin kategorisini seç <small>İstersen, şart değil</small>`, groups.map((l, i) => pickCat(i, l)).join('')) : ''}
     ${fold(`Bütün satırları gör <small>${list.length} satır${st.ok ? ', toplam ekstreyle aynı' : ''}</small>`, list.map(line).join(''))}${F.end('Kaydet')}</form>`, async (_, form) => {
@@ -1185,20 +1193,40 @@ function stmtList(acc, rows, st) {
       if (o.bill) { const b = o.bill.bill; Object.assign(r, { cat: b.cat || 'diger', who: b.who || '', note: b.name, bill: b.id, per: o.bill.per }); fixed = 'b_' + b.id + '_' + o.bill.per; if ([...D.trash, ...D.txs].some(x => x._p.endsWith('/' + fixed))) fixed = ''; }
       const p = newPath('tx', fixed); docs[p] = await C.enc(key, r, p);
     }
-    Object.assign(card, { at, plan: late.map(o => ({ d: o.desc, no: o.no, left: o.left, rest: o.rest })), n: list.filter(o => !o.pay).length }); if (pick(form, 'st-paid')) card.paid = 1;
+    Object.assign(card, { at, plan: late.map(o => ({ d: o.desc, no: o.no, left: o.left, rest: o.rest })), n: list.filter(o => !o.pay).length }); 
+    const q = x => $('#' + x, form), send = async (src, amt, date, i) => { const p = newPath('tx', ''); docs[p] = await C.enc(key, { t: 'tx', k: 'tr', amt, date, note: '', at: at + add.length + 1 + i, from: src, to: acc.id }, p); };
+    if (pick(form, 'st-paid')) { const src = q('st-from') && q('st-from').value, d = src && q('st-date').value; if (src) { if (!C.validDate(d) || d <= st.cut || d > today()) throw { show: `Ödeme günü kesimden (${dayName(st.cut)}) sonra olmalı, bugünden ileri olamaz.` }; await send(src, st.total, d, 0); } else card.paid = 1; }
+    if (q('st-miss') && q('st-miss').value) for (const [i, o] of miss.entries()) await send(q('st-miss').value, o.amt, o.date, i + 1);
     const { _p, id, ...prev } = acc, far = !old && Math.abs(C.daysTo(C.dayIn(m, acc.cut), st.cut)) > 3 && C.day(st.cut) !== C.day(st.due), sts = [...(acc.sts || []).filter(x => x.m !== m), card].sort((a, b) => a.m < b.m ? -1 : 1);
     const next = { ...prev, sts, st: old && acc.st.total === undefined ? acc.st : sts[sts.length - 1], ...(far ? { cut: C.day(st.cut), due: C.day(st.due) } : {}) }, back = await C.enc(key, prev, _p), doc = await C.enc(key, next, _p);
     if (g !== gen) throw { code: 'revoked' };
     await db.putAll(docs, { [_p]: doc }); const paths = Object.keys(docs); changed(paths.length + 1); month = C.ym(st.cut);
-    sheet.close(); toast('Ekstre kaydedildi', async () => { await db.removeAll(paths); await db.putAll({}, { [_p]: back }); changed(paths.length + 1); }); return '';
+    stUndo = async () => { await db.removeAll(paths); await db.putAll({}, { [_p]: back }); changed(paths.length + 1); };
+    for (let i = 0; i < 80 && !(((D || {}).byId || {})[id]?.sts || []).some(x => x.at === at); i++) await new Promise(r => setTimeout(r, 50));
+    if (g !== gen) return ''; stSum(id, m, true); return false;
   });
   const f = $('form', sheet), sum = () => {
     const l = on(), by = {}; for (const o of l) if (o.out) { const k = o.bill ? o.bill.bill.cat || 'diger' : o.to; by[k] = (by[k] || 0) + o.amt; }
     $('#im-n', f).textContent = l.length ? l.length + ' harcama eklenecek' : 'Eklenecek yeni harcama yok';
     $('#im-sum', f).innerHTML = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => kv2(esc(cat(k, 'exp')[0]), tl(v))).join('');
   };
-  f.onchange = e => { const x = e.target; if (x.dataset.i) list[+x.dataset.i].on = x.checked; else if (x.dataset.s) for (const o of groups[+x.dataset.s]) o.to = x.value; else return; sum(); };
-  sum();
+  const how = () => { // hesap ve gün yalnızca "Ödedim" seçilince sorulur
+    const h = $('#st-how', f); if (!h) return; h.hidden = !pick(f, 'st-paid'); const a = $('#st-from', f).value, d = $('#st-date', f).value, x = a && fixAt(a);
+    $('#st-say', f).innerHTML = !a ? 'Kart borcun kapanır, hesap bakiyelerin değişmez.' : x && x >= d ? `Bu hesabın bakiyesini ${dayName(x)} günü düzeltmişsin. Ödeme o bakiyeden zaten çıkmışsa “Bankadan düşme” seç.` : `${tl(st.total)} bu hesaptan düşülür, kart borcun kapanır.`;
+  };
+  f.onchange = e => { how(); const x = e.target; if (x.dataset.i) list[+x.dataset.i].on = x.checked; else if (x.dataset.s) for (const o of groups[+x.dataset.s]) o.to = x.value; else return; sum(); };
+  how(); sum();
+}
+// Ekstre özeti: önceki ayla karşılaştırma ve abonelikler
+let stUndo = null;
+function stSum(id, m, fresh) {
+  const c = D.byId[id]; if (!c) return; const x = C.digest(c, D.txs, m), w = x.was, d = w ? x.sum - w.sum : 0, up = w && x.cats.filter(k => k.diff > 0).sort((a, b) => b.diff - a.diff)[0], subs = C.subs(c, D.txs, m, Statement.same), all = subs.reduce((s, y) => s + y.amt, 0), pm = w && monName(w.m).split(' ')[0];
+  const nx = fresh && live(D.cards).find(y => y.id !== id && C.awaited(y, today())), pctOf = w && w.sum ? Math.round(Math.abs(d) / w.sum * 100) : 0, near = w && Math.abs(d) <= w.sum / 100;
+  show(monName(m) + ' özeti', `<div class="body" id="st-sum"><div class="stm"><span class="mut">${esc(c.name)}, bu ekstredeki harcaman</span><b>${tl(x.sum)}</b><span>${!w ? 'Karşılaştırma, art arda iki ekstre olunca başlar.' : near ? `${pm} ayıyla hemen hemen aynı.` : `${pm} ayına göre <b class="in ${d > 0 ? 'badc' : 'good'}">${tl(Math.abs(d))} ${d > 0 ? 'fazla' : 'az'}</b>${pctOf && pctOf < 1000 ? ` (%${pctOf})` : ''}.`}${up && !near && d > 0 ? ` En çok artan: ${esc(cat(up.k, 'exp')[0])}.` : ''}</span></div>
+    ${x.cats.length ? `<div><h2>Nereye gitti</h2>${x.cats.slice(0, 6).map(k => `<div class="pp"><div class="head"><b>${esc(cat(k.k, 'exp')[0])}</b><b class="r">${tl(k.amt)}</b></div>${w ? `<small>${k.diff ? `${pm} ayından ${tl(Math.abs(k.diff))} ${k.diff > 0 ? 'fazla' : 'az'}` : `${pm} ayıyla aynı`}</small>` : ''}</div>`).join('')}${x.back ? `<p class="sm mut" style="margin-top:10px">Ayrıca ${tl(x.back)} iade gelmiş.</p>` : ''}</div>` : ''}
+    <div><h2>Abonelik gibi görünenler</h2>${subs.length ? subs.map(y => `<div class="pp"><div class="head"><b>${esc(y.name)}</b><b class="r">${tl(y.amt)}</b></div>${y.diff ? `<small class="${y.diff > 0 ? 'badc' : ''}">Önceden ${tl(y.was)} idi, ${tl(Math.abs(y.diff))} ${y.diff > 0 ? 'zamlandı' : 'ucuzladı'}</small>` : ''}</div>`).join('') + `<p class="sm mut" style="margin-top:10px">Ayda ${tl(all)}, yılda yaklaşık ${tl(all * 12)}.</p>` : '<p class="mut" style="margin-top:6px">Bu ekstrede görünmüyor. Üç ay üst üste gelen düzenli çekimler de burada çıkar.</p>'}</div>
+    ${nx ? `<button class="btn em wide" data-a="imp" data-v="${nx.id}">Sıradaki: ${esc(nx.name)} ekstresini yükle</button>` : ''}<button class="btn ${nx ? 'soft' : 'em'} wide" data-a="close">Tamam</button>
+    ${fresh ? '<button class="btn bad wide" data-a="stundo">Bu yüklemeyi geri al</button>' : `<button class="btn bad wide" data-a="stdrop" data-v="${id}|${m}">Bu ekstreyi kaldır</button>`}</div>`);
 }
 // Yüklenen ekstreler: eski sürümde yüklenenlerin tutarı kayıtlı değildir, onlar topluca kaldırılır
 const stmtTx = (c, m) => t => !!t.sm && (t.from === c.id || t.to === c.id) && (!m || t.sm === m);
@@ -1440,6 +1468,8 @@ function trashItem(v) {
 async function purge(paths) { if (!paths.length) return; await db.removeAll(paths); changed(paths.length); toast('Kalıcı olarak silindi'); }
 const A = {
   refresh: () => { waitingWorker?.postMessage('apply'); toast('Güncelleniyor'); },
+  stsum: v => stSum(...v.split('|')), stundo: async (_, b) => { if (!stUndo) return; b.disabled = true; const u = stUndo; try { await u(); stUndo = null; sheet.close(); toast('Yükleme geri alındı'); } catch (e) { b.disabled = false; toast(errText(e)); } },
+  skipst: async v => { const [id, m] = v.split('|'), c = D.byId[id]; if (!c) return; const was = { ...c }; try { await put(c._p, { ...c, skipSt: m }); toast('Bu dönem için hatırlatılmayacak', () => put(was._p, was)); } catch (e) { toast(errText(e)); } },
   imp: v => impForm(v), plan: () => A.tab('plan'), simulate,
   appearance, history: () => A.tab('hareket'),
   calculate: () => {
