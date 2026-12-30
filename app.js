@@ -8,7 +8,7 @@ const store = { get(k) { try { return localStorage.getItem('hk-' + k); } catch {
 
 // ---------- sabitler ----------
 const I = {
-  safe: 'M4 4h16v15H4zM7 19v2M17 19v2M12 14.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 8.500V7M12 16v-1.500M15 11.500h1.500M7.500 11.500H9', gem: 'M6 4h12l3 5-9 11L3 9zM3 9h18M9 9l3 11 3-11', paper: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3', del: 'M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5',
+  safe: 'M6.500 3.500h11a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3zM7.500 18.500v2M16.500 18.500v2M10.500 14.250a3.250 3.250 0 1 0 0-6.500 3.250 3.250 0 0 0 0 6.500zM10.500 11V7.750M17 9v4', gem: 'M6 4h12l3 5-9 11L3 9zM3 9h18M9 9l3 11 3-11', paper: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3', del: 'M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5',
   pen: 'M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500', bin: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', grip: 'M5 9h14M5 15h14', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   calc: 'M6 3h12v18H6zM9 7h6M9.500 12h.01M14.500 12h.01M9.500 16.500h.01M14.500 16.500h.01',
   cart: 'M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01', bolt: 'M13 2 5 13h6l-1 9 8-11h-6z', home: 'M3 11 12 4l9 7v9H3zM10 20v-6h4v6', car: 'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2', fork: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4', heart: 'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', shirt: 'M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z', sofa: 'M5 12V7h14v5M3 11h3v4h12v-4h3v7H3z', book: 'M4 5h7a1 1 0 0 1 1 1 1 1 0 0 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v13', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500a7.500 7.500 0 0 1 15 0', kid: 'M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 11h14M12 11v5M12 16l-4 6M12 16l4 6', play: 'M4 5h16v12H4zM10 8v6l5-3zM8 21h8', plane: 'M3 12 21 4l-6 17-3-7z', shield: 'M12 3 5 6v6c0 5 7 9 7 9s7-4 7-9V6z', gift: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S7 7 7 4.500s4-2 5 2.500c1-4.5 5-4.5 5-2.500S12 7 12 7z', bank: 'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18', fee: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', dots: 'M5 12h.01M12 12h.01M19 12h.01', wage: 'M3 7h18v12H3zM8 7V4h8v3M3 12h18', plus: 'M12 5v14M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', back: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 8', cash: 'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 12h.01M19 12h.01', card: 'M2 5h20v14H2zM2 10h20M6 15h4', save: 'M12 3a9 4 0 1 0 0 8 9 4 0 1 0 0-8zM3 7v10c0 2 4 4 9 4s9-2 9-4V7M3 12c0 2 4 4 9 4s9-2 9-4', swap: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', cal: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', chart: 'M5 20V11M12 20V4M19 20v-6', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', off: 'M4 4l16 16M9.5 5.300A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.600M6 7.500A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4-.9', x: 'M6 6l12 12M18 6 6 18', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', ok: 'M4 12l5 5L20 6', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', tag: 'M4 4h8l8 8-8 8-8-8zM8 8h.01'
@@ -101,7 +101,7 @@ function derive() {
   const all = Object.values(cols).flatMap(c => c.recs); bad = Object.values(cols).reduce((s, c) => s + c.fail, 0);
   const of = t => all.filter(r => r.t === t), byName = (a, b) => a.name.localeCompare(b.name, 'tr');
   const cfg = all.find(r => r.id === 'cfg') || {}, ord = { bank: 0, save: 1, cash: 2 };
-  D = { cfg: { p1: cfg.p1 && cfg.p1 !== 'Ben' ? cfg.p1 : '', p2: cfg.p2 || '', photo: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(cfg.photo) ? cfg.photo : '', cats: cfg.cats || {}, bud: cfg.bud || {}, home: cfg.home && typeof cfg.home === 'object' ? cfg.home : null }, accs: of('acc').sort((a, b) => ord[a.type] - ord[b.type] || byName(a, b)), cards: of('card').sort(byName), bills: of('bill').sort(byName), txs: of('tx').sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0)) };
+  D = { cfg: { p1: cfg.p1 && cfg.p1 !== 'Ben' ? cfg.p1 : '', p2: cfg.p2 || '', photo: jpg(cfg.photo), photoL: jpg(cfg.photo) && jpg(cfg.photoL), cats: cfg.cats || {}, bud: cfg.bud || {}, home: cfg.home && typeof cfg.home === 'object' ? cfg.home : null }, accs: of('acc').sort((a, b) => ord[a.type] - ord[b.type] || byName(a, b)), cards: of('card').sort(byName), bills: of('bill').sort(byName), txs: of('tx').sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0)) };
   D.safe = of('safe')[0] || null; D.trash = of('trash'); D.byId = {}; [...D.accs, ...D.cards].forEach(a => D.byId[a.id] = a);
   D.col = {}; { // rengi seçilmemiş kartlar, eklenme sırasıyla boştaki ilk rengi alır
     const ok = c => Number.isInteger(c.col) && c.col >= 0 && c.col < METAL.length, used = new Set(D.cards.filter(ok).map(c => c.col));
@@ -113,6 +113,7 @@ function derive() {
 const cat = (id, k) => (k === 'inc' ? INC : EXP)[id] || (D.cfg.cats[id] ? [D.cfg.cats[id], 'tag'] : ['Diğer', 'dots']);
 const expCats = () => ({ ...EXP, ...Object.fromEntries(Object.entries(D.cfg.cats).map(([k, v]) => [k, [v, 'tag']])) });
 const accName = id => D.byId[id] ? D.byId[id].name : 'Silinmiş hesap';
+const jpg = v => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '';
 const avIn = () => D.cfg.photo ? `<img src="${D.cfg.photo}" alt="">` : D.cfg.p1 ? esc([...D.cfg.p1][0].toLocaleUpperCase('tr')) : ico('me');
 const live = l => l.filter(a => !a.arch);
 
@@ -211,7 +212,7 @@ for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched 
 setInterval(() => { mayLock(Date.now() - touched >= minutes() * 60000); if (D && key && fzDay !== today()) accrueAll(); }, 5000);
 
 // ---------- ekranlar ----------
-Object.assign(I, { bell: 'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4', warn: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v6M12 16h.01', find: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', goal: 'M5 21V4h12l-2 4 2 4H5', arrow: 'M4 12h15M13 6l6 6-6 6', share: 'M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11V15h7v-1A6 6 0 0 0 12 3z' });
+Object.assign(I, { bell: 'M12 3.250a5.750 5.750 0 0 0-5.750 5.750c0 4.500-2 5.750-2 7.500h15.500c0-1.750-2-3-2-7.500A5.750 5.750 0 0 0 12 3.250zM9.800 19.500a2.400 2.400 0 0 0 4.400 0', warn: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v6M12 16h.01', find: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', goal: 'M5 21V4h12l-2 4 2 4H5', arrow: 'M4 12h15M13 6l6 6-6 6', share: 'M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11V15h7v-1A6 6 0 0 0 12 3z' });
 const TI = { market: 4, fatura: 0, ev: 5, ulasim: 2, yemek: 1, saglik: 5, giyim: 3, esya: 2, egitim: 0, cocuk: 1, eglence: 3, tatil: 2, sigorta: 4, hediye: 5, kredi: 0, masraf: 5, maas: 4, ek: 4, kira: 4 };
 const HEX = ['#17976a', '#5b59e8', '#f2a033', '#8f45d6', '#ef5468', '#bfaab2'];
 const bx = (i, t, c = '') => `<span class="bx t${t ?? 0} ${c}">${ico(i)}</span>`;
@@ -405,9 +406,9 @@ function render() {
   const old = $('main', app), top = old && lastTab === tab ? old.scrollTop : 0;
   if (tab === 'hareket' && lastTab === tab && document.activeElement && document.activeElement.id === 'q') { $('#txlist').innerHTML = txList(); return; }
   const fresh = lastTab !== tab, out = fresh && old && fxOut(old, lastTab); lastTab = tab; if (fresh) { wo = ''; dkTop = 0; }
-  app.innerHTML = `<header class="${['kart', 'hesap', 'profil', 'birikim', 'kasa'].includes(tab) ? 'flat' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg${tab === 'kart' || tab === 'hesap' ? ' stg' : ''}">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ plan:planner, ozet, hareket, odeme, rapor, profil, birikim, kasa: kasa, hesap: hesaplar, kart: kartlar }[tab]()}</div></main>${nav()}`;
+  app.innerHTML = `<header class="${['kart', 'hesap', 'profil', 'birikim', 'kasa'].includes(tab) ? 'flat' : ''} ${tab === 'profil' ? 'ph' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg${tab === 'kart' || tab === 'hesap' ? ' stg' : ''}">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ plan:planner, ozet, hareket, odeme, rapor, profil, birikim, kasa: kasa, hesap: hesaplar, kart: kartlar }[tab]()}</div></main>${nav()}`;
   $('header', app).append($('main .head, main h1', app)); // sayfa başlığı, saat bölümüyle tek parça sabit durur
-  fitTop(); const mn = $('main', app), hd = $('header', app), tint = () => hd.style.setProperty('--solid', Math.max(0, Math.min(1, 1 - mn.scrollTop / 70)).toFixed(2));
+  fitTop(); const mn = $('main', app), hd = $('header', app), pi = $('.pimg', app), tint = () => { hd.style.setProperty('--solid', Math.max(0, Math.min(1, 1 - mn.scrollTop / 70)).toFixed(2)); if (pi) { const e = pi.offsetHeight - hd.offsetHeight - 40; hd.style.setProperty('--ph', Math.max(0, Math.min(1, (mn.scrollTop - e + 50) / 50)).toFixed(2)); } };
   deckFit(); mn.scrollTop = top; tint(); mn.addEventListener('scroll', tint, { passive: true });
   fxIn(out); if (fresh) deckIn();
 }
@@ -502,18 +503,17 @@ function ozet() {
     tiles: () => hm.tiles.length ? `<div class="tiles">${hm.tiles.map(k => { const [v, to] = val[k](); return tile(TILES[k][1], TILES[k][2], TILES[k][0], tl(v), 'tab', to); }).join('')}</div>` : '',
     plan: dailyCard,
     next: () => box('Sıradaki ödemeler', 'tab', 'odeme', 'Tümü', list(next.slice(0, 4).map(payRow).join(''), 'Bekleyen ödeme yok.')),
-    recent: () => box('Son hareketler', 'tab', 'hareket', 'Tümü', list(D.txs.filter(x => x.date <= t).slice(0, 5).map(txRow).join(''), 'Henüz kayıt yok. Ortadaki + ile ekle.')),
+    recent: () => box('Son hareketler', 'tab', 'hareket', 'Tümü', list(D.txs.filter(x => x.date <= t).slice(0, 5).map(txRow).join(''), 'Henüz kayıt yok. Sağ alttaki + ile ekle.')),
     accounts: () => box('Hesaplar', 'tab', 'hesap', 'Tümü', list(live(D.accs).map(accRow).join(''), 'Henüz hesap yok.'), '<button class="link" data-a="newacc" data-v="bank">Ekle</button>'),
     cards: () => box('Kartlar', 'tab', 'kart', 'Tümü', list(live(D.cards).map(c => { const s = C.card(c, D.txs, t); return `<button class="row" data-a="card" data-v="${c.id}"><span class="mc k${D.col[c.id]}"></span><span class="t"><b>${esc(c.name)}</b><small>${s.left === null ? 'Toplam borç' : 'Kalan limit ' + tl(s.left)}</small></span><span class="r">${tl(s.total)}</span></button>`; }).join(''), 'Henüz kart yok.')),
     spend: () => { const r = mon(), l = Object.entries(r.cat).sort((a, b) => b[1] - a[1]).slice(0, 4); return box('Bu ay nereye gitti', 'tab', 'rapor', 'Rapor', list(l.map(([c, v]) => `<div class="row">${bx(cat(c, 'exp')[1], TI[c])}<span class="t"><span class="head"><b>${esc(cat(c, 'exp')[0])}</b><b>${tl(v)}</b></span><span class="bar"><i style="width:${v / (r.exp || 1) * 100}%"></i></span></span></div>`).join(''), 'Bu ay harcama yok.')); },
     limits: () => limits(mon())
   };
-  return `<div class="head"><div><p class="mut">${hi},</p><h1>${esc(D.cfg.p1 || 'Hoş geldin')}</h1></div><span style="display:flex;gap:2px"><button class="ic" data-a="kasa" aria-label="Kasa">${ico('safe')}</button><button class="ic ${late.length ? 'dot' : ''}" data-a="tab" data-v="odeme" aria-label="${late.length} geciken ödeme">${ico('bell')}</button><button class="av" data-a="settings" aria-label="Profil ve ayarlar${backupAge() > 13 ? ', yedek zamanı geldi' : ''}" style="text-align:center">${avIn()}</button></span></div>
+  return `<div class="head hdh"><button class="av" data-a="settings" aria-label="Profil ve ayarlar${backupAge() > 13 ? ', yedek zamanı geldi' : ''}">${avIn()}</button><div class="hi" data-a="settings"><p class="mut">${hi},</p><h1>${esc(D.cfg.p1 || 'Hoş geldin')}</h1></div><span class="hdi"><button data-a="kasa" aria-label="Kasa">${ico('safe')}</button><button data-a="tab" data-v="odeme" aria-label="${late.length ? late.length + ' geciken ödeme' : 'Ödemeler, geciken yok'}">${ico('bell')}${late.length ? `<i>${late.length > 9 ? '9+' : late.length}</i>` : ''}</button></span></div>
   <div class="bal"><div class="head"><span>Borçlar ödenince birikime kalan</span><button class="ic" style="margin:-6px -8px -6px 0" data-a="hide" aria-label="${hide ? 'Tutarları göster' : 'Tutarları gizle'}">${ico(hide ? 'off' : 'eye')}</button></div><span class="big">${tl(o.left)}</span><div class="meter"><i style="width:${all ? done / all * 100 : 0}%"></i></div><p>${all ? `Bu ayki ${all} ödemenin ${done} tanesi tamam` : 'Bu ay için henüz ödeme eklenmedi'}</p>
   ${hm.acts.length ? `<div class="acts" style="--n:${hm.acts.length}">${hm.acts.map(k => act(ACTS[k][2], ACTS[k][1], ACTS[k][0])).join('')}</div>` : ''}</div>
   ${live(D.cards).map(c => [c, C.awaited(c, t)]).filter(x => x[1]).slice(0, 4).map(([c, w]) => `<div class="tip old wst"><button class="t" data-a="imp" data-v="${c.id}">${bx('card', 1)}<span><b>${esc(c.name)}, ${monName(w).split(' ')[0]} ekstresi bekleniyor</b><p>${dayName(C.dayIn(w, c.cut))} günü kesildi. Dokun, PDF’i seç.</p></span></button><button class="ic" data-a="skipst" data-v="${c.id}|${w}" aria-label="Bu dönemi hatırlatma">${ico('x')}</button></div>`).join('')}
-  ${backupAge() > 13 ? `<button class="tip old" data-a="backup">${bx('shield', 1)}<span class="t"><b>Yedek zamanı geldi</b><p>${backupText()} Dokun, Dosyalar’a kaydet.</p></span>${ico('next')}</button>` : ''}${show1.includes('tiles') ? '' : notes}${show1.map(k => sec[k]() + (k === 'tiles' ? notes : '')).join('')}
-  <button class="btn soft wide edh" data-a="edithome">${ico('grid')}Ana sayfayı düzenle</button>`;
+  ${backupAge() > 13 ? `<button class="tip old" data-a="backup">${bx('shield', 1)}<span class="t"><b>Yedek zamanı geldi</b><p>${backupText()} Dokun, Dosyalar’a kaydet.</p></span>${ico('next')}</button>` : ''}${show1.includes('tiles') ? '' : notes}${show1.map(k => sec[k]() + (k === 'tiles' ? notes : '')).join('')}`;
 }
 let walT = 'kart';
 const walSeg = c => `<div class="wdt" style="--s:${c === 'hesap' ? 1 : 0}">${[['kart', 'Kartlar'], ['hesap', 'Hesaplar']].map(([k, t]) => `<button data-a="tab" data-v="${k}" aria-pressed="${k === c}" aria-label="${t}"><i></i></button>`).join('')}</div>`;
@@ -784,9 +784,9 @@ function birikim() {
 function profil() {
   const arch = [...D.accs, ...D.cards].filter(a => a.arch);
   const m = (a, i, l, s = '') => `<button class="row" data-a="${a}">${bx(i, 0)}<span class="t"><b>${l}</b>${s ? `<small>${s}</small>` : ''}</span>${ico('next')}</button>`;
-  return `<div class="navy" style="padding-bottom:62px">${back('Profil')}<button class="head mebtn" data-a="me" aria-label="Adını ve profil resmini düzenle"><span class="av">${avIn()}</span><span><b>${esc(D.cfg.p1 || 'Adını ekle')}</b><small>${live(D.accs).length} hesap, ${live(D.cards).length} kart</small></span>${ico('next')}</button></div>
+  return `<div class="prof ${D.cfg.photo ? '' : 'np'}">${back('Profil', `<button class="ic" data-a="me" aria-label="Adını ve profil resmini düzenle">${ico('pen')}</button>`)}<button class="pimg" data-a="me" aria-label="Profil resmini değiştir">${D.cfg.photo ? `<img src="${D.cfg.photoL || D.cfg.photo}" alt="">` : `<span>${ico('me')}Fotoğraf ekle</span>`}</button><div class="pcv"><h2>${esc(D.cfg.p1 || 'Adını ekle')}</h2><p>${ico('bank')}${live(D.accs).length} hesap<i></i>${ico('card')}${live(D.cards).length} kart</p></div></div>
   <button class="tip bkup ${backupAge() > 13 ? 'old' : ''}" data-a="backup">${bx('shield', backupAge() > 13 ? 1 : 4)}<span class="t"><b>${backupAge() > 13 ? 'Yedek zamanı geldi' : store.get('backup') ? 'Şifreli yedek al' : 'İlk yedeğini al'}</b><p>${backupText()}</p></span>${ico('next')}</button>
-  <div class="card list menu">${m('hesaplar','bank','Hesaplarım ve kartlarım','Ekle, düzenle, bakiyeleri gör')}${m('edithome','grid','Ana sayfayı düzenle','Bölümler, kutular ve hızlı düğmeler')}${m('appearance','eye','Görünüm','Tema ve cam görünüm')}${m('history','list','Tüm hareketler')}${m('me', 'me', 'Adım ve profil resmim')}${m('cats', 'tag', 'Kendi kategorilerim')}${m('budgets', 'chart', 'Aylık limitler')}</div>
+  <div class="card list menu">${m('hesaplar','bank','Hesaplarım ve kartlarım','Ekle, düzenle, bakiyeleri gör')}${m('edithome','grid','Ana sayfayı düzenle','Bölümler, kutular ve hızlı düğmeler')}${m('appearance','eye','Görünüm','Tema ve cam görünüm')}${m('history','list','Tüm hareketler')}${m('cats', 'tag', 'Kendi kategorilerim')}</div>
   <div class="card list menu">${waitingWorker ? m('refresh','arrow','Güncellemeyi aç','Kayıtların yerinde kalır') : ''}${m('safety','shield','Güvenlik ve kilit','Otomatik kilit ve depolama')}${m('checkfile','ok','Yedeği doğrula')}${m('trash','back','Çöp kutusu',D.trash.length + ' kayıt')}</div>
   <div class="card list menu">${m('backup', 'save', 'Şifreli yedek al', 'Yalnızca parolanla açılır')}${m('restore', 'back', 'Yedekten geri yükle')}${m('imp', 'list', 'Ekstreden aktar', 'Banka dosyasından toplu kayıt')}${m('csv', 'fee', 'Excel için dışa aktar', 'Şifresizdir, dikkatli sakla')}${m('chpw', 'lock', 'Parolayı değiştir', 'Yeni kurtarma kodu da verir')}</div>
   ${arch.length ? `<div class="sec"><h2>Arşiv</h2><div class="card list">${arch.map(a => `<button class="row" data-a="${a.cut ? 'card' : 'acc'}" data-v="${a.id}">${bx(a.cut ? 'card' : 'bank', 0)}<span class="t"><b>${esc(a.name)}</b></span></button>`).join('')}</div></div>` : ''}
@@ -1368,14 +1368,13 @@ function meForm() {
     <label class="f" id="me-zl" hidden>Yakınlaştır<input class="rng" id="me-z" type="range" min="1" max="4" step="0.01" value="1"><small>Fotoğrafı parmağınla sürükleyerek yerleştir.</small></label>
     <div class="two"><label class="btn soft">Fotoğraf seç<input class="vh" id="me-f" type="file" accept="image/*"></label><button type="button" class="btn soft" id="me-x" ${photo ? '' : 'disabled'}>Kaldır</button></div>
     ${F.text('p1', 'Adın', D.cfg.p1, 'Örneğin Deniz', 20)}<p class="sm mut">Fotoğraf küçültülüp kayıtlarınla birlikte şifrelenir, telefonundan çıkmaz.</p>${F.end('Kaydet')}</form>`, async f => {
-    await saveCfg({ p1: needName(f('p1')), photo: img ? cv.toDataURL('image/jpeg', .86) : photo }); return 'Profil kaydedildi';
+    await saveCfg({ p1: needName(f('p1')), photo: img ? cv.toDataURL('image/jpeg', .86) : photo, photoL: img ? big() : photo ? D.cfg.photoL : '' }); return 'Profil kaydedildi';
   });
   const f = $('form', sheet), cv = $('#me-cv', f), av = $('#me-av', f), zl = $('#me-zl', f), er = $('.err', f), g = cv.getContext('2d');
   const view = () => { cv.hidden = zl.hidden = !img; av.hidden = !!img; $('#me-x', f).disabled = !img && !photo; };
-  const draw = () => {
-    const s = 320 / Math.min(img.width, img.height) * z, w = img.width * s, h = img.height * s, mx = (w - 320) / 2, my = (h - 320) / 2;
-    x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)); g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320); g.drawImage(img, x - mx, y - my, w, h);
-  };
+  const paintTo = (g, k) => { const s = 320 * k / Math.min(img.width, img.height) * z, w = img.width * s, h = img.height * s; g.fillStyle = '#fff'; g.fillRect(0, 0, 320 * k, 320 * k); g.drawImage(img, x * k - (w - 320 * k) / 2, y * k - (h - 320 * k) / 2, w, h); };
+  const draw = () => { const s = 320 / Math.min(img.width, img.height) * z, mx = (img.width * s - 320) / 2, my = (img.height * s - 320) / 2; x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)); paintTo(g, 1); };
+  const big = () => { const c = document.createElement('canvas'); c.width = c.height = 960; paintTo(c.getContext('2d'), 3); return c.toDataURL('image/jpeg', .82); }; // profil sayfasındaki büyük resim
   $('#me-f', f).onchange = async e => {
     const file = e.target.files[0]; e.target.value = ''; if (!file) return; er.textContent = '';
     try {
