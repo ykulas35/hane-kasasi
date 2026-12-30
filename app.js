@@ -406,7 +406,7 @@ function render() {
   const old = $('main', app), top = old && lastTab === tab ? old.scrollTop : 0;
   if (tab === 'hareket' && lastTab === tab && document.activeElement && document.activeElement.id === 'q') { $('#txlist').innerHTML = txList(); return; }
   const fresh = lastTab !== tab, out = fresh && old && fxOut(old, lastTab); lastTab = tab; if (fresh) { wo = ''; dkTop = 0; }
-  app.innerHTML = `<header class="${['kart', 'hesap', 'profil', 'birikim', 'kasa'].includes(tab) ? 'flat' : ''} ${tab === 'profil' ? 'ph' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg${tab === 'kart' || tab === 'hesap' ? ' stg' : ''}">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ plan:planner, ozet, hareket, odeme, rapor, profil, birikim, kasa: kasa, hesap: hesaplar, kart: kartlar }[tab]()}</div></main>${nav()}`;
+  app.innerHTML = `<header class="${['kart', 'hesap', 'profil', 'birikim', 'kasa'].includes(tab) ? 'flat' : ''} ${tab === 'profil' ? 'ph' : ''}"></header><main class="${fresh ? 'in' : ''}"><div class="pg${tab === 'kart' || tab === 'hesap' ? ' stg' : ''}" data-p="${tab}">${bad ? `<div class="note" role="alert">${bad} kayıt açılamadı; toplamlar eksik olabilir. Silinmediler.</div>` : ''}${{ plan:planner, ozet, hareket, odeme, rapor, profil, birikim, kasa: kasa, hesap: hesaplar, kart: kartlar }[tab]()}</div></main>${nav()}`;
   $('header', app).append($('main .head, main h1', app)); // sayfa başlığı, saat bölümüyle tek parça sabit durur
   fitTop(); const mn = $('main', app), hd = $('header', app), pi = $('.pimg', app), tint = () => { hd.style.setProperty('--solid', Math.max(0, Math.min(1, 1 - mn.scrollTop / 70)).toFixed(2)); if (pi) { const e = pi.offsetHeight - hd.offsetHeight - 40; hd.style.setProperty('--ph', Math.max(0, Math.min(1, (mn.scrollTop - e + 50) / 50)).toFixed(2)); } };
   deckFit(); mn.scrollTop = top; tint(); mn.addEventListener('scroll', tint, { passive: true });
@@ -604,7 +604,7 @@ function glOpen() { // komşu sayfayı yanına koyar
   const box = $('.panes', app), cur = $('.pane', app); if (!box || wo || box.children.length > 1) return null;
   box.querySelectorAll('.dn').forEach(e => { e.classList.remove('dn'); e.style.transform = ''; const l = $('.lt', e); if (l) l.style.opacity = 0; });
   const to = tab === 'kart' ? 'hesap' : 'kart', side = document.createElement('div'); side.className = 'pane side'; side.inert = true; side.innerHTML = pane(to); box.append(side); deckFit();
-  return { cur, side, to, dir: to === 'hesap' ? 1 : -1, w: box.clientWidth + 32, p: 0, seg: $('.wdt', app) };
+  return { cur, side, to, dir: to === 'hesap' ? 1 : -1, w: $('.pg', app).clientWidth, p: 0, seg: $('.wdt', app) };
 }
 function glSet(s, p) { // p: 0 bu sayfa, 1 komşu sayfa
   s.p = p; const q = Math.max(0, Math.min(1, p)); s.cur.style.transform = `translateX(${-s.dir * p * s.w}px)`; s.side.style.transform = `translateX(${s.dir * (1 - p) * s.w}px)`;
