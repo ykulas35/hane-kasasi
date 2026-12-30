@@ -346,6 +346,36 @@
     return r;
   }
 
+  // ---------- rapor: ay ya da yıl toplamları, yalnızca verisi tamam olan günlerle karşılaştırma ----------
+  const parts = txs => txs.flatMap(t => t.k === 'exp' || t.k === 'inc' ? split(t.amt, t.n || 1).map((amt, i) => ({ t, amt, ym: addM(ym(t.date), i), d: i ? 1 : day(t.date) })) : []);
+  function tally(l) {
+    const r = { inc: 0, exp: 0, cat: {}, icat: {}, src: {} }, add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+    for (const { t, amt } of l) { r[t.k] += amt; if (t.k === 'exp') { add(r.cat, t.cat || 'diger', amt); add(r.src, t.from || '', amt); } else add(r.icat, t.cat || 'digergelir', amt); }
+    return r;
+  }
+  // Ayın kaçına kadar bütün harcamalar belli: bugün ve ekstreyle izlenen kartların son kesimi sınırlar
+  function covered(cards, m, today) {
+    const end = dayIn(m, 31), lim = today < end ? today : end, wait = []; let d = lim;
+    for (const c of cards) { const s = c.st; if (!s || !s.cut || (c.skipSt || '') > s.m || s.cut >= lim) continue; wait.push({ c, cut: s.cut }); if (s.cut < d) d = s.cut; }
+    return { full: d >= end, day: d < dayIn(m, 1) ? 0 : day(d), wait };
+  }
+  function report(pl, cards, m, year, today) {
+    const now = ym(today), cov = covered(cards, year ? (m.slice(0, 4) < now.slice(0, 4) ? m.slice(0, 4) + '-12' : now) : m, today), y = m.slice(0, 4), first = pl.reduce((a, p) => p.ym < a ? p.ym : a, '9999-12');
+    const ms = year ? Array.from({ length: 12 }, (_, i) => y + '-' + String(i + 1).padStart(2, '0')).filter(x => x <= now) : [m], pick = (l, dd = 31) => pl.filter(p => l.includes(p.ym) && p.d <= dd), items = pick(ms);
+    let cmp = null;
+    if (year) {
+      const done = ms.filter(x => covered(cards, x, today).full), was = done.map(x => addM(x, -12));
+      if (done.length && first <= was[0]) cmp = { now: tally(pick(done)), was: tally(pick(was)), months: done.length, all: done.length === 12, n: pick(done), w: pick(was) };
+    } else if (cov.full || cov.day >= 7) { const dd = cov.full ? 31 : cov.day, n = pick([m], dd), w = pick([addM(m, -1)], dd); cmp = { now: tally(n), was: tally(w), day: cov.full ? 0 : dd, n, w }; }
+    if (cmp && !cmp.was.exp && !cmp.was.inc) cmp = null;
+    return { ms, items, sum: tally(items), cov, cmp };
+  }
+  function places(l, same) {
+    const by = new Map();
+    for (const p of l) if (p.t.k === 'exp' && p.t.note) { const k = same(p.t.note) || p.t.note, o = by.get(k) || { k, name: '', amt: 0, n: 0, last: '' }; o.amt += p.amt; o.n++; if (p.t.date >= o.last) { o.last = p.t.date; o.cat = p.t.cat; o.name = p.t.note.replace(/, \d+\/\d+ taksit$/, ''); } by.set(k, o); }
+    return [...by.values()].sort((a, b) => b.amt - a.amt);
+  }
+
   // ---------- şifreleme: AES-256-GCM, PBKDF2-SHA256 ----------
   const te = new TextEncoder(), td = new TextDecoder(), ITER = 600000;
   const C = () => root.crypto;
@@ -406,5 +436,5 @@
   }
   const dec = async (key, d, path) => JSON.parse(td.decode(await C().subtle.decrypt({ name: 'AES-GCM', iv: un64(d.iv), additionalData: te.encode(path) }, key, un64(d.ct))));
 
-  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, dayYield, accrue, termYield, termTax, matured, stmtOf, monthOf, dueOf, card, plans, refit, digest, subs, awaited, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
+  root.Core = { forecast, habit, iso, ym, day, addM, addD, diffM, dayIn, daysTo, validDate, parse, split, balance, dayYield, accrue, termYield, termTax, matured, stmtOf, monthOf, dueOf, card, plans, refit, digest, subs, awaited, parts, tally, covered, report, places, occurs, items, outlook, lowest, ics, flows, month, uid, createVault, openVault, rekey, createSafe, openSafe, rekeySafe, enc, dec };
 })(globalThis);
